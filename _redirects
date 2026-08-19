@@ -1,0 +1,16 @@
+# Crestonic School System — route redirects for Netlify
+#
+# This app is a single index.html file with client-side route detection
+# (see the DOMContentLoaded handler in index.html). Netlify's static file
+# server has no matching file for /school-registration or /register, so
+# without these rules it would 404 before the app's own JS ever runs.
+# These rewrite the URL to index.html with a 200 (not a redirect the
+# browser follows — the URL bar keeps showing /school-registration), so
+# the app's own path-checking logic sees the original path and renders
+# the correct view.
+#
+# Place this file at the root of the Netlify deploy (same level as
+# index.html).
+
+/school-registration   /index.html   200
+/register              /index.html   200
