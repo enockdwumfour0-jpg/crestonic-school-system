@@ -4003,8 +4003,8 @@
         </div>
 
         <!-- ACADEMIC -->
-        <div style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Academic</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="report-academic" style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Academic</div>
+        <div class="report-academic" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
           <div class="sp-panel" style="padding:20px;">
             <div style="width:40px;height:40px;background:rgba(139,92,246,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
               <svg width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -5523,7 +5523,7 @@
           </div>
           <div>
             <label class="form-label-dark">Role *</label>
-            <select class="modal-input" id="uRole" onchange="toggleUserTeacherFields()">
+            <select class="modal-input" id="uRole" onchange="onUserRoleChange()">
               <option value="admin">Admin</option>
               <option value="teacher">Teacher</option>
               <option value="accountant">Accountant</option>
@@ -5635,6 +5635,8 @@
             </div>
             </div>
 
+                      </div>
+          <div id="uPermissionsSection">
             <div style="margin-top:20px;">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:wrap;gap:8px;">
                 <label class="form-label-dark" style="margin-bottom:0;">Permissions</label>
@@ -6929,6 +6931,12 @@ function renderFeesChart(fees) {
   }
 }
 
+// Every value that came from the database or a public form goes through this
+// before it is placed in innerHTML / document.write.
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 function renderActivityFeed(logs) {
   const feed = document.getElementById('recentActivityFeed');
   if (!feed) return;
@@ -6951,8 +6959,8 @@ function renderActivityFeed(logs) {
     return `<div class="activity-item">
       <div class="activity-dot" style="background:${color};"></div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${log.action||'--'}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${log.details||''}</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.action||'--')}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.details||'')}</div>
       </div>
       <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;padding-left:8px;">${timeAgo}</div>
     </div>`;
@@ -7011,6 +7019,13 @@ function navigate(page, navEl) {
         if (role !== 'admin') notify({ role: 'admin', type: 'unauthorized_access', title: 'Unauthorized access detected', message: `${currentUserData.full_name || currentUserData.email} (${role}) attempted to open a page they don't have permission for.`, linkPage: 'audit-logs' });
       }
       if (page !== fallback) navigate(fallback, null);
+      return;
+    }
+
+    const accountantPagePermissions = { fees: 'view_fees', reports: 'view_financial_reports' };
+    if (role === 'accountant' && accountantPagePermissions[page] && !hasPermission(accountantPagePermissions[page])) {
+      logAudit('Unauthorized Access Attempt', `${currentUserData.full_name || currentUserData.email} (accountant) tried to open "${page}" without the required permission`, { status: 'failed', reason: 'Missing permission for this page' });
+      navigate('accountant-dashboard', null);
       return;
     }
 
@@ -7074,6 +7089,10 @@ function navigate(page, navEl) {
   if (page === 'my-profile') loadMyProfile();
   if (page === 'results') { loadResults(); initComments(); populateYearSelects(); if (currentUserData?.role === 'admin' || hasPermission('approve_results')) { loadLocks(); refreshPendingCount(); } }
   if (page === 'fees') loadFees();
+  if (page === 'reports') {
+    const hide = currentUserData?.role === 'accountant';
+    document.querySelectorAll('#page-reports .report-academic').forEach(el => { el.style.display = hide ? 'none' : (el.style.gridTemplateColumns ? 'grid' : 'block'); });
+  }
   if (page === 'settings') { loadSettings(); switchSettingsTab('school'); }
   if (page === 'subscription') { loadSubscriptionPage(); }
   if (page === 'audit-logs') { loadAuditLogs(); }
@@ -7271,6 +7290,34 @@ const POSITION_DEFAULT_PERMISSIONS = {
   other: {}
 };
 
+// Accountants use the same engine. Everything is on unless an administrator
+// unticks it, so existing accountant accounts keep working unchanged.
+const ACCOUNTANT_PERMISSION_GROUPS = [
+  { key: 'finance', label: 'Finance', permissions: [
+    { key: 'view_fees', label: 'View Fee Records' },
+    { key: 'record_payments', label: 'Record Payments' },
+    { key: 'edit_payments', label: 'Edit Payments' },
+    { key: 'delete_payments', label: 'Delete Payments' },
+    { key: 'manage_fee_categories', label: 'Manage Fee Categories' },
+    { key: 'print_receipts', label: 'Print Receipts and Statements' },
+    { key: 'send_fee_reminders', label: 'Send Balance Reminders' },
+    { key: 'view_financial_reports', label: 'Financial Reports' }
+  ]}
+];
+const ACCOUNTANT_PERMISSION_KEYS = ACCOUNTANT_PERMISSION_GROUPS.flatMap(g => g.permissions.map(p => p.key));
+
+function getDefaultAccountantPermissions() {
+  return Object.fromEntries(ACCOUNTANT_PERMISSION_KEYS.map(k => [k, true]));
+}
+
+// Action guard used by the fee functions. The database enforces the write
+// rules too; this gives a clear message instead of a silent refusal.
+function requirePermission(key) {
+  if (hasPermission(key)) return true;
+  alert('You do not have permission to do this. Contact your school administrator.');
+  return false;
+}
+
 function getDefaultPermissionsForPosition(positionKey) {
   const defaults = {};
   ALL_PERMISSION_KEYS.forEach(k => { defaults[k] = false; });
@@ -7284,6 +7331,10 @@ function getDefaultPermissionsForPosition(positionKey) {
 // explicitly saved (e.g. an account created before this feature existed).
 function hasPermission(key) {
   if (!currentUserData) return false;
+  if (currentUserData.role === 'accountant') {
+    if (!ACCOUNTANT_PERMISSION_KEYS.includes(key)) return true;
+    return currentUserData.permissions?.[key] !== false;
+  }
   if (currentUserData.role !== 'teacher') return true;
   const saved = currentUserData.permissions;
   if (saved && typeof saved === 'object' && Object.keys(saved).length) {
@@ -7320,6 +7371,13 @@ function applyRoleAccess(role) {
     if (ttEl) ttEl.style.display = hasPermission('view_timetable') ? 'flex' : 'none';
     const teachersEl = document.getElementById('nav-teachers');
     if (teachersEl) teachersEl.style.display = hasPermission('view_all_teachers') ? 'flex' : 'none';
+  }
+
+  if (role === 'accountant') {
+    const feesEl = document.getElementById('nav-fees');
+    if (feesEl) feesEl.style.display = hasPermission('view_fees') ? 'flex' : 'none';
+    const repEl = document.getElementById('nav-reports');
+    if (repEl) repEl.style.display = hasPermission('view_financial_reports') ? 'flex' : 'none';
   }
 
   // AI Assistant is not a page (see openAIAssistant()) — it's a global
@@ -8130,8 +8188,16 @@ function scheduleLivePreviewUpdate() {
 // app — branding assets, student photos, and profile photos all call this
 // rather than each re-implementing validation + upload + URL retrieval.
 // Throws on failure with a user-readable message; callers catch and display it.
+// Storage rejects many characters in object names (spaces, accents, symbols).
+// Folder separators are kept; everything else unusual becomes a hyphen.
+function safeStoragePath(path) {
+  return path.split('/').map(part => part.normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-120)).join('/');
+}
+
 async function uploadImageToStorage(bucket, path, file, maxMb) {
-  if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+  // SVG is deliberately excluded: it can carry script.
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) throw new Error('Please choose a JPG, PNG, WebP or GIF image.');
+  path = safeStoragePath(path);
   if (file.size > (maxMb || 2) * 1024 * 1024) throw new Error(`Image must be under ${maxMb || 2}MB.`);
 
   const { error: uploadError } = await sb.storage.from(bucket).upload(path, file, { upsert: true });
@@ -8161,6 +8227,7 @@ async function uploadDocumentToStorage(bucket, path, file, maxMb) {
   if (!allowed.includes(file.type)) throw new Error('Please choose a PDF, Word document, or image file.');
   if (file.size > (maxMb || 8) * 1024 * 1024) throw new Error(`File must be under ${maxMb || 8}MB.`);
 
+  path = safeStoragePath(path);
   const { error: uploadError } = await sb.storage.from(bucket).upload(path, file, { upsert: true });
   if (uploadError) {
     if (uploadError.message?.toLowerCase().includes('not found')) {
@@ -9320,7 +9387,10 @@ function openUserModal(user = null) {
     document.getElementById('uIsClassTeacher').checked = !!user.is_class_teacher;
     // Existing saved permissions take priority over position defaults —
     // only fall back to defaults if nothing was ever saved.
-    setPermissionsInForm(user.permissions && Object.keys(user.permissions).length ? user.permissions : getDefaultPermissionsForPosition(user.position));
+    renderPermissionsUI();
+    const base = defaultPermissionsForForm(user.position);
+    const saved = user.permissions && Object.keys(user.permissions).length ? user.permissions : null;
+    setPermissionsInForm(user.role === 'accountant' ? { ...base, ...(saved || {}) } : (saved || base));
 
     // Invitation tracking, read-only context for the admin
     const lines = [];
@@ -9372,9 +9442,10 @@ function onPositionChange() {
 
 function renderPermissionsUI() {
   const wrap = document.getElementById('uPermissionsWrap');
-  if (wrap.dataset.rendered === '1') return; // build once, just toggle checkboxes afterward
-  wrap.dataset.rendered = '1';
-  wrap.innerHTML = PERMISSION_GROUPS.map(group => `
+  const kind = document.getElementById('uRole').value === 'accountant' ? 'accountant' : 'teacher';
+  if (wrap.dataset.rendered === kind) return; // only rebuild when the role changes
+  wrap.dataset.rendered = kind;
+  wrap.innerHTML = (kind === 'accountant' ? ACCOUNTANT_PERMISSION_GROUPS : PERMISSION_GROUPS).map(group => `
     <div style="margin-bottom:12px;">
       <div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">${group.label}</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--white);">
@@ -9383,9 +9454,18 @@ function renderPermissionsUI() {
     </div>`).join('');
 }
 
+function defaultPermissionsForForm(position) {
+  return document.getElementById('uRole').value === 'accountant'
+    ? getDefaultAccountantPermissions() : getDefaultPermissionsForPosition(position);
+}
+
 function applyPositionDefaultsToForm() {
-  const position = document.getElementById('uPosition').value;
-  setPermissionsInForm(getDefaultPermissionsForPosition(position));
+  setPermissionsInForm(defaultPermissionsForForm(document.getElementById('uPosition').value));
+}
+
+function onUserRoleChange() {
+  toggleUserTeacherFields();
+  applyPositionDefaultsToForm();
 }
 
 function setPermissionsInForm(permsObj) {
@@ -9396,7 +9476,8 @@ function setPermissionsInForm(permsObj) {
 
 function readPermissionsFromForm() {
   const perms = {};
-  ALL_PERMISSION_KEYS.forEach(k => { perms[k] = false; });
+  const keys = document.getElementById('uRole').value === 'accountant' ? ACCOUNTANT_PERMISSION_KEYS : ALL_PERMISSION_KEYS;
+  keys.forEach(k => { perms[k] = false; });
   document.querySelectorAll('.u-permission-cb:checked').forEach(cb => { perms[cb.value] = true; });
   return perms;
 }
@@ -9405,6 +9486,9 @@ function readPermissionsFromForm() {
 function toggleUserTeacherFields() {
   const isTeacher = document.getElementById('uRole').value === 'teacher';
   document.getElementById('uTeacherAssignmentsWrap').style.display = isTeacher ? 'block' : 'none';
+  const hasEngine = isTeacher || document.getElementById('uRole').value === 'accountant';
+  document.getElementById('uPermissionsSection').style.display = hasEngine ? 'block' : 'none';
+  renderPermissionsUI();
 }
 
 // Pre-check the boxes that reflect this teacher's current assignments when editing.
@@ -9493,7 +9577,7 @@ async function saveUser() {
   const phone = document.getElementById('uPhone').value.trim() || null;
   const address = document.getElementById('uAddress').value.trim() || null;
   const is_class_teacher = document.getElementById('uIsClassTeacher').checked;
-  const permissions = role === 'teacher' ? readPermissionsFromForm() : {};
+  const permissions = (role === 'teacher' || role === 'accountant') ? readPermissionsFromForm() : {};
 
   let error;
   if (id) {
@@ -9530,6 +9614,11 @@ async function saveUser() {
     // Teacher-specific lifecycle events — distinct from the account-status
     // events above (an account can stay logged-in-active while the
     // person's employment status changes, e.g. "on leave").
+    if (previousUser && role === 'accountant' && JSON.stringify(previousUser.permissions || {}) !== JSON.stringify(permissions)) {
+      logAudit('Permission Changed', `${full_name}: accountant permissions updated`, { recordId: id, previousData: previousUser.permissions, updatedData: permissions });
+      notify({ targetEmail: email, type: 'permission_changed', title: 'Your permissions were updated', message: `Your account permissions were changed by ${currentUserData.full_name || currentUserData.email}.`, linkPage: 'accountant-dashboard' });
+    }
+
     if (previousUser && role === 'teacher') {
       if ((previousUser.position || '') !== (position || '')) {
         logAudit('Position Changed', `${full_name}: ${positionLabel(previousUser.position) || 'None'} → ${positionLabel(position)}`, { recordId: id });
@@ -10075,10 +10164,13 @@ function closeDeleteFeeModal() {
 
 async function confirmDeleteFee() {
   if (!subscriptionWriteGuard()) return;
+  if (!requirePermission('delete_payments')) return;
   if (!deleteFeeId) return;
   const deletedFee = allFees.find(f => f.id === deleteFeeId);
-  const { error } = await sb.from('fees').delete().eq('id', deleteFeeId);
-  if (!error) {
+  const { data: removed, error } = await sb.from('fees').delete().eq('id', deleteFeeId).select('id');
+  if (error || !removed?.length) {
+    alert('The record was not deleted' + (error ? ': ' + error.message : '. You may not have permission.'));
+  } else {
     logAudit('Deleted Fee Record', `Student: ${deletedFee?.students?.full_name || '--'} | Amount: ₵${deletedFee?.amount || 0}`);
     notify({ role: 'admin', type: 'fee_deleted', title: 'Fee record deleted', message: `${deletedFee?.students?.full_name || 'A record'} — ₵${deletedFee?.amount || 0} removed by ${currentUserData.full_name || currentUserData.email}.`, linkPage: 'fees' });
     if (currentFeeRecordId === deleteFeeId) {
@@ -10096,6 +10188,7 @@ async function confirmDeleteFee() {
 async function saveFee() {
   if (!subscriptionWriteGuard()) return;
   const id = document.getElementById('feeId').value;
+  if (!requirePermission(id ? 'edit_payments' : 'record_payments')) return;
   const student_id = document.getElementById('fStudent').value;
   const amount = parseFloat(document.getElementById('fAmount').value);
   const paidRaw = document.getElementById('fPaid').value;
@@ -10137,7 +10230,8 @@ async function saveFee() {
 
   let error;
   if (id) {
-    ({ error } = await sb.from('fees').update(payload).eq('id', id));
+    const res = await sb.from('fees').update(payload).eq('id', id).select('id');
+    error = res.error || (res.data?.length ? null : { message: 'The record was not updated. You may not have permission.' });
   } else {
     ({ error } = await sb.from('fees').insert([payload]));
   }
@@ -10229,6 +10323,7 @@ function renderFeeCategoryChips() {
 
 async function openAddFeeCategoryPrompt() {
   if (!subscriptionWriteGuard()) return;
+  if (!requirePermission('manage_fee_categories')) return;
   const name = prompt('New fee category name (e.g. "Excursion Fees"):');
   if (!name || !name.trim()) return;
   const { error } = await sb.from('fee_categories').insert([{ school_id: currentUserData.school_id, name: name.trim(), is_custom: true }]);
@@ -10239,6 +10334,7 @@ async function openAddFeeCategoryPrompt() {
 
 async function toggleFeeCategoryActive(id, currentlyActive) {
   if (!subscriptionWriteGuard()) return;
+  if (!requirePermission('manage_fee_categories')) return;
   const { error } = await sb.from('fee_categories').update({ is_active: !currentlyActive }).eq('id', id);
   if (error) { alert('Error: ' + error.message); return; }
   const cat = allFeeCategories.find(c => c.id === id);
@@ -10403,6 +10499,7 @@ function findFeeRecordById(feeId) {
 }
 
 function printReceipt(feeId) {
+  if (!requirePermission('print_receipts')) return;
   const fee = findFeeRecordById(feeId);
   if (!fee) return;
   logReportGeneration('receipt');
@@ -10415,6 +10512,7 @@ function printReceipt(feeId) {
 }
 
 async function downloadReceiptPDF(feeId) {
+  if (!requirePermission('print_receipts')) return;
   const fee = findFeeRecordById(feeId);
   if (!fee) return;
   logReportGeneration('receipt');
@@ -10437,6 +10535,7 @@ async function downloadReceiptPDF(feeId) {
 }
 
 async function downloadFeeStatementPDF() {
+  if (!requirePermission('print_receipts')) return;
   if (!currentProfileStudent) return;
   logReportGeneration('fee_statement');
   logAudit('Statement Generated', `${currentProfileStudent.full_name} (PDF)`);
@@ -10582,6 +10681,7 @@ function generateClassFeeReport() {
 // OUTSTANDING BALANCE REMINDERS (bulk, to parents)
 // ══════════════════════════════════════════════════
 async function sendOutstandingBalanceReminders() {
+  if (!requirePermission('send_fee_reminders')) return;
   const owing = allFees.filter(f => f.paid !== true && f.students);
   if (!owing.length) { alert('No outstanding balances to remind parents about.'); return; }
   if (!confirm(`Send a balance reminder notification to the parents of ${new Set(owing.map(f => f.student_id)).size} student(s) with outstanding fees?`)) return;
@@ -13245,7 +13345,8 @@ async function logAudit(action, details, options) {
   try {
     if (!currentUserData) return;
     const row = {
-      school_id: currentUserData.school_id,
+      // Super Admin actions can target a specific school.
+      school_id: options.schoolId !== undefined ? options.schoolId : currentUserData.school_id,
       user_id: currentUserData.auth_uid || currentUserData.id,
       user_name: currentUserData.full_name || currentUserData.email,
       user_role: currentUserData.role || 'unknown',
@@ -13521,16 +13622,16 @@ function renderAuditLogs(logs) {
         <div style="font-size:11px;color:var(--text-muted);">${timeStr}</div>
       </td>
       <td style="padding:12px 16px;">
-        <div style="font-weight:600;font-size:13px;">${log.user_name || '--'}</div>
+        <div style="font-weight:600;font-size:13px;">${escapeHtml(log.user_name || '--')}</div>
       </td>
       <td style="padding:12px 16px;">
-        <span style="background:rgba(15,31,61,0.07);color:var(--navy);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize;">${log.user_role || '--'}</span>
+        <span style="background:rgba(15,31,61,0.07);color:var(--navy);padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:capitalize;">${escapeHtml(log.user_role || '--')}</span>
       </td>
       <td style="padding:12px 16px;">
-        <span style="background:${moduleColor}18;color:${moduleColor};padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;">${log.module || 'General'}</span>
+        <span style="background:${moduleColor}18;color:${moduleColor};padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;">${escapeHtml(log.module || 'General')}</span>
       </td>
-      <td style="padding:12px 16px;font-size:13px;font-weight:600;">${log.action || '--'}</td>
-      <td style="padding:12px 16px;font-size:13px;color:var(--text-muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${log.details || '--'}</td>
+      <td style="padding:12px 16px;font-size:13px;font-weight:600;">${escapeHtml(log.action || '--')}</td>
+      <td style="padding:12px 16px;font-size:13px;color:var(--text-muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(log.details || '--')}</td>
       <td style="padding:12px 16px;">
         <span class="badge" style="background:${isFailed ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)'};color:${isFailed ? '#ef4444' : '#10b981'};">${isFailed ? 'Failed' : 'Success'}</span>
       </td>
@@ -13591,23 +13692,23 @@ function filterAuditLogs() {
 
 // ── View Details modal ──
 function openAuditDetailModal(logId) {
-  const log = allAuditLogs.find(l => l.id === logId);
+  const log = allAuditLogs.find(l => l.id === logId) || saAllAuditLogs.find(l => l.id === logId);
   if (!log) return;
   const body = document.getElementById('auditDetailBody');
   const isFailed = log.status === 'failed';
 
-  const dataRow = (label, val) => val ? `<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">${label}</div><pre style="background:var(--off-white);border-radius:8px;padding:10px 12px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit;">${typeof val === 'string' ? val : JSON.stringify(val, null, 2)}</pre></div>` : '';
+  const dataRow = (label, val) => val ? `<div style="margin-bottom:14px;"><div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">${label}</div><pre style="background:var(--off-white);border-radius:8px;padding:10px 12px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:0;font-family:inherit;">${escapeHtml(typeof val === 'string' ? val : JSON.stringify(val, null, 2))}</pre></div>` : '';
 
   body.innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13px;">
       <div><span style="color:var(--text-muted);">Date &amp; Time</span><br/><strong>${new Date(log.created_at).toLocaleString('en-GB')}</strong></div>
       <div><span style="color:var(--text-muted);">Status</span><br/><span class="badge" style="background:${isFailed ? 'rgba(239,68,68,0.1)' : 'rgba(16,185,129,0.1)'};color:${isFailed ? '#ef4444' : '#10b981'};">${isFailed ? 'Failed' : 'Success'}</span></div>
-      <div><span style="color:var(--text-muted);">User</span><br/><strong>${log.user_name || '--'}</strong></div>
-      <div><span style="color:var(--text-muted);">Role</span><br/><strong style="text-transform:capitalize;">${log.user_role || '--'}</strong></div>
-      <div><span style="color:var(--text-muted);">Module</span><br/><strong>${log.module || 'General'}</strong></div>
-      <div><span style="color:var(--text-muted);">Action</span><br/><strong>${log.action || '--'}</strong></div>
-      ${log.record_id ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">Record ID</span><br/><strong style="font-size:11px;">${log.record_id}</strong></div>` : ''}
-      ${log.device_info ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">Device / Browser</span><br/><strong style="font-size:11px;word-break:break-word;">${log.device_info}</strong></div>` : ''}
+      <div><span style="color:var(--text-muted);">User</span><br/><strong>${escapeHtml(log.user_name || '--')}</strong></div>
+      <div><span style="color:var(--text-muted);">Role</span><br/><strong style="text-transform:capitalize;">${escapeHtml(log.user_role || '--')}</strong></div>
+      <div><span style="color:var(--text-muted);">Module</span><br/><strong>${escapeHtml(log.module || 'General')}</strong></div>
+      <div><span style="color:var(--text-muted);">Action</span><br/><strong>${escapeHtml(log.action || '--')}</strong></div>
+      ${log.record_id ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">Record ID</span><br/><strong style="font-size:11px;">${escapeHtml(log.record_id)}</strong></div>` : ''}
+      ${log.device_info ? `<div style="grid-column:1/-1;"><span style="color:var(--text-muted);">Device / Browser</span><br/><strong style="font-size:11px;word-break:break-word;">${escapeHtml(log.device_info)}</strong></div>` : ''}
     </div>
     ${dataRow('Details', log.details)}
     ${dataRow('Reason', log.reason)}
@@ -13647,7 +13748,7 @@ function exportAuditLogs(format) {
     table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:8px 10px;text-align:left;font-size:11px;}td{padding:8px 10px;border-bottom:1px solid #e4e8f0;font-size:11px;}</style></head><body>
     ${getBrandedPrintHeader('Audit Log Export', rows.length + ' record(s)')}
     <table><thead><tr><th>Date</th><th>User</th><th>Role</th><th>Module</th><th>Action</th><th>Details</th><th>Status</th></tr></thead>
-    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${l.user_name || '--'}</td><td>${l.user_role || '--'}</td><td>${l.module || '--'}</td><td>${l.action || '--'}</td><td>${l.details || '--'}</td><td>${l.status === 'failed' ? 'Failed' : 'Success'}</td></tr>`).join('')}</tbody></table>
+    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${escapeHtml(l.user_name || '--')}</td><td>${escapeHtml(l.user_role || '--')}</td><td>${escapeHtml(l.module || '--')}</td><td>${escapeHtml(l.action || '--')}</td><td>${escapeHtml(l.details || '--')}</td><td>${l.status === 'failed' ? 'Failed' : 'Success'}</td></tr>`).join('')}</tbody></table>
     </body></html>`;
     const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
   }
@@ -13847,7 +13948,7 @@ async function loadGlobalNotifications() {
   body.innerHTML = items.slice(0, 10).map(i => `
     <div class="gtn-dropdown-item" style="align-items:flex-start;${i.isRead ? 'opacity:0.6;' : ''}">
       <span style="width:8px;height:8px;border-radius:50%;background:${i.color};margin-top:5px;flex-shrink:0;"></span>
-      <span style="flex:1;line-height:1.5;">${i.text}</span>
+      <span style="flex:1;line-height:1.5;">${escapeHtml(i.text)}</span>
     </div>`).join('');
 
   const nodes = body.querySelectorAll('.gtn-dropdown-item');
@@ -13898,7 +13999,7 @@ function handleGlobalSearch(query) {
     } else {
       resultsEl.innerHTML = rows.map((r, i) => `
         <div class="gtn-search-result-item" data-idx="${i}">
-          <span>${r.label} <span style="color:var(--text-muted);font-size:11px;">· ${r.sub}</span></span>
+          <span>${escapeHtml(r.label)} <span style="color:var(--text-muted);font-size:11px;">· ${escapeHtml(r.sub)}</span></span>
           <span class="table-badge" style="font-size:10px;">${r.type}</span>
         </div>`).join('');
       resultsEl.querySelectorAll('.gtn-search-result-item').forEach((el, i) => {
@@ -18007,7 +18108,30 @@ function openSubPaymentModal() {
 // subscription is activated — the popup's client-side callback alone is
 // never trusted. The paystack-webhook Edge Function provides a second,
 // independent confirmation path directly from Paystack's servers.
-function payWithPaystack() {
+async function getPaystackPublicKey() {
+  // The key saved in Platform Settings wins; the constant is the fallback.
+  try {
+    const { data } = await sb.from('platform_settings').select('value').eq('key', 'paystack_public_key').maybeSingle();
+    const saved = String(data?.value || '').trim();
+    if (saved.startsWith('pk_')) return saved;
+  } catch (e) { /* fall back */ }
+  return PAYSTACK_PUBLIC_KEY;
+}
+
+// Sends the signed-in user's own token so the function can tell who is asking.
+async function callPaystackVerify(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const res = await fetch(SUPABASE_URL + '/functions/v1/paystack-verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (session?.access_token || SUPABASE_KEY) },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.error) throw new Error(data.error || 'Verification failed');
+  return data;
+}
+
+async function payWithPaystack() {
   const errEl = document.getElementById('subPaymentFormError');
   errEl.style.display = 'none';
 
@@ -18026,8 +18150,9 @@ function payWithPaystack() {
   const amount = subPendingAction.cycle === 'yearly' ? plan.priceYearly : plan.priceMonthly;
   const reference = 'CRES-' + currentUserData.school_id.slice(0, 8) + '-' + Date.now();
 
+  const paystackKey = await getPaystackPublicKey();
   const handler = PaystackPop.setup({
-    key: PAYSTACK_PUBLIC_KEY,
+    key: paystackKey,
     email: currentUserData.email,
     amount: Math.round(amount * 100), // pesewas
     currency: 'GHS',
@@ -18067,21 +18192,12 @@ async function verifyPaystackPaymentServerSide(reference) {
   if (payBtn) { payBtn.disabled = true; document.getElementById('paystackPayBtnLabel').textContent = 'Verifying payment…'; }
 
   try {
-    const res = await fetch(SUPABASE_URL + '/functions/v1/paystack-verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
-      body: JSON.stringify({
-        reference,
-        school_id: currentUserData.school_id,
-        plan: plan.key,
-        billing_cycle: subPendingAction.cycle
-      })
+    await callPaystackVerify({
+      reference,
+      school_id: currentUserData.school_id,
+      plan: plan.key,
+      billing_cycle: subPendingAction.cycle
     });
-    const data = await res.json();
-
-    if (!res.ok || data.error) {
-      throw new Error(data.error || 'Verification failed');
-    }
 
     closeSubPaymentModal();
     showSubToast('success', 'Payment verified — ' + plan.name + ' plan is now active.');
@@ -19061,9 +19177,9 @@ async function loadSaOverview() {
     body.innerHTML = (recent && recent.length) ? recent.map(l => `
       <tr>
         <td>${new Date(l.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-        <td>${l.schools?.name || '--'}</td>
-        <td><span class="badge" style="background:rgba(15,31,61,0.08);color:var(--navy);">${l.action || '--'}</span></td>
-        <td style="color:var(--text-muted);font-size:12px;">${l.details || '--'}</td>
+        <td>${escapeHtml(l.schools?.name || '--')}</td>
+        <td><span class="badge" style="background:rgba(15,31,61,0.08);color:var(--navy);">${escapeHtml(l.action || '--')}</span></td>
+        <td style="color:var(--text-muted);font-size:12px;">${escapeHtml(l.details || '--')}</td>
       </tr>`).join('') : '<tr><td colspan="4"><div class="empty-state">No activity recorded yet.</div></td></tr>';
   } catch (e) { /* ignore */ }
 }
@@ -19096,7 +19212,7 @@ function renderSaSchoolsTable(list) {
           <span style="font-weight:700;">${school.name || '--'}</span>
         </div>
       </td>
-      <td style="font-size:12px;">${admin ? (admin.full_name || admin.email) : '<span style="color:var(--text-muted);">None</span>'}</td>
+      <td style="font-size:12px;">${admin ? escapeHtml(admin.full_name || admin.email) : '<span style="color:var(--text-muted);">None</span>'}</td>
       <td>${planLabel}</td>
       <td>${statusHtml}</td>
       <td>${counts.student_count}</td>
@@ -19464,7 +19580,7 @@ function renderSaPaymentsTable(list) {
     const c = p.status === 'success' ? '#10b981' : p.status === 'pending' ? '#f59e0b' : '#ef4444';
     return `<tr>
       <td style="font-size:12px;">${new Date(p.paid_at).toLocaleDateString('en-GB')}</td>
-      <td style="font-weight:700;">${p.schools?.name || '--'}</td>
+      <td style="font-weight:700;">${escapeHtml(p.schools?.name || '--')}</td>
       <td>${saPlanLabel(p.plan)}</td>
       <td style="font-weight:700;">${saFmtMoney(p.amount)}</td>
       <td>${p.payment_method || '--'}</td>
@@ -19478,12 +19594,19 @@ function renderSaPaymentsTable(list) {
   }).join('');
 }
 
+// Asks Paystack (through the server) instead of just flipping the status,
+// so a pending row can't be marked paid without money having moved.
 async function saVerifyPayment(paymentId) {
-  if (!confirm('Mark this payment as verified/successful?')) return;
-  const { error } = await sb.from('subscription_payments').update({ status: 'success' }).eq('id', paymentId);
-  if (error) { alert('Error: ' + error.message); return; }
   const payment = saAllPayments.find(p => p.id === paymentId);
-  saAuditPlatform('Payment Verified', payment?.school_id || null, `Reference ${payment?.reference || paymentId} manually verified by Super Admin.`);
+  if (!payment?.reference) { alert('This payment has no Paystack reference, so it cannot be verified.'); return; }
+  if (!confirm('Check this payment with Paystack now?')) return;
+  try {
+    await callPaystackVerify({ reference: payment.reference, school_id: payment.school_id, plan: payment.plan, billing_cycle: payment.billing_cycle });
+  } catch (e) {
+    alert('Paystack did not confirm this payment: ' + e.message);
+    return;
+  }
+  saAuditPlatform('Payment Verified', payment.school_id || null, `Reference ${payment.reference} verified with Paystack by Super Admin.`);
   loadSaPayments();
 }
 
@@ -19630,7 +19753,7 @@ async function loadSaAiAnalytics() {
 async function loadSaBroadcastCenter() {
   await saFetchAllSchools();
   const picker = document.getElementById('saBcSchoolPicker');
-  picker.innerHTML = saAllSchools.map(r => `<option value="${r.school.id}">${r.school.name}</option>`).join('') || '<option value="">No schools found</option>';
+  picker.innerHTML = saAllSchools.map(r => `<option value="${r.school.id}">${escapeHtml(r.school.name)}</option>`).join('') || '<option value="">No schools found</option>';
   renderSaBroadcastHistory();
 }
 
@@ -19754,7 +19877,7 @@ async function loadSaStorage() {
     const pct = r.limitMb ? Math.min(100, Math.round(usedMb / r.limitMb * 100)) : 0;
     const color = pct >= 90 ? '#ef4444' : pct >= 70 ? '#f59e0b' : '#10b981';
     return `<tr>
-      <td style="font-weight:700;">${r.school.name}</td>
+      <td style="font-weight:700;">${escapeHtml(r.school.name)}</td>
       <td>${saFmtBytes(r.usedBytes)}</td>
       <td>${r.limitMb} MB</td>
       <td style="min-width:140px;">
@@ -19788,13 +19911,25 @@ async function confirmSaStorageLimit() {
 // ══════════════════════════════════════════════════
 // PLATFORM AUDIT LOGS
 // ══════════════════════════════════════════════════
-async function saAuditPlatform(action, schoolId, details) {
-  try {
-    await sb.from('audit_logs').insert([{
-      school_id: schoolId, user_name: currentUserData.full_name || currentUserData.email,
-      user_role: 'super_admin', action, details, created_at: new Date().toISOString()
-    }]);
-  } catch (e) { console.warn('Platform audit log failed:', e.message); }
+// One writer for every audit entry. supabase-js reports failures in the
+// returned object rather than throwing, so logAudit() checks it.
+function saAuditPlatform(action, schoolId, details) {
+  return logAudit(action, details, { schoolId: schoolId || null });
+}
+
+// Falls back to a plain select if the audit_logs -> schools relationship is
+// missing, so the page still loads and names are filled from the school list.
+async function fetchSaAuditPage(from, limit) {
+  const run = cols => sb.from('audit_logs').select(cols).order('created_at', { ascending: false }).range(from, from + limit - 1);
+  let res = await run('*, schools(name)');
+  if (res.error) {
+    res = await run('*');
+    if (res.data) res.data.forEach(l => {
+      const row = saAllSchools.find(r => r.school.id === l.school_id);
+      l.schools = row ? { name: row.school.name } : null;
+    });
+  }
+  return res;
 }
 
 async function loadSaAuditLogs() {
@@ -19805,11 +19940,11 @@ async function loadSaAuditLogs() {
   await saFetchAllSchools();
   const schoolSel = document.getElementById('saAuditSchoolFilter');
   if (schoolSel && schoolSel.options.length <= 1) {
-    schoolSel.innerHTML = '<option value="">All Schools</option>' + saAllSchools.map(r => `<option value="${r.school.id}">${r.school.name}</option>`).join('');
+    schoolSel.innerHTML = '<option value="">All Schools</option>' + saAllSchools.map(r => `<option value="${r.school.id}">${escapeHtml(r.school.name)}</option>`).join('');
   }
 
-  const { data, error } = await sb.from('audit_logs').select('*, schools(name)').order('created_at', { ascending: false }).range(0, SA_AUDIT_PAGE_SIZE - 1);
-  if (error) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Could not load audit logs: ${error.message}</div></td></tr>`; return; }
+  const { data, error } = await fetchSaAuditPage(0, SA_AUDIT_PAGE_SIZE);
+  if (error) { tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Could not load audit logs: ${escapeHtml(error.message)}</div></td></tr>`; return; }
   saAllAuditLogs = data || [];
   renderSaAuditLogs(saAllAuditLogs);
   document.getElementById('saAuditLoadMoreWrap').style.display = saAllAuditLogs.length >= SA_AUDIT_PAGE_SIZE ? 'block' : 'none';
@@ -19817,7 +19952,7 @@ async function loadSaAuditLogs() {
 
 async function loadMoreSaAuditLogs() {
   saAuditOffset += SA_AUDIT_PAGE_SIZE;
-  const { data } = await sb.from('audit_logs').select('*, schools(name)').order('created_at', { ascending: false }).range(saAuditOffset, saAuditOffset + SA_AUDIT_PAGE_SIZE - 1);
+  const { data } = await fetchSaAuditPage(saAuditOffset, SA_AUDIT_PAGE_SIZE);
   if (data && data.length) {
     saAllAuditLogs = [...saAllAuditLogs, ...data];
     renderSaAuditLogs(saAllAuditLogs);
@@ -19830,13 +19965,13 @@ async function loadMoreSaAuditLogs() {
 function renderSaAuditLogs(logs) {
   const tbody = document.getElementById('saAuditBody');
   if (!logs.length) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No activity recorded yet.</div></td></tr>'; return; }
-  tbody.innerHTML = logs.map(l => `<tr>
+  tbody.innerHTML = logs.map(l => `<tr onclick="openAuditDetailModal('${escapeHtml(l.id)}')" style="cursor:pointer;">
     <td style="font-size:12px;white-space:nowrap;">${new Date(l.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-    <td>${l.schools?.name || '<span style="color:var(--text-muted);">Platform</span>'}</td>
-    <td style="font-weight:600;">${l.user_name || '--'}</td>
-    <td><span class="badge" style="background:rgba(15,31,61,0.07);color:var(--navy);text-transform:capitalize;">${l.user_role || '--'}</span></td>
-    <td><span class="badge" style="background:rgba(249,115,22,0.1);color:var(--orange);">${l.action || '--'}</span></td>
-    <td style="font-size:12px;color:var(--text-muted);max-width:280px;">${l.details || '--'}</td>
+    <td>${l.schools?.name ? escapeHtml(l.schools.name) : '<span style="color:var(--text-muted);">Platform</span>'}</td>
+    <td style="font-weight:600;">${escapeHtml(l.user_name || '--')}</td>
+    <td><span class="badge" style="background:rgba(15,31,61,0.07);color:var(--navy);text-transform:capitalize;">${escapeHtml(l.user_role || '--')}</span></td>
+    <td><span class="badge" style="background:rgba(249,115,22,0.1);color:var(--orange);">${escapeHtml(l.action || '--')}</span></td>
+    <td style="font-size:12px;color:var(--text-muted);max-width:280px;">${escapeHtml(l.details || '--')}</td>
   </tr>`).join('');
 }
 
@@ -19883,7 +20018,7 @@ function exportSaAuditLogs(format) {
     <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:8px 10px;text-align:left;font-size:11px;}td{padding:8px 10px;border-bottom:1px solid #e4e8f0;font-size:11px;}</style></head><body>
     <h2>Platform Audit Export</h2><p style="color:#6b7a99;font-size:12px;">${rows.length} record(s) · Generated ${new Date().toLocaleDateString('en-GB')}</p>
     <table><thead><tr><th>Date</th><th>School</th><th>User</th><th>Role</th><th>Action</th><th>Details</th></tr></thead>
-    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${l.schools?.name || schoolName(l.school_id)}</td><td>${l.user_name || '--'}</td><td>${l.user_role || '--'}</td><td>${l.action || '--'}</td><td>${l.details || '--'}</td></tr>`).join('')}</tbody></table>
+    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${escapeHtml(l.schools?.name || schoolName(l.school_id))}</td><td>${escapeHtml(l.user_name || '--')}</td><td>${escapeHtml(l.user_role || '--')}</td><td>${escapeHtml(l.action || '--')}</td><td>${escapeHtml(l.details || '--')}</td></tr>`).join('')}</tbody></table>
     </body></html>`;
     const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
   }
@@ -19943,6 +20078,12 @@ async function loadSaSettings() {
 }
 
 async function saveSaPlatformSettings() {
+  const keyInput = document.getElementById('saSetPaystackKey').value.trim();
+  if (keyInput && !keyInput.startsWith('pk_')) {
+    alert('Only the Paystack PUBLIC key (starts with pk_) can be saved here. The secret key belongs in Supabase Edge Function secrets.');
+    return;
+  }
+
   const btn = document.getElementById('saSaveSettingsBtn');
   btn.disabled = true; btn.textContent = 'Saving...';
 
@@ -20083,7 +20224,7 @@ async function loadSuperAdminNotifications() {
 
   if (!items.length) { body.innerHTML = '<div class="gtn-notif-empty">No new platform notifications.</div>'; dot.style.display = 'none'; return; }
   dot.style.display = 'flex';
-  body.innerHTML = items.slice(0, 12).map(i => `<div class="gtn-dropdown-item" style="align-items:flex-start;"><span style="width:8px;height:8px;border-radius:50%;background:${i.color};margin-top:5px;flex-shrink:0;"></span><span style="flex:1;line-height:1.5;">${i.text}</span></div>`).join('');
+  body.innerHTML = items.slice(0, 12).map(i => `<div class="gtn-dropdown-item" style="align-items:flex-start;"><span style="width:8px;height:8px;border-radius:50%;background:${i.color};margin-top:5px;flex-shrink:0;"></span><span style="flex:1;line-height:1.5;">${escapeHtml(i.text)}</span></div>`).join('');
   const nodes = body.querySelectorAll('.gtn-dropdown-item');
   items.slice(0, 12).forEach((i, idx) => { if (i.action) { nodes[idx].style.cursor = 'pointer'; nodes[idx].onclick = i.action; } });
 }
@@ -20110,7 +20251,7 @@ async function saGlobalSearch(query) {
   if (!rows.length) {
     resultsEl.innerHTML = '<div class="gtn-search-result-item" style="color:var(--text-muted);cursor:default;">No matches found.</div>';
   } else {
-    resultsEl.innerHTML = rows.map((r, i) => `<div class="gtn-search-result-item" data-idx="${i}"><span>${r.label} <span style="color:var(--text-muted);font-size:11px;">· ${r.sub}</span></span><span class="table-badge" style="font-size:10px;text-transform:capitalize;">${r.type}</span></div>`).join('');
+    resultsEl.innerHTML = rows.map((r, i) => `<div class="gtn-search-result-item" data-idx="${i}"><span>${escapeHtml(r.label)} <span style="color:var(--text-muted);font-size:11px;">· ${escapeHtml(r.sub)}</span></span><span class="table-badge" style="font-size:10px;text-transform:capitalize;">${escapeHtml(r.type)}</span></div>`).join('');
     resultsEl.querySelectorAll('.gtn-search-result-item').forEach((el, i) => { el.onclick = () => { rows[i].action(); resultsEl.classList.remove('show'); document.getElementById('gtnSearchInput').value = ''; }; });
   }
   resultsEl.classList.add('show');
