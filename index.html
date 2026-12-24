@@ -6123,7 +6123,7 @@ const SUPABASE_KEY = 'sb_publishable_VlduWVQ_BQHPpBttTyIeEw_sdqYD-XI';
 // TODO: replace with your real Paystack PUBLIC key (starts with pk_live_ or pk_test_).
 // This is safe to expose client-side — it is NOT the secret key.
 // Get it from: Paystack Dashboard → Settings → API Keys & Webhooks.
-const PAYSTACK_PUBLIC_KEY = 'pk_live_d72e76a33b41b4eea9ea45464138a2ab3cf96ad2';
+const PAYSTACK_PUBLIC_KEY = 'pk_test_5e21cb0323dbf9194dd739f1de85aad5b70a2cdb';
 const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
@@ -8151,6 +8151,11 @@ async function uploadImageToStorage(bucket, path, file, maxMb) {
 // Documents tab. Kept separate rather than loosening uploadImageToStorage's
 // image/* check, since every other caller of that function deliberately
 // wants image-only validation.
+//
+// Returns the storage PATH, not a public URL — student-documents is a
+// private bucket (these can include birth certificates and medical
+// records, which must never be reachable via a bare world-readable link).
+// Callers must generate a fresh signed URL at render time instead.
 async function uploadDocumentToStorage(bucket, path, file, maxMb) {
   const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
   if (!allowed.includes(file.type)) throw new Error('Please choose a PDF, Word document, or image file.');
@@ -8163,8 +8168,7 @@ async function uploadDocumentToStorage(bucket, path, file, maxMb) {
     }
     throw uploadError;
   }
-  const { data } = sb.storage.from(bucket).getPublicUrl(path);
-  return data.publicUrl;
+  return path;
 }
 
 async function handleBrandingUpload(event, kind) {
@@ -11902,7 +11906,17 @@ let deleteStudentId = null;
 
 async function loadStudents() {
   if (!currentUserData) return;
-  let query = sb.from('students').select('*').eq('school_id', currentUserData.school_id).order('created_at', { ascending: false });
+
+  // Accountants can see the Students page (they need it to look up who a
+  // fee belongs to), but have no legitimate need for medical/personal
+  // fields — RLS is row-level only and can't restrict this, so the app
+  // itself must avoid requesting those columns for that role.
+  const isAccountant = currentUserData.role === 'accountant';
+  const selectCols = isAccountant
+    ? 'id, school_id, full_name, class, gender, status, photo_url, admission_no, admission_date, house, parent_name, parent_contact, parent_email, created_at'
+    : '*';
+
+  let query = sb.from('students').select(selectCols).eq('school_id', currentUserData.school_id).order('created_at', { ascending: false });
 
   // Teachers only see students in their assigned classes — UNLESS they
   // hold the "View All Classes" leadership permission (Principal, AHM),
@@ -12516,7 +12530,15 @@ async function loadStudentDocuments() {
   try {
     const { data, error } = await sb.from('student_documents').select('*').eq('student_id', currentProfileStudent.id).order('uploaded_at', { ascending: false });
     if (error) throw error;
-    renderStudentDocuments(data || []);
+    const docs = data || [];
+    // file_url actually stores the private-bucket storage path (see
+    // uploadDocumentToStorage) — generate a short-lived signed URL for each
+    // document fresh on every load rather than storing a permanent link.
+    const withSignedUrls = await Promise.all(docs.map(async d => {
+      const { data: signed } = await sb.storage.from('student-documents').createSignedUrl(d.file_url, 300);
+      return { ...d, signedUrl: signed?.signedUrl || null };
+    }));
+    renderStudentDocuments(withSignedUrls);
   } catch (e) {
     body.innerHTML = '<div class="empty-state">Documents unavailable. Run student_profile_enhancements_migration.sql to enable this tab.</div>';
   }
@@ -12538,7 +12560,7 @@ function renderStudentDocuments(docs) {
         <div style="font-size:13px;font-weight:700;color:var(--text-main);">${STUDENT_DOC_TYPE_LABELS[d.document_type] || d.document_type}</div>
         <div style="font-size:11px;color:var(--text-muted);margin-top:1px;">${d.file_name} · Uploaded ${new Date(d.uploaded_at).toLocaleDateString('en-GB')} by ${d.uploaded_by || '--'}</div>
       </div>
-      <a href="${d.file_url}" target="_blank" rel="noopener" style="padding:6px 12px;background:var(--white);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:700;color:var(--text-main);text-decoration:none;flex-shrink:0;">View</a>
+      ${d.signedUrl ? `<a href="${d.signedUrl}" target="_blank" rel="noopener" style="padding:6px 12px;background:var(--white);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:700;color:var(--text-main);text-decoration:none;flex-shrink:0;">View</a>` : `<span style="font-size:11px;color:var(--text-muted);">Link unavailable</span>`}
       ${canManage ? `<button onclick="deleteStudentDocument('${d.id}')" class="action-btn delete" title="Delete" style="flex-shrink:0;"><svg width="14" height="14" fill="none" stroke="#ef4444" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>` : ''}
     </div>`).join('');
 }
@@ -12553,13 +12575,13 @@ async function handleStudentDocumentUpload(event) {
 
   try {
     const path = `${currentUserData.school_id}/${currentProfileStudent.id}/${docType}-${Date.now()}-${file.name}`;
-    const url = await uploadDocumentToStorage('student-documents', path, file, 8);
+    const storedPath = await uploadDocumentToStorage('student-documents', path, file, 8);
     const { error } = await sb.from('student_documents').insert([{
       school_id: currentUserData.school_id,
       student_id: currentProfileStudent.id,
       document_type: docType,
       file_name: file.name,
-      file_url: url,
+      file_url: storedPath,
       uploaded_by: currentUserData.full_name || currentUserData.email
     }]);
     if (error) throw error;
@@ -12577,8 +12599,12 @@ async function handleStudentDocumentUpload(event) {
 async function deleteStudentDocument(docId) {
   if (currentUserData.role !== 'admin') { alert('Only school administrators can delete student documents.'); return; }
   if (!confirm('Delete this document? This cannot be undone.')) return;
+  const { data: docRow } = await sb.from('student_documents').select('file_url').eq('id', docId).maybeSingle();
   const { error } = await sb.from('student_documents').delete().eq('id', docId);
   if (error) { alert('Error: ' + error.message); return; }
+  // Remove the actual file too — otherwise a "deleted" birth certificate or
+  // medical record just becomes an orphaned object still sitting in storage.
+  if (docRow?.file_url) sb.storage.from('student-documents').remove([docRow.file_url]).then(() => {}).catch(() => {});
   logAudit('Student Document Deleted', currentProfileStudent?.full_name || docId, { recordId: currentProfileStudent?.id });
   loadStudentDocuments();
 }
