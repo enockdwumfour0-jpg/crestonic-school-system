@@ -2336,6 +2336,10 @@
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
               Generate Certificate
             </button>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+              <input type="checkbox" id="idCardShowPhoto" checked onchange="rememberIdCardPhotoChoice(this.checked)" />
+              Show student photo on ID card
+            </label>
             <button class="sp-action-btn" onclick="printStudentIDCard()">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><line x1="14" y1="9" x2="18" y2="9"/><line x1="14" y1="13" x2="18" y2="13"/><line x1="6" y1="16" x2="18" y2="16"/></svg>
               Print ID Card
@@ -12328,6 +12332,7 @@ async function openStudentProfile(studentId) {
 
   // Fill header
   updateAvatarElement('profileAvatar', student.photo_url);
+  restoreIdCardPhotoChoice();
   document.getElementById('profileName').textContent = student.full_name;
   document.getElementById('profileClass').textContent = student.class || '--';
   const stageBadge = document.getElementById('profileStage');
@@ -12890,19 +12895,49 @@ function renderProfileFees(fees) {
 // ══════════════════════════════════════════════════
 // STUDENT ID CARD & PROFILE SHEET PRINTING
 // ══════════════════════════════════════════════════
-function printStudentIDCard() {
+// Remembered on this device only.
+function rememberIdCardPhotoChoice(show) {
+  try { localStorage.setItem('idCardShowPhoto', show ? '1' : '0'); } catch (e) {}
+}
+function restoreIdCardPhotoChoice() {
+  const box = document.getElementById('idCardShowPhoto');
+  if (!box) return;
+  try { box.checked = localStorage.getItem('idCardShowPhoto') !== '0'; } catch (e) {}
+}
+
+// Stored photo links are "public" URLs, which stop working if the bucket is
+// private. Ask for a short-lived signed URL; keep the original if refused.
+async function resolveStorageImageUrl(url) {
+  const m = String(url || '').match(/\/storage\/v1\/object\/public\/([^/]+)\/([^?]+)/);
+  if (!m) return url || null;
+  try {
+    const { data } = await sb.storage.from(m[1]).createSignedUrl(decodeURIComponent(m[2]), 300);
+    return data?.signedUrl || url;
+  } catch (e) { return url; }
+}
+
+async function printStudentIDCard() {
   if (!currentProfileStudent) return;
+  // Open the window before any await, or the browser blocks it as a pop-up.
+  const w = window.open('', '_blank');
+  if (!w) { alert('Please allow pop-ups for this site to print ID cards.'); return; }
+  w.document.write('<p style="font-family:Arial;padding:24px;">Preparing ID card…</p>');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   logReportGeneration('student_id_card');
   logAudit('Student Profile Printed', currentProfileStudent.full_name + ' — ID Card', { recordId: currentProfileStudent.id });
   const s = currentProfileStudent;
   const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
+  const showPhoto = document.getElementById('idCardShowPhoto')?.checked !== false;
+  const [brandLogoUrl, photoUrl] = await Promise.all([
+    resolveStorageImageUrl(currentBranding?.logo_url),
+    showPhoto ? resolveStorageImageUrl(s.photo_url) : null
+  ]);
   const brandColor = currentBranding?.primary_color || '#f97316';
   const navyColor = currentBranding?.secondary_color || '#0f1f3d';
 
-  const html = `<!DOCTYPE html><html><head><title>${s.full_name} — ID Card</title>
+  const html = `<!DOCTYPE html><html><head><title>${esc(s.full_name)} — ID Card</title>
   <style>
-    *{margin:0;padding:0;box-sizing:border-box;}
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     body{font-family:Arial,sans-serif;padding:24px;background:#e5e7eb;display:flex;justify-content:center;}
     .card{width:340px;background:white;border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.15);}
     .card-header{background:${navyColor};padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:4px solid ${brandColor};}
@@ -12917,23 +12952,38 @@ function printStudentIDCard() {
   </style></head><body>
   <div class="card">
     <div class="card-header">
-      ${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;" />` : ''}
-      <div><div class="name">${schoolName}</div><div class="sub">Student Identification Card</div></div>
+      ${brandLogoUrl ? `<img src="${esc(brandLogoUrl)}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;" />` : ''}
+      <div><div class="name">${esc(schoolName)}</div><div class="sub">Student Identification Card</div></div>
     </div>
     <div class="card-body">
-      ${s.photo_url ? `<img src="${s.photo_url}" class="photo" />` : `<div class="photo" style="display:flex;align-items:center;justify-content:center;color:#c0c7d4;font-size:9px;">No Photo</div>`}
+      ${!showPhoto ? '' : photoUrl ? `<img src="${esc(photoUrl)}" class="photo" alt="" />` : '<div class="photo"></div>'}
       <div class="details">
-        <div class="row"><strong>Name</strong>${s.full_name}</div>
-        <div class="row"><strong>Student / Admission No.</strong>${s.admission_no || '--'}</div>
-        <div class="row"><strong>Class</strong>${s.class || '--'}</div>
+        <div class="row"><strong>Name</strong>${esc(s.full_name)}</div>
+        <div class="row"><strong>Student / Admission No.</strong>${esc(s.admission_no || '--')}</div>
+        <div class="row"><strong>Class</strong>${esc(s.class || '--')}</div>
         <div class="row"><strong>Date of Birth</strong>${s.dob ? new Date(s.dob).toLocaleDateString('en-GB') : '--'}</div>
-        <div class="row"><strong>Emergency Contact</strong>${s.guardian_emergency_contact || s.parent_contact || '--'}</div>
+        <div class="row"><strong>Emergency Contact</strong>${esc(s.guardian_emergency_contact || s.parent_contact || '--')}</div>
       </div>
     </div>
-    <div class="card-footer">If found, please return to ${schoolName}${currentBranding?.phone ? ' · ' + currentBranding.phone : ''}</div>
+    <div class="card-footer">If found, please return to ${esc(schoolName)}${currentBranding?.phone ? ' · ' + esc(currentBranding.phone) : ''}</div>
   </div>
   </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
+  w.document.open(); w.document.write(html); w.document.close();
+
+  // Print only after every image has loaded. A failed image is removed so no
+  // broken-image icon is printed.
+  await Promise.all(Array.from(w.document.images).map(img => new Promise(done => {
+    const failed = () => {
+      if (img.classList.contains('photo')) { const box = w.document.createElement('div'); box.className = 'photo'; img.replaceWith(box); }
+      else img.remove();
+      done();
+    };
+    if (img.complete) return img.naturalWidth ? done() : failed();
+    img.onload = () => done();
+    img.onerror = failed;
+    setTimeout(done, 10000);
+  })));
+  w.focus(); w.print();
 }
 
 function printStudentProfileSheet() {
