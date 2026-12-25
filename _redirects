@@ -14,3 +14,6 @@
 
 /school-registration   /index.html   200
 /register              /index.html   200
+
+# Keep database scripts off the public website
+/supabase/*   /index.html   404!
