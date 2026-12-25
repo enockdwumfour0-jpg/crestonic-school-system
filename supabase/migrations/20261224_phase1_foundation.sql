@@ -61,9 +61,12 @@ begin
   new.details   := translate(left(coalesce(new.details, ''), 4000), '<>', '');
   new.action    := translate(left(coalesce(new.action, ''), 120), '<>', '');
   if current_user = 'anon' then
-    new.action := 'Failed Login Attempt';
+    if new.action is distinct from 'Registration Email Sent' then
+      new.action := 'Failed Login Attempt';
+      new.status := 'failed';
+    end if;
     new.user_role := 'unknown';
-    new.status := 'failed';
+    new.school_id := null;
     new.created_at := now();
   elsif current_user = 'authenticated' then
     select * into me from public.users u
@@ -91,29 +94,12 @@ select public.crs_restrict('public.audit_logs', 'crs_audit_no_update', 'update',
 select public.crs_restrict('public.audit_logs', 'crs_audit_no_delete', 'delete', 'false');
 grant select, insert on public.audit_logs to authenticated;
 
-do $$ begin
-  if not exists (select 1 from pg_constraint where conrelid = 'public.audit_logs'::regclass
-                 and confrelid = 'public.schools'::regclass and contype = 'f') then
-    alter table public.audit_logs add constraint crs_audit_school_fk
-      foreign key (school_id) references public.schools(id) on delete set null not valid;
-  end if;
-end $$;
+-- Deleting a school must not erase its audit history.
+alter table public.audit_logs drop constraint if exists audit_logs_school_id_fkey;
+alter table public.audit_logs drop constraint if exists crs_audit_school_fk;
+alter table public.audit_logs add constraint crs_audit_school_fk
+  foreign key (school_id) references public.schools(id) on delete set null not valid;
 create index if not exists crs_audit_created_idx on public.audit_logs (created_at desc);
-
--- Self-registration happens before anyone is signed in, so log it here.
-create or replace function public.crs_log_school_created() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.audit_logs (school_id, user_name, user_role, action, details, module, status, created_at)
-  values (new.id, 'Registration', 'system', 'School Created', new.name, 'Platform', 'success', now());
-  return new;
-exception when others then
-  raise warning 'School audit entry failed: %', sqlerrm;  -- never block registration
-  return new;
-end $$;
-drop trigger if exists crs_log_school_created on public.schools;
-create trigger crs_log_school_created after insert on public.schools
-  for each row execute function public.crs_log_school_created();
 
 -- ---------------------------------------------------------------- accountant scope
 do $$
@@ -172,6 +158,67 @@ do $$ begin
   drop trigger if exists crs_fee_guard on public.fees;
   create trigger crs_fee_guard before update on public.fees
     for each row execute function public.crs_fee_guard();
+end $$;
+
+-- ---------------------------------------------------------------- parent and teacher scope
+-- Several existing policies give every user in a school full access. Narrow them.
+do $$
+declare t text;
+  role constant text := 'coalesce(public.crs_role(), '''')';
+begin
+  -- Parents never write school records.
+  foreach t in array array['results','attendance','result_comments','student_positions','certificates',
+    'certificate_types','students','teachers','staff','fees','schools','school_branding'] loop
+    if to_regclass('public.' || t) is not null then
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_parent_ins', 'insert', role || ' <> ''parent''');
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_parent_upd', 'update', role || ' <> ''parent''');
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_parent_del', 'delete', role || ' <> ''parent''');
+    end if;
+  end loop;
+  -- Set up by the School Administrator only (teachers cannot assign themselves classes).
+  foreach t in array array['teacher_classes','teacher_subjects','grading_config','assessment_config',
+    'school_classes','academic_stages','certificate_templates','result_locks','promotion_history'] loop
+    if to_regclass('public.' || t) is not null then
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_admin_ins', 'insert', role || ' in (''admin'',''super_admin'')');
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_admin_upd', 'update', role || ' in (''admin'',''super_admin'')');
+      perform public.crs_restrict(('public.' || t)::regclass, 'crs_admin_del', 'delete', role || ' in (''admin'',''super_admin'')');
+    end if;
+  end loop;
+  perform public.crs_restrict('public.users', 'crs_admin_del', 'delete', role || ' in (''admin'',''super_admin'')');
+  perform public.crs_restrict('public.audit_logs', 'crs_parent_sel', 'select', role || ' <> ''parent''');
+  if to_regclass('public.subscription_history') is not null then
+    perform public.crs_restrict('public.subscription_history', 'crs_admin_ins', 'insert',
+      role || ' = ''super_admin'' or (' || role || ' = ''admin'' and school_id::text = public.crs_school())');
+  end if;
+end $$;
+
+-- Payment records: only Super Admin or the server may set the settlement account.
+do $$ declare c text;
+begin
+  if to_regclass('public.school_payment_accounts') is not null then
+    foreach c in array array['insert','update','delete'] loop
+      perform public.crs_restrict('public.school_payment_accounts', 'crs_super_' || left(c, 3), c,
+        'coalesce(public.crs_role(), '''') = ''super_admin''');
+    end loop;
+  end if;
+  if to_regclass('public.payment_proofs') is not null then
+    -- A parent submits a proof for review; they cannot submit it already approved.
+    perform public.crs_restrict('public.payment_proofs', 'crs_proof_ins', 'insert',
+      'status = ''pending'' and reviewed_by is null and reviewed_at is null and linked_fee_id is null
+       and exists (select 1 from public.students s where s.id = payment_proofs.student_id and s.school_id = payment_proofs.school_id)');
+  end if;
+end $$;
+
+-- Accountants with the permission may manage fee categories.
+do $$ begin
+  if to_regclass('public.fee_categories') is null then return; end if;
+  drop policy if exists crs_acct_cat_ins on public.fee_categories;
+  create policy crs_acct_cat_ins on public.fee_categories for insert to authenticated
+    with check (school_id::text = public.crs_school() and public.crs_role() = 'accountant' and public.crs_perm('manage_fee_categories'));
+  drop policy if exists crs_acct_cat_upd on public.fee_categories;
+  create policy crs_acct_cat_upd on public.fee_categories for update to authenticated
+    using (school_id::text = public.crs_school() and public.crs_role() = 'accountant' and public.crs_perm('manage_fee_categories'))
+    with check (school_id::text = public.crs_school() and public.crs_role() = 'accountant' and public.crs_perm('manage_fee_categories'));
 end $$;
 
 -- ---------------------------------------------------------------- user accounts
@@ -288,6 +335,12 @@ begin
   perform public.crs_restrict('storage.objects', 'crs_files_ins', 'insert', w);
   perform public.crs_restrict('storage.objects', 'crs_files_upd', 'update', w);
   perform public.crs_restrict('storage.objects', 'crs_files_del', 'delete', w);
+  -- Public file links keep working; this stops one school listing another's files.
+  perform public.crs_restrict('storage.objects', 'crs_media_sel', 'select',
+    format('bucket_id not in (''branding'',''student-photos'',''profile-photos'') or (%s)', own));
+  -- A payment proof is visible to the finance staff and whoever uploaded it.
+  perform public.crs_restrict('storage.objects', 'crs_proof_sel', 'select',
+    'bucket_id <> ''payment-proofs'' or coalesce(public.crs_role(), '''') in (''admin'',''accountant'',''super_admin'') or owner_id = auth.uid()::text');
   perform public.crs_restrict('storage.objects', 'crs_docs_sel', 'select',
     format('bucket_id <> ''student-documents'' or ((%s) and coalesce(public.crs_role(), '''') not in (''parent'',''accountant''))', own));
 end $$;

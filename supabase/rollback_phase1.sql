@@ -8,9 +8,11 @@ do $$ declare r record; begin
     execute format('drop trigger %I on %s', r.tgname, r.tbl);
   end loop;
 end $$;
-drop function if exists public.crs_audit_stamp(), public.crs_log_school_created(), public.crs_fee_guard(),
+drop function if exists public.crs_audit_stamp(), public.crs_fee_guard(),
   public.crs_user_guard(), public.crs_subscription_guard(), public.crs_clean_school_name(),
   public.crs_clean_user_name(), public.crs_restrict(regclass, text, text, text),
   public.crs_perm(text), public.crs_role(), public.crs_school();
 alter table public.audit_logs drop constraint if exists crs_audit_school_fk;
+alter table public.audit_logs add constraint audit_logs_school_id_fkey
+  foreign key (school_id) references public.schools(id) on delete cascade not valid;
 commit;
