@@ -44,37 +44,34 @@
   /* LOGIN */
   #loginCard {
     min-height: 100vh;
-    background:
-      radial-gradient(circle at 15% 15%, rgba(249,115,22,0.10) 0%, transparent 45%),
-      radial-gradient(circle at 85% 85%, rgba(249,115,22,0.08) 0%, transparent 45%),
-      var(--navy);
+    min-height: 100dvh;
+    background: var(--white);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-    padding: 20px;
+    padding: 24px;
   }
-
-  #loginCard::before {
-    content: '';
-    position: absolute;
-    width: 600px; height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%);
-    top: -200px; right: -200px;
-    pointer-events: none;
-  }
-
-  #loginCard::after {
-    content: '';
-    position: absolute;
-    width: 500px; height: 500px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(15,31,61,0.6) 0%, transparent 70%);
-    bottom: -220px; left: -200px;
-    pointer-events: none;
-  }
+  .lg { width: 100%; max-width: 340px; margin: auto 0; }
+  .lg-mark { width: 44px; height: 44px; border-radius: 10px; background: var(--navy); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; margin: 0 auto 14px; box-shadow: inset 0 -3px 0 var(--orange); }
+  .lg-title { font-size: 19px; font-weight: 700; color: var(--navy); text-align: center; letter-spacing: -0.2px; margin-bottom: 32px; }
+  .lg-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+  .lg-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 12px 4px; font-family: inherit; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; }
+  .lg-tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--orange); }
+  .lg-label { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 7px; }
+  .lg-input { width: 100%; height: 48px; padding: 0 13px; font-family: inherit; font-size: 16px; font-weight: 500; color: var(--navy); background: var(--white); border: 1px solid #cbd2df; border-radius: 8px; }
+  .lg-input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15,31,61,0.12); }
+  .lg-msg { min-height: 20px; margin: 8px 0; font-size: 13px; line-height: 1.5; color: #b42318; }
+  .lg-btn { width: 100%; height: 48px; border: none; border-radius: 8px; background: var(--navy); color: var(--white); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .lg-btn:hover:not(:disabled) { background: #1b335f; }
+  .lg-btn:disabled { opacity: 0.6; cursor: default; }
+  .lg-tab:focus-visible, .lg-btn:focus-visible, .lg-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  #lgSent { text-align: center; }
+  .lg-sent-title { font-size: 17px; color: var(--navy); margin-bottom: 8px; }
+  .lg-sent-text { font-size: 14px; line-height: 1.6; color: #4b5563; overflow-wrap: anywhere; }
+  .lg-link { background: none; border: none; margin-top: 14px; padding: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; cursor: pointer; }
+  .lg-register { margin-top: 28px; text-align: center; font-size: 13px; color: #6b7280; }
+  .lg-register a { color: var(--navy); font-weight: 700; }
+  .lg-footer { font-size: 12px; color: #9aa1ad; margin-top: 24px; }
 
   .login-box {
     background: rgba(255,255,255,0.055);
@@ -265,40 +262,6 @@
 
   .parent-portal-title { font-size: 14px; font-weight: 700; color: var(--white); }
   .parent-portal-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 1px; }
-
-  .role-toggle {
-    display: flex;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px;
-    padding: 4px;
-    margin-bottom: 28px;
-    gap: 4px;
-  }
-  .role-toggle-btn {
-    flex: 1;
-    padding: 10px 14px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    color: rgba(255,255,255,0.5);
-    font-size: 13px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-  .role-toggle-btn:hover { color: rgba(255,255,255,0.8); }
-  .role-toggle-btn.active {
-    background: var(--orange);
-    color: white;
-    box-shadow: 0 4px 14px rgba(249,115,22,0.35);
-  }
-  .role-toggle-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
   .security-notice {
     display: flex;
@@ -1152,59 +1115,39 @@
 
 <!-- LOGIN -->
 <div id="loginCard">
-  <div class="login-box" id="loginCardBox">
-    <div class="brand-name" id="loginBrandNameWrap">
-      <div class="brand-icon-badge" id="loginBrandIcon">
-        <svg width="16" height="16" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+  <main class="lg">
+    <div class="lg-mark" aria-hidden="true">C</div>
+    <h1 class="lg-title">Crestonic School System</h1>
+
+    <div id="lgForm">
+      <div class="lg-tabs" role="tablist" aria-label="Sign in with">
+        <button type="button" role="tab" id="lgTabEmail" class="lg-tab" aria-selected="true" onclick="setLoginMethod('email')">Email</button>
+        <button type="button" role="tab" id="lgTabPhone" class="lg-tab" aria-selected="false" onclick="setLoginMethod('phone')">Mobile Number</button>
       </div>
-      <span id="loginBrandNameDefault"><span>Crestonic</span> School System</span>
-    </div>
-    <div class="brand-sub" id="loginBrandSub">Secure School Management Platform</div>
 
-    <div class="role-toggle" role="tablist" aria-label="Choose login type">
-      <button type="button" class="role-toggle-btn active" id="roleToggleStaff" role="tab" aria-selected="true" onclick="setLoginRole('staff')">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Staff
-      </button>
-      <button type="button" class="role-toggle-btn" id="roleToggleParent" role="tab" aria-selected="false" onclick="setLoginRole('parent')">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Parent
-      </button>
-    </div>
-
-    <h1 class="login-title" id="loginTitle">Staff Login</h1>
-    <p class="login-sub" id="loginSub">Enter your registered school email address to receive a secure sign-in link.</p>
-
-    <label class="form-label" for="email" id="emailLabel">School Email Address</label>
-    <div class="input-wrap">
-      <span class="input-icon" aria-hidden="true">
-        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-      </span>
-      <input class="form-input" type="email" id="email" placeholder="Enter your registered email address" autocomplete="email" aria-label="Email Address" oninput="scheduleLoginBrandingLookup()" />
+      <form novalidate onsubmit="event.preventDefault(); login();">
+        <div id="lgEmailField">
+          <label class="lg-label" for="email">Enter your email</label>
+          <input class="lg-input" type="email" id="email" autocomplete="email" inputmode="email" />
+        </div>
+        <div id="lgPhoneField" hidden>
+          <label class="lg-label" for="loginPhone">Enter your phone number</label>
+          <input class="lg-input" type="tel" id="loginPhone" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" />
+        </div>
+        <p id="msg" class="lg-msg" role="status" aria-live="polite"></p>
+        <button type="submit" class="lg-btn" id="loginBtn">Verify</button>
+      </form>
     </div>
 
-    <button class="btn-primary" id="loginBtn" onclick="login()">
-      <svg width="16" height="16" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      Secure Sign In
-    </button>
-
-    <p id="msg" role="status" aria-live="polite"></p>
-
-    <div class="security-notice">
-      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-      Your secure login link expires after 10 minutes.
+    <div id="lgSent" hidden>
+      <h2 class="lg-sent-title">Check your email</h2>
+      <p class="lg-sent-text">We sent a sign-in link to <strong id="lgSentTo"></strong>. The link expires in 10 minutes.</p>
+      <button type="button" class="lg-link" onclick="resetLoginForm()">Use a different email</button>
     </div>
 
-    <div style="text-align:center;margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.08);font-size:13px;color:rgba(255,255,255,0.45);">
-      New school?
-      <a href="/register" style="color:var(--orange);font-weight:700;text-decoration:none;margin-left:4px;">Register Your School</a>
-    </div>
-
-    <div class="login-footer">
-      <div class="copyright">© 2026 Crestonic Solutions</div>
-      <div class="tagline">Your Growth, Our Mission</div>
-    </div>
-  </div>
+    <p class="lg-register">New school? <a href="/register">Register your school</a></p>
+  </main>
+  <p class="lg-footer">Crestonic Solutions</p>
 </div>
 
 <!-- SCHOOL SELF-REGISTRATION — a fully independent page/route, reachable
@@ -6401,137 +6344,54 @@ function logRegistrationEmailOutcome(schoolEmail, adminEmail, success, errorMess
   }]).then(() => {}).catch(() => {});
 }
 
-// Staff/Parent toggle — purely a UI/copy switch. The underlying auth call in
-// login() is completely unchanged: both roles authenticate the same way
-// (registered email → magic link → users table lookup). Actual role-based
-// routing after login is still driven by the `role` column on the users
-// table, set by the school admin, not by which toggle was clicked here.
-let currentLoginRole = 'staff';
+// Sign-in method tabs. The role is never chosen here: it comes from the
+// account itself after authentication.
+let loginMethod = 'email';
 
-function setLoginRole(role) {
-  currentLoginRole = role;
-  const staffBtn = document.getElementById('roleToggleStaff');
-  const parentBtn = document.getElementById('roleToggleParent');
-  const isStaff = role === 'staff';
+function setLoginMethod(method) {
+  loginMethod = method;
+  const isEmail = method === 'email';
+  document.getElementById('lgTabEmail').setAttribute('aria-selected', String(isEmail));
+  document.getElementById('lgTabPhone').setAttribute('aria-selected', String(!isEmail));
+  document.getElementById('lgEmailField').hidden = !isEmail;
+  document.getElementById('lgPhoneField').hidden = isEmail;
+  document.getElementById('msg').textContent = '';
+  document.getElementById(isEmail ? 'email' : 'loginPhone').focus();
+}
 
-  staffBtn.classList.toggle('active', isStaff);
-  parentBtn.classList.toggle('active', !isStaff);
-  staffBtn.setAttribute('aria-selected', isStaff ? 'true' : 'false');
-  parentBtn.setAttribute('aria-selected', !isStaff ? 'true' : 'false');
+// Ghana numbers in any common form become +233XXXXXXXXX. Other countries
+// must include the + and country code.
+function normalizePhone(value) {
+  const raw = String(value || '').replace(/[\s().-]/g, '');
+  if (/^0\d{9}$/.test(raw)) return '+233' + raw.slice(1);
+  if (/^233\d{9}$/.test(raw)) return '+' + raw;
+  return /^\+[1-9]\d{7,14}$/.test(raw) ? raw : null;
+}
 
-  document.getElementById('loginTitle').textContent = isStaff ? 'Staff Login' : 'Parent Login';
-  document.getElementById('loginSub').textContent = isStaff
-    ? 'Enter your registered school email address to receive a secure sign-in link.'
-    : 'Use the email address registered with your school.';
-  document.getElementById('emailLabel').textContent = isStaff ? 'School Email Address' : 'Parent Email Address';
-
+function resetLoginForm() {
+  document.getElementById('lgSent').hidden = true;
+  document.getElementById('lgForm').hidden = false;
   document.getElementById('email').value = '';
-  document.getElementById('msg').innerHTML = '';
-  resetLoginPageBranding();
-}
-
-const LOGIN_BTN_DEFAULT = '<svg width="16" height="16" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Secure Sign In';
-
-// ── Login page dynamic branding ──
-// The login page can't know which school a visitor belongs to until they
-// start typing their email (this schema has no email-domain-to-school
-// mapping), so branding is applied the moment enough of the email is typed
-// to identify a registered user, debounced so it doesn't fire on every
-// keystroke. Falls back to default Crestonic branding for unrecognized/
-// partial emails, and whenever the email field is cleared.
-let loginBrandingDebounce = null;
-let loginBrandingLastLookupEmail = '';
-
-function scheduleLoginBrandingLookup() {
-  clearTimeout(loginBrandingDebounce);
-  const email = document.getElementById('email').value.trim().toLowerCase();
-  if (!email || !email.includes('@')) { resetLoginPageBranding(); return; }
-  loginBrandingDebounce = setTimeout(() => lookupAndApplyLoginBranding(email), 500);
-}
-
-async function lookupAndApplyLoginBranding(email) {
-  if (email === loginBrandingLastLookupEmail) return;
-  loginBrandingLastLookupEmail = email;
-
-  try {
-    const { data: loginLookupRows } = await sb.rpc('get_login_lookup', { p_email: email });
-    const user = (loginLookupRows && loginLookupRows.length) ? loginLookupRows[0] : null;
-    if (!user) { resetLoginPageBranding(); return; }
-
-    // Note: school_branding's RLS requires an authenticated session matched
-    // to a users row, so this will return no rows pre-login regardless (the
-    // anon caller has no auth.jwt() email to match) — this lookup silently
-    // falls back to default branding until that's addressed separately.
-    const { data: branding } = await sb.from('school_branding').select('*').eq('school_id', user.school_id).maybeSingle();
-    const { data: school } = await sb.from('schools').select('name').eq('id', user.school_id).maybeSingle();
-
-    applyLoginPageBranding(branding || {}, school?.name);
-  } catch (e) {
-    // Branding/school lookup failing should never block login itself.
-    resetLoginPageBranding();
-  }
-}
-
-function applyLoginPageBranding(b, schoolName) {
-  const nameWrap = document.getElementById('loginBrandNameDefault');
-  const displayName = b.display_name || schoolName;
-  if (displayName) nameWrap.textContent = displayName;
-  else nameWrap.innerHTML = '<span>Crestonic</span> School System';
-
-  document.getElementById('loginBrandSub').textContent = b.login_welcome_message || 'Secure School Management Platform';
-
-  const icon = document.getElementById('loginBrandIcon');
-  if (b.logo_url) {
-    icon.style.backgroundImage = `url('${b.logo_url}')`;
-    icon.style.backgroundSize = 'cover';
-    icon.style.backgroundPosition = 'center';
-    icon.innerHTML = '';
-  } else {
-    icon.style.backgroundImage = '';
-    icon.innerHTML = '<svg width="16" height="16" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
-  }
-
-  const loginCard = document.getElementById('loginCard');
-  if (b.login_bg_color) loginCard.style.background = b.login_bg_color;
-  if (b.login_bg_image_url) {
-    loginCard.style.backgroundImage = `url('${b.login_bg_image_url}')`;
-    loginCard.style.backgroundSize = 'cover';
-    loginCard.style.backgroundPosition = 'center';
-  }
-
-  const cardBox = document.getElementById('loginCardBox');
-  if (b.login_card_style === 'solid') {
-    cardBox.style.background = 'white';
-    cardBox.querySelectorAll('.login-title, .login-sub, .brand-sub, .form-label, .security-notice').forEach(el => el.style.color = '#0f1f3d');
-  }
-}
-
-function resetLoginPageBranding() {
-  loginBrandingLastLookupEmail = '';
-  document.getElementById('loginBrandNameDefault').innerHTML = '<span>Crestonic</span> School System';
-  document.getElementById('loginBrandSub').textContent = 'Secure School Management Platform';
-  const icon = document.getElementById('loginBrandIcon');
-  icon.style.backgroundImage = '';
-  icon.innerHTML = '<svg width="16" height="16" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>';
-  const loginCard = document.getElementById('loginCard');
-  loginCard.style.background = '';
-  loginCard.style.backgroundImage = '';
-  const cardBox = document.getElementById('loginCardBox');
-  cardBox.style.background = '';
-  cardBox.querySelectorAll('.login-title, .login-sub, .brand-sub, .form-label, .security-notice').forEach(el => el.style.color = '');
+  document.getElementById('email').focus();
 }
 
 async function login() {
+  if (loginMethod === 'phone') {
+    const msgEl = document.getElementById('msg');
+    msgEl.textContent = normalizePhone(document.getElementById('loginPhone').value)
+      ? 'Phone sign-in is not switched on yet. Please use your email.'
+      : 'Please enter a valid phone number.';
+    return;
+  }
   const email = document.getElementById('email').value.trim().toLowerCase();
   const msg = document.getElementById('msg');
   const btn = document.getElementById('loginBtn');
 
-  if (!email) { msg.innerHTML = '<span class="msg-error">Please enter your email address.</span>'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.innerHTML = '<span class="msg-error">Please enter a valid email address.</span>'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
 
   btn.disabled = true;
-  btn.innerHTML = '<span class="loader"></span>Verifying account…';
-  msg.innerHTML = '';
+  btn.textContent = 'Verifying…';
+  msg.textContent = '';
 
   // Check email is registered — via get_login_lookup(), a SECURITY DEFINER
   // RPC that returns only is_active/status/school_id for one exact email
@@ -6541,10 +6401,15 @@ async function login() {
   const { data: loginLookupRows, error: userError } = await sb.rpc('get_login_lookup', { p_email: email });
   const userData = (loginLookupRows && loginLookupRows.length) ? loginLookupRows[0] : null;
 
+  if (userError) {
+    msg.textContent = 'We could not check your email. Check your connection and try again.';
+    btn.disabled = false; btn.textContent = 'Verify'; return;
+  }
+
   if (!userData) {
-    msg.innerHTML = '<span class="msg-error">This email is not registered. Contact your administrator.</span>';
+    msg.textContent = 'This email is not registered. Please contact your school administrator.';
     logFailedLoginAttempt(email, null, 'Email not registered');
-    btn.disabled = false; btn.innerHTML = LOGIN_BTN_DEFAULT; return;
+    btn.disabled = false; btn.textContent = 'Verify'; return;
   }
   // Pending users (haven't accepted their invitation yet) are allowed
   // through — this IS how invitation acceptance happens, on their first
@@ -6556,12 +6421,12 @@ async function login() {
     : userData.is_active === false;
   if (isBlocked) {
     const reason = userData.status === 'suspended' ? 'suspended' : 'disabled';
-    msg.innerHTML = `<span class="msg-error">Your account has been ${reason}. Contact your administrator.</span>`;
+    msg.textContent = `Your account has been ${reason}. Please contact your school administrator.`;
     logFailedLoginAttempt(email, userData.school_id, `Account is ${reason}`);
-    btn.disabled = false; btn.innerHTML = LOGIN_BTN_DEFAULT; return;
+    btn.disabled = false; btn.textContent = 'Verify'; return;
   }
 
-  btn.innerHTML = '<span class="loader"></span>Sending secure sign-in link…';
+  btn.textContent = 'Sending link…';
 
   // shouldCreateUser:true — creates Supabase Auth record if it doesn't exist yet
   // This is safe because we already confirmed the email is in our users table above
@@ -6574,16 +6439,16 @@ async function login() {
   });
 
   btn.disabled = false;
-  btn.innerHTML = LOGIN_BTN_DEFAULT;
+  btn.textContent = 'Verify';
 
   if (error) {
-    if (error.message.toLowerCase().includes('rate limit')) {
-      msg.innerHTML = '<span class="msg-error">Too many attempts. Please wait a minute and try again.</span>';
-    } else {
-      msg.innerHTML = '<span class="msg-error">' + error.message + '</span>';
-    }
+    msg.textContent = /rate limit|security purposes/i.test(error.message)
+      ? 'Too many attempts. Please wait a minute and try again.'
+      : 'We could not send the sign-in link. Please try again.';
   } else {
-    msg.innerHTML = '<span class="msg-success">Login link sent successfully. Check your email and click the link to sign in.</span>';
+    document.getElementById('lgSentTo').textContent = email;
+    document.getElementById('lgForm').hidden = true;
+    document.getElementById('lgSent').hidden = false;
   }
 }
 
