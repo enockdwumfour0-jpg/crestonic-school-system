@@ -67,6 +67,9 @@
   .lg-btn:disabled { opacity: 0.6; cursor: default; }
   .lg-tab:focus-visible, .lg-btn:focus-visible, .lg-link:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   #lgSent { text-align: center; }
+  #lgCode { text-align: center; }
+  #lgCode form { text-align: left; }
+  #lgCode .lg-sent-text { margin-bottom: 18px; }
   .lg-sent-title { font-size: 17px; color: var(--navy); margin-bottom: 8px; }
   .lg-sent-text { font-size: 14px; line-height: 1.6; color: #4b5563; overflow-wrap: anywhere; }
   .lg-link { background: none; border: none; margin-top: 14px; padding: 10px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; cursor: pointer; }
@@ -1138,6 +1141,17 @@
         <p id="msg" class="lg-msg" role="status" aria-live="polite"></p>
         <button type="submit" class="lg-btn" id="loginBtn">Verify</button>
       </form>
+    </div>
+
+    <div id="lgCode" hidden>
+      <form novalidate onsubmit="event.preventDefault(); verifyPhoneCode();">
+        <p class="lg-sent-text">Enter the 6-digit code sent to <strong id="lgCodeTo"></strong>.</p>
+        <label class="lg-label" for="lgCodeInput">Code</label>
+        <input class="lg-input" type="text" id="lgCodeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+        <p id="lgCodeMsg" class="lg-msg" role="status" aria-live="polite"></p>
+        <button type="submit" class="lg-btn" id="lgCodeBtn">Sign in</button>
+      </form>
+      <button type="button" class="lg-link" onclick="resetLoginForm()">Use a different number</button>
     </div>
 
     <div id="lgSent" hidden>
@@ -6371,19 +6385,59 @@ function normalizePhone(value) {
 
 function resetLoginForm() {
   document.getElementById('lgSent').hidden = true;
+  document.getElementById('lgCode').hidden = true;
   document.getElementById('lgForm').hidden = false;
-  document.getElementById('email').value = '';
-  document.getElementById('email').focus();
+  document.getElementById('msg').textContent = '';
+  if (loginMethod === 'email') document.getElementById('email').value = '';
+  document.getElementById(loginMethod === 'email' ? 'email' : 'loginPhone').focus();
+}
+
+// Phone sign-in: the phone-login function checks the number, texts a code and,
+// once the code is right, returns a token for the normal Supabase session.
+let loginPhoneNumber = '';
+
+async function callPhoneLogin(body) {
+  const { data, error } = await sb.functions.invoke('phone-login', { body });
+  if (error || !data) return { ok: false, message: 'Something went wrong. Please try again.' };
+  return data;
+}
+
+async function sendPhoneCode() {
+  const msg = document.getElementById('msg');
+  const btn = document.getElementById('loginBtn');
+  const phone = normalizePhone(document.getElementById('loginPhone').value);
+  if (!phone) { msg.textContent = 'Please enter a valid phone number.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Verifying…'; msg.textContent = '';
+  const res = await callPhoneLogin({ action: 'send', phone });
+  btn.disabled = false; btn.textContent = 'Verify';
+  if (!res.ok) { msg.textContent = res.message; return; }
+
+  loginPhoneNumber = phone;
+  document.getElementById('lgCodeTo').textContent = phone;
+  document.getElementById('lgCodeInput').value = '';
+  document.getElementById('lgCodeMsg').textContent = '';
+  document.getElementById('lgForm').hidden = true;
+  document.getElementById('lgCode').hidden = false;
+  document.getElementById('lgCodeInput').focus();
+}
+
+async function verifyPhoneCode() {
+  const msg = document.getElementById('lgCodeMsg');
+  const btn = document.getElementById('lgCodeBtn');
+  const code = document.getElementById('lgCodeInput').value.trim();
+  if (!/^\d{6}$/.test(code)) { msg.textContent = 'Enter the 6-digit code.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Signing in…'; msg.textContent = '';
+  const res = await callPhoneLogin({ action: 'verify', phone: loginPhoneNumber, code });
+  // A successful verifyOtp fires SIGNED_IN, which loads the dashboard.
+  const error = res.ok ? (await sb.auth.verifyOtp({ token_hash: res.token_hash, type: 'magiclink' })).error : null;
+  btn.disabled = false; btn.textContent = 'Sign in';
+  if (!res.ok || error) msg.textContent = res.ok ? 'We could not sign you in. Please try again.' : res.message;
 }
 
 async function login() {
-  if (loginMethod === 'phone') {
-    const msgEl = document.getElementById('msg');
-    msgEl.textContent = normalizePhone(document.getElementById('loginPhone').value)
-      ? 'Phone sign-in is not switched on yet. Please use your email.'
-      : 'Please enter a valid phone number.';
-    return;
-  }
+  if (loginMethod === 'phone') return sendPhoneCode();
   const email = document.getElementById('email').value.trim().toLowerCase();
   const msg = document.getElementById('msg');
   const btn = document.getElementById('loginBtn');
