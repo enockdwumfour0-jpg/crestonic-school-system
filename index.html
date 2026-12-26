@@ -77,6 +77,30 @@
   .lg-register a { color: var(--navy); font-weight: 700; }
   .lg-footer { font-size: 12px; color: #9aa1ad; margin-top: 24px; }
 
+  /* SCHOOL REGISTRATION — shares the sign-in page's controls (.lg-*) */
+  #registerSchoolCard { min-height: 100vh; min-height: 100dvh; background: var(--white); flex-direction: column; align-items: center; padding: 32px 20px 24px; }
+  .rg { width: 100%; max-width: 520px; margin: auto 0; }
+  .rg-title { margin-bottom: 6px; }
+  .rg-sub { text-align: center; font-size: 14px; color: #6b7280; margin-bottom: 28px; }
+  .rg-section { border: none; min-width: 0; margin-bottom: 12px; }
+  .rg-section legend { width: 100%; font-size: 15px; font-weight: 700; color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px; }
+  .rg-row { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 14px; }
+  @media (min-width: 560px) { .rg-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rg-field { margin-bottom: 16px; }
+  .rg-opt { font-weight: 500; color: #6b7280; }
+  .rg-hint { font-size: 12px; color: #6b7280; margin-top: 6px; }
+  .lg-input[aria-invalid="true"] { border-color: #b42318; }
+  .rg-terms { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.6; color: #4b5563; cursor: pointer; }
+  .rg-terms input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--navy); }
+  .rg-terms a { color: var(--navy); font-weight: 700; }
+  .rg-summary { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0 2px; font-size: 14px; }
+  .rg-summary dt { color: #6b7280; font-size: 12px; }
+  .rg-summary dd { color: var(--navy); font-weight: 600; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .rg-next { font-size: 15px; color: var(--navy); margin: 8px 0 10px; }
+  .rg-steps { padding-left: 20px; margin-bottom: 24px; font-size: 14px; line-height: 1.6; color: #4b5563; }
+  .rg-steps li { margin-bottom: 6px; }
+  .rg-center { text-align: center; }
+
   .login-box {
     background: rgba(255,255,255,0.055);
     backdrop-filter: blur(18px);
@@ -1173,142 +1197,118 @@
      time and renders ONLY this card (never the login card) when the
      visitor is on the registration route — same pattern already used for
      the public certificate-verification route (?verify=<token>). -->
-<div id="registerSchoolCard" style="display:none;min-height:100vh;background:var(--navy);background:radial-gradient(circle at 15% 15%, rgba(249,115,22,0.10) 0%, transparent 45%),radial-gradient(circle at 85% 85%, rgba(249,115,22,0.08) 0%, transparent 45%),var(--navy);align-items:flex-start;justify-content:center;padding:40px 20px;">
-  <div class="login-box" style="max-width:560px;">
-    <div class="brand-name">
-      <div class="brand-icon-badge">
-        <svg width="16" height="16" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      </div>
-      <span><span>Crestonic</span> School System</span>
-    </div>
-    <div class="brand-sub">Register Your School</div>
+<div id="registerSchoolCard" style="display:none;">
+  <div class="rg">
+    <img class="lg-mark" src="/crestonic-logo.png" alt="" width="72" height="72" />
 
-    <!-- STEP 1: FORM -->
-    <div id="regFormStep">
-      <h1 class="login-title" style="font-size:22px;">Create Your School Account</h1>
-      <p class="login-sub">Get set up in a couple of minutes. Your free trial starts as soon as you submit — no approval wait.</p>
+    <form id="regFormStep" novalidate onsubmit="event.preventDefault(); submitSchoolRegistration();">
+      <h1 class="lg-title rg-title">Register your school</h1>
+      <p class="rg-sub">Your free trial starts as soon as you register.</p>
 
-      <!-- HONEYPOT — invisible to real users, both visually and to screen
-           readers (aria-hidden + tabindex="-1" + not display:none, since
-           some bots specifically skip display:none fields). Positioned
-           off-screen rather than hidden outright so naive bots that only
-           check computed visibility still fill it. Any real submission
-           should always arrive with this empty. -->
+      <!-- Honeypot: off-screen, left empty by real people -->
       <div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">
         <label for="regHoneypot">Leave this field blank</label>
         <input type="text" id="regHoneypot" name="regHoneypot" tabindex="-1" autocomplete="off" />
       </div>
 
-      <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.6px;margin:20px 0 10px;">School Information</div>
-      <label class="form-label">School Name *</label>
-      <div class="input-wrap"><input class="form-input" type="text" id="regSchoolName" placeholder="e.g. Achimota Preparatory School" /></div>
-
-      <div class="modal-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">
-        <div>
-          <label class="form-label">School Type</label>
-          <select class="form-input" id="regSchoolType" style="margin-bottom:18px;">
-            <option value="Early Years & Primary">Early Years &amp; Primary</option>
-            <option value="Primary">Primary</option>
-            <option value="Primary & JHS" selected>Primary &amp; JHS</option>
-            <option value="JHS Only">JHS Only</option>
-            <option value="Early Years, Primary & JHS">Early Years, Primary &amp; JHS</option>
-            <option value="Other">Other</option>
-          </select>
+      <fieldset class="rg-section">
+        <legend>School</legend>
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolName">School name</label>
+          <input class="lg-input" type="text" id="regSchoolName" autocomplete="organization" />
         </div>
-        <div>
-          <label class="form-label">School Phone *</label>
-          <div class="input-wrap"><input class="form-input" type="tel" id="regSchoolPhone" placeholder="e.g. 0244000000" /></div>
+        <div class="rg-row">
+          <div class="rg-field">
+            <label class="lg-label" for="regSchoolType">School type</label>
+            <select class="lg-input" id="regSchoolType"><option>Early Years &amp; Primary</option><option>Primary</option><option selected>Primary &amp; JHS</option><option>JHS Only</option><option>Early Years, Primary &amp; JHS</option><option>Other</option></select>
+          </div>
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolPhone">School phone</label>
+          <input class="lg-input" type="tel" id="regSchoolPhone" inputmode="tel" placeholder="024 123 4567" />
         </div>
-      </div>
-
-      <label class="form-label">School Email *</label>
-      <div class="input-wrap"><input class="form-input" type="email" id="regSchoolEmail" placeholder="e.g. info@yourschool.edu.gh" /></div>
-
-      <label class="form-label">Address *</label>
-      <div class="input-wrap"><input class="form-input" type="text" id="regSchoolAddress" placeholder="Street address" /></div>
-
-      <div class="modal-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">
-        <div>
-          <label class="form-label">City *</label>
-          <div class="input-wrap"><input class="form-input" type="text" id="regSchoolCity" placeholder="e.g. Accra" /></div>
         </div>
-        <div>
-          <label class="form-label">Region *</label>
-          <select class="form-input" id="regSchoolRegion" style="margin-bottom:18px;">
-            <option value="">Select region</option>
-            <option>Greater Accra</option><option>Ashanti</option><option>Western</option><option>Western North</option>
-            <option>Central</option><option>Eastern</option><option>Volta</option><option>Oti</option>
-            <option>Northern</option><option>Savannah</option><option>North East</option><option>Upper East</option>
-            <option>Upper West</option><option>Bono</option><option>Bono East</option><option>Ahafo</option>
-          </select>
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolEmail">School email</label>
+          <input class="lg-input" type="email" id="regSchoolEmail" inputmode="email" />
         </div>
-      </div>
-
-      <div class="modal-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">
-        <div>
-          <label class="form-label">Country</label>
-          <div class="input-wrap"><input class="form-input" type="text" id="regSchoolCountry" value="Ghana" /></div>
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolAddress">Address</label>
+          <input class="lg-input" type="text" id="regSchoolAddress" autocomplete="street-address" />
         </div>
-        <div>
-          <label class="form-label">Website <span style="font-weight:400;opacity:0.5;">(optional)</span></label>
-          <div class="input-wrap"><input class="form-input" type="text" id="regSchoolWebsite" placeholder="www.yourschool.edu.gh" /></div>
+        <div class="rg-row">
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolCity">City or town</label>
+          <input class="lg-input" type="text" id="regSchoolCity" autocomplete="address-level2" />
         </div>
-      </div>
-
-      <div style="font-size:12px;font-weight:800;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.6px;margin:8px 0 10px;">School Administrator</div>
-      <p style="font-size:12px;color:rgba(255,255,255,0.4);margin:-4px 0 14px;">This becomes the first Admin account for your school.</p>
-
-      <label class="form-label">Full Name *</label>
-      <div class="input-wrap"><input class="form-input" type="text" id="regAdminName" placeholder="e.g. Ama Owusu" /></div>
-
-      <label class="form-label">Email Address *</label>
-      <div class="input-wrap"><input class="form-input" type="email" id="regAdminEmail" placeholder="Your email — this is how you'll sign in" /></div>
-
-      <div class="modal-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">
-        <div>
-          <label class="form-label">Phone Number *</label>
-          <div class="input-wrap"><input class="form-input" type="tel" id="regAdminPhone" placeholder="e.g. 0244000000" /></div>
+          <div class="rg-field">
+            <label class="lg-label" for="regSchoolRegion">Region</label>
+            <select class="lg-input" id="regSchoolRegion"><option value="">Select region</option><option>Greater Accra</option><option>Ashanti</option><option>Western</option><option>Western North</option><option>Central</option><option>Eastern</option><option>Volta</option><option>Oti</option><option>Northern</option><option>Savannah</option><option>North East</option><option>Upper East</option><option>Upper West</option><option>Bono</option><option>Bono East</option><option>Ahafo</option></select>
+          </div>
         </div>
-        <div>
-          <label class="form-label">Position</label>
-          <div class="input-wrap"><input class="form-input" type="text" id="regAdminPosition" placeholder="e.g. Headmistress, Proprietor" /></div>
+        <div class="rg-row">
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolCountry">Country</label>
+          <input class="lg-input" type="text" id="regSchoolCountry" value="Ghana" autocomplete="country-name" />
         </div>
-      </div>
+        <div class="rg-field">
+          <label class="lg-label" for="regSchoolWebsite">Website <span class="rg-opt">(optional)</span></label>
+          <input class="lg-input" type="url" id="regSchoolWebsite" inputmode="url" />
+        </div>
+        </div>
+      </fieldset>
 
-      <label style="display:flex;align-items:flex-start;gap:10px;margin:6px 0 4px;cursor:pointer;">
-        <input type="checkbox" id="regTermsCheckbox" style="margin-top:3px;flex-shrink:0;" onchange="document.getElementById('regSubmitBtn').disabled = !this.checked;" />
-        <span style="font-size:13px;color:rgba(255,255,255,0.65);line-height:1.6;">
-          I have read and agree to the <a href="#" onclick="openTermsModal();return false;" style="color:var(--orange);font-weight:700;text-decoration:underline;">Terms and Conditions</a>.
-        </span>
+      <fieldset class="rg-section">
+        <legend>School Administrator</legend>
+        <div class="rg-field">
+          <label class="lg-label" for="regAdminName">Full name</label>
+          <input class="lg-input" type="text" id="regAdminName" autocomplete="name" />
+        </div>
+        <div class="rg-field">
+          <label class="lg-label" for="regAdminEmail">Email address</label>
+          <input class="lg-input" type="email" id="regAdminEmail" autocomplete="email" inputmode="email" />
+          <p class="rg-hint">You will sign in with this email.</p>
+        </div>
+        <div class="rg-row">
+        <div class="rg-field">
+          <label class="lg-label" for="regAdminPhone">Phone number</label>
+          <input class="lg-input" type="tel" id="regAdminPhone" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" />
+        </div>
+        <div class="rg-field">
+          <label class="lg-label" for="regAdminPosition">Position <span class="rg-opt">(optional)</span></label>
+          <input class="lg-input" type="text" id="regAdminPosition" autocomplete="organization-title" placeholder="Headteacher, Proprietor" />
+        </div>
+        </div>
+      </fieldset>
+
+      <label class="rg-terms">
+        <input type="checkbox" id="regTermsCheckbox" onchange="document.getElementById('regSubmitBtn').disabled = !this.checked;" />
+        <span>I have read and agree to the <a href="#" onclick="openTermsModal();return false;">Terms and Conditions</a>.</span>
       </label>
 
-      <p id="regMsg" role="status" aria-live="polite" style="margin-top:6px;"></p>
+      <p id="regMsg" class="lg-msg" role="alert"></p>
+      <button type="submit" class="lg-btn" id="regSubmitBtn" disabled>Register school</button>
+      <p class="lg-register">Already registered? <a href="/">Sign in</a></p>
+    </form>
 
-      <button class="btn-primary" id="regSubmitBtn" onclick="submitSchoolRegistration()" disabled style="margin-top:10px;">
-        <svg width="16" height="16" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        Create My School Account
-      </button>
-
-      <button type="button" onclick="goToLoginPage()" style="width:100%;margin-top:12px;background:none;border:none;color:rgba(255,255,255,0.4);font-size:13px;font-family:inherit;cursor:pointer;text-decoration:underline;">
-        ← Already registered? Go to Login
-      </button>
-    </div>
-
-    <!-- STEP 2: CONFIRMATION -->
-    <div id="regSuccessStep" style="display:none;text-align:center;padding:12px 0;">
-      <div style="width:64px;height:64px;background:rgba(16,185,129,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:20px auto 20px;">
-        <svg width="28" height="28" fill="none" stroke="#6ee7b7" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      </div>
-      <h1 class="login-title" style="font-size:22px;">Welcome to Crestonic School Management System!</h1>
-      <p class="login-sub" style="text-align:center;">
-        Your school account has been created successfully.<br/><br/>
-        Your free trial has started.<br/><br/>
-        We've sent login instructions to <strong id="regSuccessEmail" style="color:white;">your administrator email</strong>.<br/><br/>
-        You can now access the system using the login page below.
-      </p>
-      <button class="btn-primary" onclick="goToLoginPage()" style="margin-top:10px;">Go to Login</button>
+    <div id="regSuccessStep" style="display:none;">
+      <h1 class="lg-title rg-title" id="regSuccessTitle" tabindex="-1">Your school account is ready</h1>
+      <p class="rg-sub">Your free trial has started.</p>
+      <dl class="rg-summary">
+        <dt>School</dt><dd id="regSuccessSchool"></dd>
+        <dt>Sign-in email</dt><dd id="regSuccessEmail"></dd>
+      </dl>
+      <p class="lg-msg" id="regEmailStatus" role="status" aria-live="polite"></p>
+      <h2 class="rg-next">What to do next</h2>
+      <ol class="rg-steps">
+        <li>Open the email we sent to the address above. Check the spam folder too.</li>
+        <li>Select the sign-in link in that email. No password is needed.</li>
+        <li>Add your classes, staff and students from your dashboard.</li>
+      </ol>
+      <button type="button" class="lg-btn" onclick="goToLoginPage()">Go to sign in</button>
+      <p class="rg-center"><button type="button" class="lg-link" id="regResendBtn" onclick="resendRegistrationLink()">Send the email again</button></p>
     </div>
   </div>
+  <p class="lg-footer">Crestonic Solutions</p>
 </div>
 
 <!-- TERMS & CONDITIONS MODAL — reachable from the registration form only -->
@@ -6222,7 +6222,7 @@ function showRegisterSchool() {
   document.getElementById('registerSchoolCard').style.display = 'flex';
   document.getElementById('regFormStep').style.display = 'block';
   document.getElementById('regSuccessStep').style.display = 'none';
-  document.getElementById('regMsg').innerHTML = '';
+  document.getElementById('regMsg').textContent = '';
 }
 
 // Takes the person from the registration route back to the real login
@@ -6248,12 +6248,40 @@ function friendlySchoolRegError(rawMessage) {
   if (rawMessage.includes('MISSING_FIELD')) return rawMessage.split('MISSING_FIELD:')[1]?.trim() || 'Please fill in all required fields.';
   if (rawMessage.toLowerCase().includes('function register_new_school')) return 'Registration isn\'t set up yet on this server. Please contact support.';
   if (rawMessage.toLowerCase().includes('fetch') || rawMessage.toLowerCase().includes('network')) return 'Network error — please check your connection and try again.';
-  return rawMessage;
+  return 'We could not register your school. Please try again or contact support.';
+}
+
+function regFail(message, fieldId) {
+  document.getElementById('regMsg').textContent = message;
+  const field = fieldId && document.getElementById(fieldId);
+  if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+}
+
+let regAdminEmailSent = '';
+
+async function sendRegistrationLink(email) {
+  const { error } = await sb.auth.signInWithOtp({
+    email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin }
+  });
+  const status = document.getElementById('regEmailStatus');
+  status.textContent = !error ? ''
+    : /rate limit|security purposes/i.test(error.message) ? 'Please wait a minute, then send the email again.'
+    : 'We could not send the email. Send it again, or request a link from the sign-in page.';
+  return error;
+}
+
+async function resendRegistrationLink() {
+  const btn = document.getElementById('regResendBtn');
+  btn.disabled = true;
+  const error = await sendRegistrationLink(regAdminEmailSent);
+  btn.disabled = false;
+  if (!error) btn.textContent = 'Email sent again';
 }
 
 async function submitSchoolRegistration() {
   const msgEl = document.getElementById('regMsg');
-  msgEl.innerHTML = '';
+  msgEl.textContent = '';
+  document.querySelectorAll('#regFormStep [aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
 
   const schoolName = document.getElementById('regSchoolName').value.trim();
   const schoolType = document.getElementById('regSchoolType').value;
@@ -6276,7 +6304,7 @@ async function submitSchoolRegistration() {
   // spend a rate-limit slot on a request we can already tell is automated,
   // and no need to show anything that would help a bot learn it was caught.
   if (honeypot) {
-    msgEl.innerHTML = '<span class="msg-error">Something went wrong. Please try again.</span>';
+    regFail('Something went wrong. Please try again.');
     return;
   }
 
@@ -6284,18 +6312,21 @@ async function submitSchoolRegistration() {
   // friendly first pass; the function re-validates regardless, since the
   // client can never be trusted as the only line of defense.
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!schoolName) { msgEl.innerHTML = '<span class="msg-error">Please enter your school name.</span>'; return; }
-  if (!emailPattern.test(schoolEmail)) { msgEl.innerHTML = '<span class="msg-error">Please enter a valid school email address.</span>'; return; }
-  if (!schoolPhone) { msgEl.innerHTML = '<span class="msg-error">Please enter your school phone number.</span>'; return; }
-  if (!schoolAddress || !schoolCity || !schoolRegion) { msgEl.innerHTML = '<span class="msg-error">Please complete the school address fields.</span>'; return; }
-  if (!adminName) { msgEl.innerHTML = '<span class="msg-error">Please enter the administrator\'s full name.</span>'; return; }
-  if (!emailPattern.test(adminEmail)) { msgEl.innerHTML = '<span class="msg-error">Please enter a valid administrator email address.</span>'; return; }
-  if (!adminPhone) { msgEl.innerHTML = '<span class="msg-error">Please enter the administrator\'s phone number.</span>'; return; }
-  if (!termsAccepted) { msgEl.innerHTML = '<span class="msg-error">Please accept the Terms and Conditions to continue.</span>'; return; }
+  const validPhone = v => /^\+?\d{9,15}$/.test(v.replace(/[\s().-]/g, ''));
+  if (!schoolName) return regFail('Please enter your school name.', 'regSchoolName');
+  if (!validPhone(schoolPhone)) return regFail('Please enter a valid school phone number.', 'regSchoolPhone');
+  if (!emailPattern.test(schoolEmail)) return regFail('Please enter a valid school email address.', 'regSchoolEmail');
+  if (!schoolAddress) return regFail('Please enter your school address.', 'regSchoolAddress');
+  if (!schoolCity) return regFail('Please enter the city or town.', 'regSchoolCity');
+  if (!schoolRegion) return regFail('Please select a region.', 'regSchoolRegion');
+  if (!adminName) return regFail("Please enter the administrator's full name.", 'regAdminName');
+  if (!emailPattern.test(adminEmail)) return regFail('Please enter a valid administrator email address.', 'regAdminEmail');
+  if (!validPhone(adminPhone)) return regFail("Please enter a valid administrator phone number.", 'regAdminPhone');
+  if (!termsAccepted) return regFail('Please accept the Terms and Conditions to continue.', 'regTermsCheckbox');
 
   const btn = document.getElementById('regSubmitBtn');
   btn.disabled = true;
-  btn.innerHTML = '<span class="loader"></span>Creating your school...';
+  btn.innerHTML = '<span class="loader"></span>Creating your school…';
 
   try {
     const { data, error } = await sb.rpc('register_new_school', {
@@ -6318,32 +6349,23 @@ async function submitSchoolRegistration() {
 
     if (error) throw error;
 
-    // Registration succeeded — now send the same secure magic-link
-    // invitation every other new user gets. No password is ever sent.
-    const { error: otpError } = await sb.auth.signInWithOtp({
-      email: adminEmail,
-      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin }
-    });
-
-    if (otpError) {
-      // The school/admin were created successfully — only the email failed.
-      // Don't leave the person with no way forward: tell them plainly and
-      // point them at the normal Sign In flow, which will resend the link.
-      logRegistrationEmailOutcome(schoolEmail, adminEmail, false, otpError.message);
-      document.getElementById('regSuccessEmail').textContent = adminEmail + ' (email delivery failed — use "Secure Sign In" on the login page to request a new link)';
-    } else {
-      logRegistrationEmailOutcome(schoolEmail, adminEmail, true, null);
-      document.getElementById('regSuccessEmail').textContent = adminEmail;
-    }
+    // Registration succeeded: send the sign-in link. No password is ever sent.
+    regAdminEmailSent = adminEmail;
+    document.getElementById('regSuccessSchool').textContent = schoolName;
+    document.getElementById('regSuccessEmail').textContent = adminEmail;
+    const otpError = await sendRegistrationLink(adminEmail);
+    logRegistrationEmailOutcome(schoolEmail, adminEmail, !otpError, otpError?.message);
 
     document.getElementById('regFormStep').style.display = 'none';
     document.getElementById('regSuccessStep').style.display = 'block';
+    window.scrollTo(0, 0);
+    document.getElementById('regSuccessTitle').focus();
   } catch (e) {
-    msgEl.innerHTML = '<span class="msg-error">' + friendlySchoolRegError(e.message) + '</span>';
+    regFail(friendlySchoolRegError(e.message));
   }
 
   btn.disabled = false;
-  btn.innerHTML = '<svg width="16" height="16" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Create My School Account';
+  btn.textContent = 'Register school';
 }
 
 // The registration RPC runs before any session exists, so it can't call
