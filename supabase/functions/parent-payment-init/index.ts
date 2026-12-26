@@ -11,6 +11,12 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "Please sign in again." }, 401);
     if (user.role !== "parent") return json({ error: "Only parent accounts can make fee payments." }, 403);
 
+    const [{ data: school }, { data: sub }] = await Promise.all([
+      db.from("schools").select("status").eq("id", user.school_id).maybeSingle(),
+      db.from("subscriptions").select("status").eq("school_id", user.school_id).eq("status", "suspended").limit(1),
+    ]);
+    if ((school?.status || "active") !== "active" || sub?.length) return json({ error: "Online payments are unavailable for this school." }, 403);
+
     const { student_id, category, amount, academic_year, term } = await req.json();
     const fee = round(Number(amount));
     if (!student_id || !category || !Number.isFinite(fee) || fee <= 0 || String(category).length > 80) {

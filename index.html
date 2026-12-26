@@ -6159,13 +6159,10 @@ async function runCertificateVerification(token) {
   const content = document.getElementById('verifyContent');
 
   try {
-    const { data, error } = await sb
-      .from('certificate_verification_public')
-      .select('*')
-      .eq('qr_token', token)
-      .maybeSingle();
-
+    const { data: found, error } = await sb.rpc('verify_certificate', { p_token: token });
     if (error) throw error;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const data = found?.[0];
 
     if (!data) {
       content.innerHTML = `
@@ -6189,18 +6186,18 @@ async function runCertificateVerification(token) {
           : `<svg width="26" height="26" fill="none" stroke="${statusColor}" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`}
       </div>
       <div style="color:${statusColor};font-weight:800;font-size:16px;margin-bottom:2px;">${statusLabel} Certificate</div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;">${data.certificate_number}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;">${esc(data.certificate_number)}</div>
       <div style="text-align:left;background:rgba(255,255,255,0.05);border-radius:12px;padding:16px 18px;font-size:13px;color:rgba(255,255,255,0.85);line-height:2;">
-        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Student</span><strong>${data.student_name}</strong></div>
-        ${data.student_admission_no ? `<div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Student ID</span><strong>${data.student_admission_no}</strong></div>` : ''}
-        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">School</span><strong>${data.school_name}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Certificate Type</span><strong>${typeLabel}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Academic Year</span><strong>${data.academic_year || '--'}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Student</span><strong>${esc(data.student_name)}</strong></div>
+        ${data.student_admission_no ? `<div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Student ID</span><strong>${esc(data.student_admission_no)}</strong></div>` : ''}
+        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">School</span><strong>${esc(data.school_name)}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Certificate Type</span><strong>${esc(typeLabel)}</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Academic Year</span><strong>${esc(data.academic_year || '--')}</strong></div>
         <div style="display:flex;justify-content:space-between;"><span style="color:rgba(255,255,255,0.5);">Date Issued</span><strong>${new Date(data.date_issued).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}</strong></div>
       </div>
       <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,0.3);">Verified via Crestonic School Management System</div>`;
   } catch (e) {
-    content.innerHTML = `<div style="color:#fca5a5;font-size:13px;">Could not verify this certificate right now (${e.message}). Please try again shortly.</div>`;
+    content.innerHTML = `<div style="color:#fca5a5;font-size:13px;">Could not verify this certificate right now. Please try again shortly.</div>`;
   }
 }
 
@@ -8949,6 +8946,7 @@ async function openCertificateDocument(cert, student, template, opts) {
   container.innerHTML = face;
   container.dataset.certNumber = cert.certificate_number;
 
+  await signStudentPhotos(container);
   if (opts.openWindow === false) return; // caller just wanted the container populated (e.g. direct PDF download)
 
   const w = window.open('', '_blank');
@@ -8966,7 +8964,8 @@ async function openCertificateDocument(cert, student, template, opts) {
     <div class="cert-wrap">${face}</div>
     </body></html>`);
   w.document.close();
-  if (opts.andPrint) setTimeout(() => w.print(), 400);
+  const photosReady = signStudentPhotos(w.document);
+  if (opts.andPrint) photosReady.then(() => setTimeout(() => w.print(), 400));
 }
 
 async function downloadCertificatePDF(certificateNumber) {
@@ -12958,6 +12957,22 @@ async function resolveStorageImageUrl(url) {
   } catch (e) { return url; }
 }
 
+// Student photos are private: swap each stored link for a short-lived signed one.
+async function signStudentPhotos(root) {
+  const stored = '/object/public/student-photos/';
+  const images = [...root.querySelectorAll('img')].filter(img => (img.getAttribute('src') || '').includes(stored));
+  await Promise.all(images.map(async img => {
+    const url = img.getAttribute('src');
+    const signed = await resolveStorageImageUrl(url);
+    if (signed === url || img.getAttribute('src') !== url) return;
+    img.src = signed;
+    await img.decode().catch(() => {});
+  }));
+}
+// Covers every list and profile on screen. Print windows call signStudentPhotos themselves.
+new MutationObserver(() => signStudentPhotos(document)).observe(document.documentElement,
+  { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+
 async function printStudentIDCard() {
   if (!currentProfileStudent) return;
   // Open the window before any await, or the browser blocks it as a pop-up.
@@ -13086,7 +13101,8 @@ function printStudentProfileSheet() {
 
   ${getBrandedSignatureBlock(['Class Teacher', 'Head Teacher', 'Date'])}
   </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
+  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
+  signStudentPhotos(w.document).then(() => w.print());
 }
 
 function printStudentFees() {
@@ -15295,7 +15311,7 @@ async function printReportCard() {
   if (!w) { alert('Please allow popups to print the report card.'); return; }
   w.document.write(html);
   w.document.close();
-  setTimeout(() => w.print(), 500);
+  signStudentPhotos(w.document).then(() => setTimeout(() => w.print(), 500));
 }
 
 
@@ -17434,9 +17450,10 @@ async function sendAIChatMessage() {
   const systemPrompt = aiBuildSystemPrompt();
   const aiRequestStartedAt = Date.now();
   try {
+    const { data: { session } } = await sb.auth.getSession();
     const res = await fetch(SUPABASE_URL + '/functions/v1/groq-chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY },
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (session?.access_token || SUPABASE_KEY) },
       body: JSON.stringify({
         school_id: currentUserData.school_id,
         user_email: currentUserData.email,
