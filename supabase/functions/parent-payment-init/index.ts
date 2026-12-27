@@ -28,6 +28,13 @@ Deno.serve(async (req) => {
       return json({ error: "You are not authorized to pay fees for this student." }, 403);
     }
 
+    // The amount must fit a charge this child really owes.
+    const { data: charges, error: chargeErr } = await db.rpc("crs_student_charges", { p_student: student_id });
+    if (chargeErr) return json({ error: "Could not start the payment. Please try again." }, 500);
+    const charge = (charges || []).find((c: any) =>
+      c.category === category && (c.academic_year || "") === (academic_year || "") && (c.term || "") === (term || ""));
+    if (!charge || fee > round(Number(charge.balance))) return json({ error: "The amount is more than what is owed for this fee." }, 400);
+
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     const { count } = await db.from("parent_payment_transactions").select("id", { count: "exact", head: true })
       .eq("parent_email", user.email).eq("status", "pending").gte("created_at", since);
@@ -67,6 +74,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         email: user.email, amount: Math.round(gross * 100), currency: "GHS", reference,
         subaccount: account.paystack_subaccount_code, transaction_charge: Math.round(platformFee * 100), bearer: "account",
+        // Brings the parent back to the app, which then verifies the payment.
+        callback_url: Deno.env.get("APP_URL") || "https://school.crestonicsolutions.com/",
       }),
     });
     const body = await res.json();

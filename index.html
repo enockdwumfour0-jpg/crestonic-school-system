@@ -1479,6 +1479,10 @@
         <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span class="nav-text">Payments</span>
       </div>
+      <div class="nav-item" id="nav-sa-fee-payments" style="display:none;" onclick="navigate('sa-fee-payments', this)">
+        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="nav-text">School Fee Payments</span>
+      </div>
       <div class="nav-item" id="nav-sa-analytics" style="display:none;" onclick="navigate('sa-analytics', this)">
         <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
         <span class="nav-text">Platform Analytics</span>
@@ -1538,6 +1542,10 @@
       <div class="nav-item" id="nav-fees" onclick="navigate('fees', this)">
         <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         <span class="nav-text">Fees</span>
+      </div>
+      <div class="nav-item" id="nav-online-payments" style="display:none;" onclick="navigate('online-payments', this)">
+        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span class="nav-text">Online Payments</span>
       </div>
       <div class="nav-item" id="nav-reports" style="display:none;" onclick="navigate('reports', this)">
         <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -3900,6 +3908,16 @@
       </div>
     </div>
 
+    <div id="page-online-payments" class="page-section">
+      <div class="page-content">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Online Payments</h2>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Parents' online payments and uploaded payment proofs.</p>
+        </div>
+        <div id="paySchool"></div>
+      </div>
+    </div>
+
     <div id="page-reports" class="page-section">
       <div class="page-content">
         <div style="margin-bottom:24px;">
@@ -5226,6 +5244,7 @@
 
           <!-- FEES TAB -->
           <div id="parent-tab-fees" style="display:none;">
+            <div id="payParent"></div>
             <div class="table-card">
               <table>
                 <thead><tr><th>Category</th><th>Amount Paid</th><th>Method</th><th>Status</th><th>Date</th><th>Receipt</th></tr></thead>
@@ -5838,6 +5857,16 @@
             <tbody id="saPaymentsBody"><tr><td colspan="8"><div class="empty-state">Loading payments…</div></td></tr></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div id="page-sa-fee-payments" class="page-section">
+      <div class="page-content">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">School Fee Payments</h2>
+          <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Parents' payments to schools. This money is not Crestonic revenue, apart from the transaction fee.</p>
+        </div>
+        <div id="payPlatform"></div>
       </div>
     </div>
 
@@ -6965,7 +6994,7 @@ function navigate(page, navEl) {
       return;
     }
 
-    const accountantPagePermissions = { fees: 'view_fees', reports: 'view_financial_reports' };
+    const accountantPagePermissions = { fees: 'view_fees', 'online-payments': 'view_fees', reports: 'view_financial_reports' };
     if (role === 'accountant' && accountantPagePermissions[page] && !hasPermission(accountantPagePermissions[page])) {
       logAudit('Unauthorized Access Attempt', `${currentUserData.full_name || currentUserData.email} (accountant) tried to open "${page}" without the required permission`, { status: 'failed', reason: 'Missing permission for this page' });
       navigate('accountant-dashboard', null);
@@ -6981,13 +7010,14 @@ function navigate(page, navEl) {
       document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
       const saTarget = document.getElementById('page-' + page);
       if (saTarget) saTarget.classList.add('active');
-      const saTitles = { 'sa-dashboard': 'Platform Overview', 'sa-schools': 'Schools Management', 'sa-subscriptions': 'Subscription Management', 'sa-revenue': 'Revenue Dashboard', 'sa-payments': 'Payment Management', 'sa-analytics': 'Platform Analytics', 'sa-ai': 'AI Analytics', 'sa-broadcast': 'Broadcast Center', 'sa-storage': 'Storage Management', 'sa-audit': 'Platform Audit Logs', 'sa-settings': 'Platform Settings' };
+      const saTitles = { 'sa-dashboard': 'Platform Overview', 'sa-schools': 'Schools Management', 'sa-subscriptions': 'Subscription Management', 'sa-revenue': 'Revenue Dashboard', 'sa-payments': 'Payment Management', 'sa-fee-payments': 'School Fee Payments', 'sa-analytics': 'Platform Analytics', 'sa-ai': 'AI Analytics', 'sa-broadcast': 'Broadcast Center', 'sa-storage': 'Storage Management', 'sa-audit': 'Platform Audit Logs', 'sa-settings': 'Platform Settings' };
       document.getElementById('topbarTitle').textContent = saTitles[page] || page;
       if (page === 'sa-dashboard') loadSaOverview();
       if (page === 'sa-schools') loadSaSchools();
       if (page === 'sa-subscriptions') loadSaSubscriptions();
       if (page === 'sa-revenue') loadSaRevenue();
       if (page === 'sa-payments') loadSaPayments();
+      if (page === 'sa-fee-payments') PayUI.loadPlatform();
       if (page === 'sa-analytics') loadSaAnalytics();
       if (page === 'sa-ai') loadSaAiAnalytics();
       if (page === 'sa-broadcast') loadSaBroadcastCenter();
@@ -7016,7 +7046,7 @@ function navigate(page, navEl) {
   if (page === 'dashboard-page' && currentUserData) loadStats(currentUserData.school_id);
   const target = document.getElementById('page-' + page);
   if (target) target.classList.add('active');
-  const titles = { 'dashboard-page': 'Dashboard', admission: 'Admission', students: 'Students', teachers: 'Teachers', staff: 'Staff', attendance: 'Attendance', results: 'Results', fees: 'Fees', reports: 'Reports', certificates: 'Certificates', settings: 'Settings', ai: 'Help Center', 'teacher-dashboard': 'Teacher Dashboard', 'accountant-dashboard': 'Dashboard', 'parent-dashboard': 'My Children', timetable: 'My Timetable', 'my-profile': 'My Profile', subscription: 'Subscription & Billing', 'audit-logs': 'Audit Logs' };
+  const titles = { 'dashboard-page': 'Dashboard', admission: 'Admission', students: 'Students', teachers: 'Teachers', staff: 'Staff', attendance: 'Attendance', results: 'Results', fees: 'Fees', 'online-payments': 'Online Payments', reports: 'Reports', certificates: 'Certificates', settings: 'Settings', ai: 'Help Center', 'teacher-dashboard': 'Teacher Dashboard', 'accountant-dashboard': 'Dashboard', 'parent-dashboard': 'My Children', timetable: 'My Timetable', 'my-profile': 'My Profile', subscription: 'Subscription & Billing', 'audit-logs': 'Audit Logs' };
   document.getElementById('topbarTitle').textContent = titles[page] || page;
 
   // Load data for each module
@@ -7032,6 +7062,7 @@ function navigate(page, navEl) {
   if (page === 'my-profile') loadMyProfile();
   if (page === 'results') { loadResults(); initComments(); populateYearSelects(); if (currentUserData?.role === 'admin' || hasPermission('approve_results')) { loadLocks(); refreshPendingCount(); } }
   if (page === 'fees') loadFees();
+  if (page === 'online-payments') PayUI.loadSchool();
   if (page === 'reports') {
     const hide = currentUserData?.role === 'accountant';
     document.querySelectorAll('#page-reports .report-academic').forEach(el => { el.style.display = hide ? 'none' : (el.style.gridTemplateColumns ? 'grid' : 'block'); });
@@ -7120,17 +7151,17 @@ function downloadResultsCSV() {
 
 // ── ROLE ACCESS CONTROL ──
 const ROLE_ACCESS = {
-  admin:      ['admission','students','teachers','staff','attendance','results','fees','reports','certificates','settings','subscription','audit-logs'],
+  admin:      ['admission','students','teachers','staff','attendance','results','fees','online-payments','reports','certificates','settings','subscription','audit-logs'],
   teacher:    ['teacher-dashboard','students','attendance','results','timetable','my-profile'],
-  accountant: ['accountant-dashboard','students','fees','reports'],
+  accountant: ['accountant-dashboard','students','fees','online-payments','reports'],
   parent:     ['parent-dashboard'],
-  super_admin: ['sa-dashboard','sa-schools','sa-subscriptions','sa-revenue','sa-payments','sa-analytics','sa-ai','sa-broadcast','sa-storage','sa-audit','sa-settings']
+  super_admin: ['sa-dashboard','sa-schools','sa-subscriptions','sa-revenue','sa-payments','sa-fee-payments','sa-analytics','sa-ai','sa-broadcast','sa-storage','sa-audit','sa-settings']
 };
 const SA_PAGES = ROLE_ACCESS.super_admin;
 // Every real page key in the app — used so the "Unauthorized Access
 // Attempt" audit entry only fires for an actual gated page someone tried
 // to reach, not for a mistyped/garbage string.
-const AUDIT_KNOWN_PAGES = ['dashboard-page','admission','students','teachers','staff','attendance','results','fees','reports','certificates','settings','subscription','audit-logs','teacher-dashboard','timetable','my-profile','accountant-dashboard','parent-dashboard', ...SA_PAGES];
+const AUDIT_KNOWN_PAGES = ['dashboard-page','admission','students','teachers','staff','attendance','results','fees','online-payments','reports','certificates','settings','subscription','audit-logs','teacher-dashboard','timetable','my-profile','accountant-dashboard','parent-dashboard', ...SA_PAGES];
 
 // ══════════════════════════════════════════════════
 // TEACHER POSITIONS & PERMISSION ENGINE
@@ -7294,7 +7325,7 @@ function applyRoleAccess(role) {
   const allowed = ROLE_ACCESS[role] || [];
 
   // Show/hide all school-side nav items
-  const allNavPages = ['admission','students','teachers','staff','attendance','results','fees','reports','certificates','settings','timetable','my-profile','subscription','audit-logs'];
+  const allNavPages = ['admission','students','teachers','staff','attendance','results','fees','online-payments','reports','certificates','settings','timetable','my-profile','subscription','audit-logs'];
   allNavPages.forEach(page => {
     const el = document.getElementById('nav-' + page);
     if (el) el.style.display = allowed.includes(page) ? 'flex' : 'none';
@@ -7319,6 +7350,8 @@ function applyRoleAccess(role) {
   if (role === 'accountant') {
     const feesEl = document.getElementById('nav-fees');
     if (feesEl) feesEl.style.display = hasPermission('view_fees') ? 'flex' : 'none';
+    const onlineEl = document.getElementById('nav-online-payments');
+    if (onlineEl) onlineEl.style.display = hasPermission('view_fees') ? 'flex' : 'none';
     const repEl = document.getElementById('nav-reports');
     if (repEl) repEl.style.display = hasPermission('view_financial_reports') ? 'flex' : 'none';
   }
@@ -10409,7 +10442,8 @@ function buildReceiptHTML(fee) {
   const schoolName = previewSchoolName(currentBranding || {});
   const brandLogoUrl = currentBranding?.logo_url || null;
   const brandColor = currentBranding?.primary_color || '#f97316';
-  const balance = Math.max(0, (parseFloat(fee.total_amount) || 0) - (parseFloat(fee.amount) || 0));
+  // What is still owed, when it is known for this record.
+  const balance = fee._balance ?? Math.max(0, (parseFloat(fee.total_amount) || 0) - (parseFloat(fee.amount) || 0));
   return `
   <div style="width:480px;font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;background:white;">
     <div style="text-align:center;border-bottom:3px solid ${brandColor};padding-bottom:16px;margin-bottom:20px;">
@@ -10424,6 +10458,7 @@ function buildReceiptHTML(fee) {
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Student ID</span><strong>${admissionNo}</strong></div>
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Class</span><strong>${studentClass}</strong></div>
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Fee Category</span><strong>${fee.category || 'Tuition'}</strong></div>
+    ${[['Academic Year', fee.academic_year], ['Term', fee.term], ['Parent', studentInfo.parent_name]].filter(r => r[1]).map(r => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join('')}
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Outstanding Balance</span><strong style="color:${balance > 0 ? '#ef4444' : '#10b981'};">₵${balance.toLocaleString()}</strong></div>
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Payment Method</span><strong>${fee.payment_method || 'Cash'}</strong></div>
     <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Date</span><strong>${fee.payment_date ? new Date(fee.payment_date).toLocaleDateString('en-GB') : '--'}</strong></div>
@@ -16532,6 +16567,7 @@ async function loadParentDashboard() {
   }
 
   selectParentChild(parentChildren[0].id);
+  PayUI.handleReturn();
 }
 
 async function selectParentChild(studentId) {
@@ -16628,10 +16664,12 @@ async function selectParentChild(studentId) {
     </tr>`;
   }).join('') : '<tr><td colspan="6"><div class="empty-state">No fee records yet.</div></td></tr>';
 
-  switchParentTab('results');
+  PayUI.loadParent(child);
+  switchParentTab(PayUI.tab || 'results');
 }
 
 function switchParentTab(tab) {
+  PayUI.tab = tab;
   ['results', 'attendance', 'fees'].forEach(t => {
     const panel = document.getElementById('parent-tab-' + t);
     const btn = document.getElementById('parenttab-' + t);
@@ -20275,5 +20313,6 @@ async function logout() {
   location.reload();
 }
 </script>
+<script src="/payments.js"></script>
 </body>
 </html>
