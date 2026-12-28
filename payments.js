@@ -5,15 +5,15 @@
   'use strict';
 
   const css = `
-  .pay-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+  .pay-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px;margin-bottom:16px;}
   .pay-h{font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:12px;}
   .pay-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--border);}
   .pay-row:first-of-type{border-top:0;}
   .pay-main{min-width:0;flex:1 1 200px;font-size:14px;font-weight:600;color:var(--text-main);overflow-wrap:anywhere;}
   .pay-sub{font-size:12px;font-weight:400;color:var(--text-muted);margin-top:3px;}
   .pay-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-  .pay-btn{min-height:40px;padding:8px 16px;border:1px solid var(--border);background:var(--white);color:var(--text-main);border-radius:var(--radius-sm);font:600 13px inherit;font-family:inherit;cursor:pointer;}
-  .pay-btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .pay-btn{min-height:40px;padding:8px 16px;border:1px solid var(--border);background:var(--white);color:var(--text-main);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+  .pay-btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;}
   .pay-btn:disabled{opacity:.6;cursor:default;}
   .pay-status{font-size:12px;font-weight:700;text-transform:capitalize;}
   .pay-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
@@ -30,7 +30,10 @@
   .pay-line strong{color:var(--text-main);text-align:right;}
   .pay-msg{font-size:13px;margin:10px 0;color:#b91c1c;}
   .pay-msg.ok{color:#047857;}
-  .pay-msg:empty{display:none;}`;
+  .pay-msg:empty{display:none;}
+  #payParent .pay-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  #payParent .pay-stat{border-radius:8px;padding:12px 10px;}
+  @media (max-width:768px){.pay-btn{min-height:44px;}#payParent .pay-stat b{font-size:14px;}#payParent .pay-card{padding:14px;}}`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
 
   const $ = id => document.getElementById(id);

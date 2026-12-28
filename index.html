@@ -1100,9 +1100,19 @@
   .dh-table th, .dh-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); text-align: left; font-size: 13px; }
   .dh-table th { font-size: 12px; font-weight: 600; color: var(--text-muted); }
   .dh-table td { overflow-wrap: anywhere; }
+  .dh-child { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dh-avatar { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+  .dh-child-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .dh-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; scroll-margin-top: 70px; }
+  .dh-tabs button { min-height: 44px; padding: 0 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  .dh-tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--orange); }
+  .dh-fee-end { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
   @media (max-width: 768px) {
     .dh-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-tabs button { flex: 1; padding: 0 4px; }
+    .dh-figures.dh-lead { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-lead > :first-child { grid-column: 1 / -1; }
     .dh-btn { min-height: 44px; padding: 0 8px; }
     .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dh-figure { padding: 14px; }
@@ -5006,100 +5016,72 @@
         <!-- PARENT DASHBOARD PAGE -->
     <div id="page-parent-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="margin-bottom:24px;">
-          <h2 id="parentWelcomeMsg">Good morning</h2>
-          <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Here's how your child is doing at school.</p>
+        <div class="dh-head">
+          <div>
+            <h2 id="parentWelcomeMsg">Good morning</h2>
+            <p>Fees, results and attendance for your children.</p>
+          </div>
         </div>
 
-        <div id="parentNoChildState" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:40px;text-align:center;">
-          <div style="width:56px;height:56px;background:rgba(249,115,22,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-            <svg width="24" height="24" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          </div>
-          <div style="font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;">No linked children found</div>
-          <div style="font-size:13px;color:var(--text-muted);max-width:360px;margin:0 auto;">Your account isn't linked to a student record yet. Please contact your school's administrator to have your email added to your child's profile.</div>
+        <div id="parentNoChildState" class="dh-panel dh-empty" style="display:none;">
+          <strong id="parentNoChildTitle">No linked children found</strong>
+          <p id="parentNoChildText" style="margin-top:6px;">Your account isn&#39;t linked to a student record yet. Ask your school to add your email address to your child&#39;s profile.</p>
         </div>
 
         <div id="parentContent" style="display:none;">
           <!-- CHILD SELECTOR (only shown if more than one child) -->
-          <div id="parentChildSelector" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:20px;"></div>
+          <div id="parentChildSelector" class="dh-actions" style="display:none;"></div>
 
-          <!-- CHILD HEADER CARD -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--card-shadow);margin-bottom:20px;display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;">
-            <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-dark));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;flex-shrink:0;" id="parentChildAvatar">C</div>
-            <div style="flex:1;min-width:200px;">
-              <div style="font-size:20px;font-weight:800;color:var(--text-main);" id="parentChildName">--</div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-                <span style="background:rgba(15,31,61,0.07);color:var(--navy);padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700;" id="parentChildClass">--</span>
-              </div>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button onclick="parentPrintReportCard()" style="padding:9px 16px;background:var(--orange);color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                Print Report Card
-              </button>
-              <button onclick="parentPrintFees()" style="padding:9px 16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-main);">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                Print Fees
-              </button>
-              <button onclick="downloadFeeStatementPDF()" style="padding:9px 16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-main);">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download Statement PDF
-              </button>
+          <div class="dh-child">
+            <div id="parentChildAvatar" class="dh-avatar"></div>
+            <div style="min-width:0;">
+              <div class="dh-child-name" id="parentChildName">--</div>
+              <div class="dh-note" id="parentChildClass">--</div>
             </div>
           </div>
 
-          <!-- STAT CARDS -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:20px;">
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:#10b981;" id="parentStatAttendance">--%</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Attendance Rate</div>
-            </div>
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:var(--orange);" id="parentStatAvgScore">--</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Average Score</div>
-            </div>
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:#ef4444;" id="parentStatFeeBalance">₵0</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Fee Balance</div>
-            </div>
+          <div class="dh-figures dh-three dh-lead">
+            <button type="button" class="dh-figure" onclick="switchParentTab('fees');document.getElementById('parentTabs').scrollIntoView({behavior:'smooth'})">
+              <span class="dh-label">Fee balance</span><span class="dh-value" id="parentStatFeeBalance">--</span>
+            </button>
+            <button type="button" class="dh-figure" onclick="switchParentTab('attendance')">
+              <span class="dh-label">Attendance</span><span class="dh-value" id="parentStatAttendance">--</span>
+            </button>
+            <button type="button" class="dh-figure" onclick="switchParentTab('results')">
+              <span class="dh-label">Average score</span><span class="dh-value" id="parentStatAvgScore">--</span>
+            </button>
           </div>
 
-          <!-- TABS -->
-          <div style="display:flex;gap:4px;background:var(--off-white);padding:6px;border-radius:var(--radius-sm);margin-bottom:20px;width:fit-content;">
-            <button id="parenttab-results" onclick="switchParentTab('results')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--white);color:var(--text-main);box-shadow:var(--card-shadow);">Results</button>
-            <button id="parenttab-attendance" onclick="switchParentTab('attendance')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Attendance</button>
-            <button id="parenttab-fees" onclick="switchParentTab('fees')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Fees</button>
+          <div class="dh-actions">
+            <button type="button" class="dh-btn dh-btn-primary" onclick="switchParentTab('fees');document.getElementById('parentTabs').scrollIntoView({behavior:'smooth'})">Fees and payments</button>
+            <button type="button" class="dh-btn" onclick="parentPrintReportCard()">Print report card</button>
+            <button type="button" class="dh-btn" onclick="parentPrintFees()">Print fees</button>
+            <button type="button" class="dh-btn" onclick="downloadFeeStatementPDF()">Statement PDF</button>
           </div>
 
-          <!-- RESULTS TAB -->
-          <div id="parent-tab-results">
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Subject</th><th>Term</th><th>Score</th><th>Grade</th><th>Remark</th></tr></thead>
-                <tbody id="parentResultsBody"><tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+          <div class="dh-tabs" id="parentTabs" role="tablist">
+            <button type="button" role="tab" id="parenttab-results" aria-selected="true" onclick="switchParentTab('results')">Results</button>
+            <button type="button" role="tab" id="parenttab-attendance" aria-selected="false" onclick="switchParentTab('attendance')">Attendance</button>
+            <button type="button" role="tab" id="parenttab-fees" aria-selected="false" onclick="switchParentTab('fees')">Fees</button>
           </div>
 
-          <!-- ATTENDANCE TAB -->
-          <div id="parent-tab-attendance" style="display:none;">
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Date</th><th>Status</th></tr></thead>
-                <tbody id="parentAttBody"><tr><td colspan="2"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+          <div id="parent-tab-results" class="dh-panel dh-last">
+            <table class="dh-table">
+              <thead><tr><th>Subject</th><th>Details</th><th>Score</th></tr></thead>
+              <tbody id="parentResultsBody"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
+            </table>
           </div>
 
-          <!-- FEES TAB -->
-          <div id="parent-tab-fees" style="display:none;">
+          <div id="parent-tab-attendance" class="dh-panel dh-last" style="display:none;">
+            <div id="parentAttBody"><div class="dh-empty">Loading...</div></div>
+          </div>
+
+          <div id="parent-tab-fees" class="dh-last" style="display:none;">
             <div id="payParent"></div>
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Category</th><th>Amount Paid</th><th>Method</th><th>Status</th><th>Date</th><th>Receipt</th></tr></thead>
-                <tbody id="parentFeesBody"><tr><td colspan="6"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+            <section class="dh-panel">
+              <header class="dh-panel-head"><h3>Fee records and receipts</h3></header>
+              <div id="parentFeesBody"><div class="dh-empty">Loading...</div></div>
+            </section>
           </div>
         </div>
       </div>
@@ -7151,7 +7133,7 @@ function applyRoleAccess(role) {
   const dashHome = document.getElementById('nav-dashboard-page');
   const isSuper = role === 'super_admin';
   if (mainLabel) mainLabel.style.display = isSuper ? 'none' : 'block';
-  if (academicLabel) academicLabel.style.display = isSuper ? 'none' : 'block';
+  if (academicLabel) academicLabel.style.display = isSuper || role === 'parent' ? 'none' : 'block';
   if (dashHome) dashHome.style.display = isSuper ? 'none' : 'flex';
 
   // Section labels
@@ -16318,6 +16300,10 @@ async function loadParentDashboard() {
   parentChildren = data || [];
 
   if (error || !parentChildren.length) {
+    if (error) {
+      document.getElementById('parentNoChildTitle').textContent = 'Could not load your children';
+      document.getElementById('parentNoChildText').textContent = 'Check your connection and refresh the page.';
+    }
     document.getElementById('parentNoChildState').style.display = 'block';
     document.getElementById('parentContent').style.display = 'none';
     return;
@@ -16330,10 +16316,7 @@ async function loadParentDashboard() {
   if (parentChildren.length > 1) {
     selector.style.display = 'flex';
     selector.innerHTML = parentChildren.map(c => `
-      <button onclick="selectParentChild('${c.id}')" data-child-id="${c.id}"
-        style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-main);">
-        ${c.full_name}
-      </button>`).join('');
+      <button type="button" class="dh-btn" onclick="selectParentChild('${c.id}')" data-child-id="${c.id}">${escapeHtml(c.full_name)}</button>`).join('');
   } else {
     selector.style.display = 'none';
   }
@@ -16347,17 +16330,24 @@ async function selectParentChild(studentId) {
   if (!child) return;
   currentParentChildId = studentId;
 
-  // Highlight selected child pill
   document.querySelectorAll('#parentChildSelector button').forEach(btn => {
     const active = btn.dataset.childId === studentId;
-    btn.style.background = active ? 'var(--orange)' : 'var(--white)';
-    btn.style.color = active ? 'white' : 'var(--text-main)';
-    btn.style.borderColor = active ? 'var(--orange)' : 'var(--border)';
+    btn.classList.toggle('dh-btn-primary', active);
+    btn.setAttribute('aria-pressed', active);
   });
 
   updateAvatarElement('parentChildAvatar', child.photo_url);
   document.getElementById('parentChildName').textContent = child.full_name;
   document.getElementById('parentChildClass').textContent = child.class || '--';
+  // Never leave the previous child's figures or records on screen while loading.
+  ['parentStatFeeBalance', 'parentStatAttendance', 'parentStatAvgScore'].forEach(id => document.getElementById(id).textContent = '--');
+  document.getElementById('payParent').innerHTML = '';
+  document.getElementById('parentResultsBody').innerHTML = '<tr><td colspan="3" class="dh-empty">Loading...</td></tr>';
+  document.getElementById('parentAttBody').innerHTML = document.getElementById('parentFeesBody').innerHTML = '<div class="dh-empty">Loading...</div>';
+  currentProfileStudent = child;
+  currentProfileResults = [];
+  currentProfileAttendance = [];
+  currentProfileFees = [];
 
   const [resultsData, attData, feesData, posData] = await Promise.all([
     // Parents must only ever see approved (published) results — never drafts
@@ -16367,6 +16357,9 @@ async function selectParentChild(studentId) {
     sb.from('fees').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
     sb.from('student_positions').select('*').eq('student_id', studentId)
   ]);
+
+  // Another child may have been chosen while these were loading.
+  if (currentParentChildId !== studentId) return;
 
   const results = resultsData.data || [];
   const attendance = attData.data || [];
@@ -16382,59 +16375,46 @@ async function selectParentChild(studentId) {
   currentProfileFees = fees;
 
   // Stats
-  const totalDays = attendance.length;
   const presentDays = attendance.filter(a => a.status === 'present').length;
-  const attPct = totalDays ? Math.round((presentDays / totalDays) * 100) : 0;
-  const scores = results.map(r => r.score).filter(s => s !== null && s !== undefined);
-  const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : '--';
+  const scores = results.map(r => r.score).filter(s => s !== null && s !== undefined).map(Number);
   const totalOwed = fees.filter(f => f.paid !== true).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+  document.getElementById('parentStatAttendance').textContent = attendance.length ? Math.round(presentDays / attendance.length * 100) + '%' : '--';
+  document.getElementById('parentStatAvgScore').textContent = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : '--';
+  document.getElementById('parentStatFeeBalance').textContent = feesData.error ? '--' : '₵' + totalOwed.toLocaleString();
 
-  document.getElementById('parentStatAttendance').textContent = attPct + '%';
-  document.getElementById('parentStatAttendance').style.color = attPct >= 80 ? '#10b981' : attPct >= 60 ? '#f59e0b' : '#ef4444';
-  document.getElementById('parentStatAvgScore').textContent = avgScore;
-  document.getElementById('parentStatFeeBalance').textContent = '₵' + totalOwed.toLocaleString();
-  document.getElementById('parentStatFeeBalance').style.color = totalOwed > 0 ? '#ef4444' : '#10b981';
+  const note = text => '<div class="dh-empty">' + text + '</div>';
+  const failed = 'Could not load. Please refresh the page.';
 
-  // Results tab
-  const resultsBody = document.getElementById('parentResultsBody');
-  resultsBody.innerHTML = results.length ? results.map(r => {
-    const grade = r.grade || '--';
-    let gc = '#6b7a99';
-    if (grade === 'A+' || grade === 'A') gc = '#10b981'; else if (grade.startsWith('B')) gc = '#3b82f6'; else if (grade.startsWith('C')) gc = '#f59e0b'; else if (grade === 'F') gc = '#ef4444';
-    return `<tr>
-      <td style="padding:12px 24px;font-weight:600;">${r.subject || '--'}</td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${r.term || '--'}</td>
-      <td style="padding:12px 24px;font-size:16px;font-weight:800;">${r.score ?? '--'}</td>
-      <td style="padding:12px 24px;"><span class="badge" style="background:${gc}20;color:${gc};">${grade}</span></td>
-      <td style="padding:12px 24px;color:${gc};font-weight:600;">${r.remark || calcRemark(parseFloat(r.score) || 0)}</td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="5"><div class="empty-state">No results recorded yet.</div></td></tr>';
+  document.getElementById('parentResultsBody').innerHTML = results.length ? results.map(r => `
+    <tr>
+      <td>${escapeHtml(r.subject || '--')}</td>
+      <td>${escapeHtml([r.term, r.remark || calcRemark(parseFloat(r.score) || 0)].filter(Boolean).join(' · '))}</td>
+      <td style="white-space:nowrap;"><strong>${escapeHtml(r.score ?? '--')}</strong> <span class="dh-note">${escapeHtml(r.grade || '')}</span></td>
+    </tr>`).join('') : '<tr><td colspan="3" class="dh-empty">' + (resultsData.error ? failed : 'No results published yet.') + '</td></tr>';
 
-  // Attendance tab
-  const attBody = document.getElementById('parentAttBody');
-  const colors = { present: '#10b981', absent: '#ef4444', late: '#f59e0b', excused: '#6366f1' };
-  attBody.innerHTML = attendance.length ? attendance.map(a => `<tr>
-    <td style="padding:12px 24px;font-weight:600;">${new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
-    <td style="padding:12px 24px;"><span style="background:${colors[a.status] || '#ccc'}20;color:${colors[a.status] || '#ccc'};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;text-transform:capitalize;">${a.status}</span></td>
-  </tr>`).join('') : '<tr><td colspan="2"><div class="empty-state">No attendance records yet.</div></td></tr>';
+  const colors = { present: '#047857', absent: '#b91c1c', late: '#b45309', excused: '#4338ca' };
+  document.getElementById('parentAttBody').innerHTML = attendance.length ? attendance.map(a => `
+    <div class="dh-row">
+      <span>${new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+      <strong style="color:${colors[a.status] || 'var(--text-muted)'};text-transform:capitalize;">${escapeHtml(a.status)}</strong>
+    </div>`).join('') : note(attData.error ? failed : 'No attendance records yet.');
 
-  // Fees tab
-  const feesBody = document.getElementById('parentFeesBody');
-  feesBody.innerHTML = fees.length ? fees.map(f => {
-    const paid = f.paid === true, partial = f.paid === 'partial';
-    const c = paid ? '#10b981' : partial ? '#f59e0b' : '#ef4444';
-    const l = paid ? 'Paid' : partial ? 'Partial' : 'Unpaid';
-    return `<tr>
-      <td style="padding:12px 24px;font-weight:600;">${f.category || 'Tuition'}</td>
-      <td style="padding:12px 24px;font-weight:700;">₵${parseFloat(f.amount || 0).toLocaleString()}</td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${f.payment_method || 'Cash'}</td>
-      <td style="padding:12px 24px;"><span class="badge" style="background:${c}20;color:${c};">${l}</span></td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td>
-      <td style="padding:12px 24px;">
-        ${(paid || partial) ? `<button onclick="downloadReceiptPDF('${f.id}')" style="font-size:11px;padding:4px 10px;background:rgba(249,115,22,0.1);color:var(--orange);border:none;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;">Download</button>` : '--'}
-      </td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="6"><div class="empty-state">No fee records yet.</div></td></tr>';
+  document.getElementById('parentFeesBody').innerHTML = fees.length ? fees.map(f => {
+    const paid = f.paid === true;
+    const detail = [f.payment_method || (paid ? 'Cash' : ''), f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : ''].filter(Boolean).join(' · ');
+    return `
+    <div class="dh-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(f.category || 'Tuition')}</div>
+        <div class="dh-note">${escapeHtml(detail)}</div>
+      </div>
+      <div class="dh-fee-end">
+        <div><strong>₵${(parseFloat(f.amount) || 0).toLocaleString()}</strong>
+        <div class="dh-note" style="color:${paid ? '#047857' : '#b91c1c'};text-align:right;">${paid ? 'Paid' : 'Unpaid'}</div></div>
+        ${paid ? `<button type="button" class="dh-btn" onclick="downloadReceiptPDF('${f.id}')">Receipt</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : note(feesData.error ? failed : 'No fee records yet.');
 
   PayUI.loadParent(child);
   switchParentTab(PayUI.tab || 'results');
@@ -16447,9 +16427,7 @@ function switchParentTab(tab) {
     const btn = document.getElementById('parenttab-' + t);
     if (!panel || !btn) return;
     panel.style.display = t === tab ? 'block' : 'none';
-    btn.style.background = t === tab ? 'var(--white)' : 'transparent';
-    btn.style.color = t === tab ? 'var(--text-main)' : 'var(--text-muted)';
-    btn.style.boxShadow = t === tab ? 'var(--card-shadow)' : 'none';
+    btn.setAttribute('aria-selected', t === tab);
   });
 }
 
