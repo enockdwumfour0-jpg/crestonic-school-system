@@ -430,6 +430,11 @@
     .gtn-term-badge, .gtn-search-wrap, .gtn-collapse-btn { display: none !important; }
     .gtn-profile-name { display: none; }
   }
+  @media (max-width: 420px) {
+    #globalTopNav { gap: 6px; }
+    .gtn-brand-name { display: none; }
+    #globalTopNav .gtn-spacer { display: block; }
+  }
 
   /* SIDEBAR */
   /* ── SIDEBAR ── */
@@ -974,14 +979,6 @@
   }
 
   /* ACTIVITY FEED ITEM */
-  .activity-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .activity-item:last-child { border-bottom: none; }
   .activity-dot {
     width: 8px; height: 8px;
     border-radius: 50%;
@@ -995,9 +992,7 @@
     .ai-drawer { width: 100%; }
     #aiFloatingBtn { bottom: 16px; right: 16px; width: 50px; height: 50px; }
 
-    /* Charts row — stack on mobile */
-    #chartsRow { grid-template-columns: 1fr !important; }
-    #activityRow { grid-template-columns: 1fr !important; }
+    /* Stack two-column rows on mobile */
     #teacherActionsRow { grid-template-columns: 1fr !important; }
     #myProfileDetailsRow { grid-template-columns: 1fr !important; }
 
@@ -1136,6 +1131,70 @@
     .sp-panel-list { flex: 1 1 100%; max-height: 320px; }
     .sp-panel-detail { flex: 1 1 60%; }
     .sp-panel-actions { flex: 1 1 35%; position: static; }
+  }
+  /* ── ADMIN DASHBOARD ── */
+  .main-content { min-width: 0; }
+  #page-dashboard-page .page-content { max-width: 1280px; }
+  .dh-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .dh-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .dh-head p { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+  .dh-note { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .dh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .dh-btn { min-height: 40px; padding: 0 16px; background: var(--white); border: 1px solid #cbd2df; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; }
+  .dh-btn:hover { border-color: var(--navy); }
+  .dh-btn-primary { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .dh-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+  .dh-figure { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 16px 18px; background: var(--white); border: none; font-family: inherit; color: var(--text-main); text-align: left; cursor: pointer; min-width: 0; }
+  .dh-figure:hover { background: #fbfcfe; }
+  .dh-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .dh-value { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; max-width: 100%; overflow-wrap: anywhere; }
+  .dh-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .dh-btn:focus-visible, .dh-figure:focus-visible, .dh-link:focus-visible, .dh-row:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+  .dh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .dh-panel { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-width: 0; }
+  .dh-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .dh-panel-head h3 { font-size: 14px; font-weight: 700; }
+  .dh-link { background: none; border: none; padding: 0; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-main); text-decoration: underline; cursor: pointer; }
+  .dh-chart { position: relative; height: 200px; }
+  .dh-empty { padding: 20px 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+  .dh-bar { display: flex; height: 10px; background: #e9ecf3; border-radius: 5px; overflow: hidden; margin: 8px 0 4px; }
+  .dh-bar span { background: #0f9f6e; }
+  .dh-rate { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .dh-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 8px 0; background: none; border: none; border-top: 1px solid var(--border); font-family: inherit; font-size: 13px; color: var(--text-main); text-align: left; }
+  button.dh-row { cursor: pointer; }
+  .dh-row:first-child { border-top: none; }
+  .dh-row strong { font-weight: 700; white-space: nowrap; }
+  .dh-row > div { min-width: 0; }
+  .dh-clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dh-counts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 14px; }
+  .dh-counts div { display: flex; align-items: baseline; gap: 6px; }
+  .dh-counts dt { font-size: 12px; color: var(--text-muted); }
+  .dh-counts dd { font-size: 15px; font-weight: 700; }
+  .dh-table { width: 100%; min-width: 0; border-collapse: collapse; }
+  .dh-table th, .dh-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); text-align: left; font-size: 13px; }
+  .dh-table th { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .dh-table td { overflow-wrap: anywhere; }
+
+  @media (max-width: 768px) {
+    .dh-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-btn { min-height: 44px; padding: 0 8px; }
+    .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-figure { padding: 14px; }
+    .dh-value { font-size: 22px; }
+    .dh-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dh-panel { padding: 14px; }
+    .dh-users { margin-bottom: 72px; } /* keeps the floating help button off the last row */
+    .dh-table, .dh-table tbody, .dh-table tr, .dh-table td { display: block; }
+    .dh-table thead { display: none; }
+    .dh-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .dh-table td { padding: 0; border: none; }
+    .dh-table td:nth-child(1) { width: 100%; font-weight: 600; }
+    .dh-table td:nth-child(2) { width: 100%; color: var(--text-muted); font-size: 12px; }
+    .dh-table td.dh-empty { width: 100%; font-weight: 400; }
+  }
+  @media (min-width: 769px) and (max-width: 1100px) {
+    .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -1617,157 +1676,77 @@
         <!-- TRIAL / SUBSCRIPTION BANNER -->
         <div id="dashTrialBanner" style="display:none;margin-bottom:20px;"></div>
 
-        <!-- WELCOME BAR -->
-        <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div class="dh-head">
           <div>
             <h2 id="welcomeMsg">Good morning</h2>
             <p id="welcomeSub">Here is a summary of your school today.</p>
           </div>
-          <div id="dashboardLastUpdated" style="font-size:12px;color:var(--text-muted);padding-top:4px;"></div>
+          <div id="dashboardLastUpdated" class="dh-note"></div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="stats-grid">
-          <div class="stat-card" onclick="navigate('students', document.getElementById('nav-students'))" style="cursor:pointer;">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statStudents">
-                <span class="stat-spinner"></span>
-              </div>
-              <div class="stat-label">Total Students</div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('teachers', document.getElementById('nav-teachers'))" style="cursor:pointer;">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statTeachers"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Total Teachers</div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('fees', document.getElementById('nav-fees'))" style="cursor:pointer;">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statFees"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Fees Collected</div>
-              <div id="statFeesMonth" style="font-size:11px;color:#10b981;margin-top:2px;font-weight:600;"></div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('attendance', document.getElementById('nav-attendance'))" style="cursor:pointer;">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statAttendance"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Present Today</div>
-              <div id="statAttendancePct" style="font-size:11px;color:#8b5cf6;margin-top:2px;font-weight:600;"></div>
-            </div>
-          </div>
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" onclick="navigate('students',document.getElementById('nav-students'));setTimeout(openStudentModal,300)">Add student</button>
+          <button type="button" class="dh-btn" onclick="navigate('teachers',document.getElementById('nav-teachers'));setTimeout(openTeacherModal,300)">Add teacher</button>
+          <button type="button" class="dh-btn" onclick="navigate('attendance',document.getElementById('nav-attendance'))">Mark attendance</button>
+          <button type="button" class="dh-btn" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)">Record fee</button>
         </div>
 
-        <!-- CHARTS ROW -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;" id="chartsRow">
-          <!-- Attendance Chart -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Attendance This Week</div>
-              <span style="font-size:12px;color:var(--text-muted);">Last 7 days</span>
-            </div>
-            <div style="position:relative;height:160px;">
-              <canvas id="attendanceChart"></canvas>
-            </div>
-          </div>
-          <!-- Fees Chart -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Fee Collection</div>
-              <span style="font-size:12px;color:var(--text-muted);">Paid vs Outstanding</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:20px;">
-              <div style="position:relative;height:160px;width:160px;flex-shrink:0;">
-                <canvas id="feesChart"></canvas>
-              </div>
-              <div id="feesChartLegend" style="flex:1;"></div>
-            </div>
-          </div>
+        <div class="dh-figures">
+          <button type="button" class="dh-figure" onclick="navigate('students', document.getElementById('nav-students'))">
+            <span class="dh-label">Students</span>
+            <span class="dh-value" id="statStudents"><span class="stat-spinner"></span></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('teachers', document.getElementById('nav-teachers'))">
+            <span class="dh-label">Teachers</span>
+            <span class="dh-value" id="statTeachers"><span class="stat-spinner"></span></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('attendance', document.getElementById('nav-attendance'))">
+            <span class="dh-label">Present today</span>
+            <span class="dh-value" id="statAttendance"><span class="stat-spinner"></span></span>
+            <span class="dh-sub" id="statAttendancePct"></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('fees', document.getElementById('nav-fees'))">
+            <span class="dh-label">Fees collected</span>
+            <span class="dh-value" id="statFees"><span class="stat-spinner"></span></span>
+            <span class="dh-sub" id="statFeesMonth"></span>
+          </button>
         </div>
 
-        <!-- QUICK ACTIONS + RECENT ACTIVITY ROW -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;" id="activityRow">
-          <!-- Quick Actions -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Quick Actions</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="action-card" onclick="navigate('students',document.getElementById('nav-students'));setTimeout(openStudentModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
-                <div class="action-label">Add Student</div>
-              </div>
-              <div class="action-card" onclick="navigate('teachers',document.getElementById('nav-teachers'));setTimeout(openTeacherModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <div class="action-label">Add Teacher</div>
-              </div>
-              <div class="action-card" onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-                <div class="action-label">Attendance</div>
-              </div>
-              <div class="action-card" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-                <div class="action-label">Record Fee</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Activity -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Recent Activity</div>
-              <button onclick="navigate('audit-logs',document.getElementById('nav-audit-logs'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
-            </div>
-            <div id="recentActivityFeed" style="display:flex;flex-direction:column;gap:12px;">
-              <div style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0;">Loading activity...</div>
-            </div>
-          </div>
+        <div class="dh-grid">
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Attendance</h3><span class="dh-note">Last 7 days</span></header>
+            <div class="dh-chart"><canvas id="attendanceChart" role="img" aria-label="Students present and absent over the last 7 days"></canvas></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Fee collection</h3><span class="dh-note">All recorded fees</span></header>
+            <div id="dashFeeSummary"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Students by stage</h3></header>
+            <div id="dashStageBreakdownGrid"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Recent activity</h3><button type="button" class="dh-link" onclick="navigate('audit-logs',document.getElementById('nav-audit-logs'))">View all</button></header>
+            <div id="recentActivityFeed"><div class="dh-empty">Loading activity...</div></div>
+          </section>
         </div>
 
-        <!-- STUDENTS BY ACADEMIC STAGE -->
-        <div class="section-header">
-          <div class="section-title">Students by Academic Stage</div>
-        </div>
-        <div class="stats-grid" id="dashStageBreakdownGrid" style="margin-bottom:28px;">
-          <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:12px 0;">Loading…</div>
-        </div>
-
-        <!-- USER STATUS STATS -->
-        <div class="section-header">
-          <div class="section-title">User Accounts</div>
-        </div>
-        <div class="stats-grid" id="dashUserStatsGrid" style="margin-bottom:28px;">
-          <div class="stat-card">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatTotal">--</div><div class="stat-label">Total Users</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatActive">--</div><div class="stat-label">Active Users</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatPending">--</div><div class="stat-label">Pending Invitations</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatSuspended">--</div><div class="stat-label">Suspended / Disabled</div></div>
-          </div>
-        </div>
-
-        <!-- USERS TABLE -->
-        <div class="section-header">
-          <div class="section-title">System Users</div>
-          <span class="table-badge" id="usersCountBadge">0 total</span>
-        </div>
-        <div class="table-card">
-          <table>
+        <section class="dh-panel dh-users">
+          <header class="dh-panel-head">
+            <h3>User accounts <span class="dh-note" id="usersCountBadge"></span></h3>
+            <button type="button" class="dh-link" onclick="navigate('settings',document.getElementById('nav-settings'))">Manage users</button>
+          </header>
+          <dl class="dh-counts" id="dashUserStatsGrid">
+            <div><dt>Total</dt><dd id="dashUserStatTotal">--</dd></div>
+            <div><dt>Active</dt><dd id="dashUserStatActive">--</dd></div>
+            <div><dt>Pending invitations</dt><dd id="dashUserStatPending">--</dd></div>
+            <div><dt>Suspended or disabled</dt><dd id="dashUserStatSuspended">--</dd></div>
+          </dl>
+          <table class="dh-table">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
-            <tbody id="usersTableBody"><tr><td colspan="4"><div class="empty-state">Loading...</div></td></tr></tbody>
+            <tbody id="usersTableBody"><tr><td colspan="4" class="dh-empty">Loading...</td></tr></tbody>
           </table>
-        </div>
+        </section>
       </div>
     </div>
 
@@ -6671,7 +6650,19 @@ async function checkUser() {
 }
 
 let attChartInstance = null;
-let feesChartInstance = null;
+
+// Reads every matching row. A single request returns at most 1,000, which
+// silently understates totals for larger schools.
+async function fetchAllRows(makeQuery) {
+  const size = 1000;
+  let rows = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await makeQuery().order('id').range(from, from + size - 1);
+    if (error) return { data: rows, error };
+    rows = rows.concat(data || []);
+    if (!data || data.length < size) return { data: rows, error: null };
+  }
+}
 
 async function loadStats(sid) {
   // Run all fetches in parallel
@@ -6689,21 +6680,21 @@ async function loadStats(sid) {
   ] = await Promise.all([
     sb.from('students').select('*', { count: 'exact', head: true }).eq('school_id', sid),
     sb.from('teachers').select('*', { count: 'exact', head: true }).eq('school_id', sid),
-    sb.from('fees').select('amount, paid, payment_date').eq('school_id', sid),
-    sb.from('attendance').select('status').eq('school_id', sid).eq('date', today),
+    fetchAllRows(() => sb.from('fees').select('amount, paid, payment_date').eq('school_id', sid)),
+    fetchAllRows(() => sb.from('attendance').select('status').eq('school_id', sid).eq('date', today)),
     sb.from('users').select('*').eq('school_id', sid).order('created_at', { ascending: false }).limit(10),
-    sb.from('attendance').select('date, status').eq('school_id', sid)
-      .gte('date', getDateDaysAgo(6)).lte('date', today).order('date'),
+    fetchAllRows(() => sb.from('attendance').select('date, status').eq('school_id', sid)
+      .gte('date', getDateDaysAgo(6)).lte('date', today)),
     sb.from('audit_logs').select('*').eq('school_id', sid)
       .order('created_at', { ascending: false }).limit(8),
-    sb.from('users').select('status, is_active').eq('school_id', sid) // unlimited, for accurate counts
+    fetchAllRows(() => sb.from('users').select('status, is_active').eq('school_id', sid))
   ]);
 
   refreshUserStatusStats(allUsersForStats || []);
 
   // ── STAT CARDS ──
-  document.getElementById('statStudents').textContent = sc || 0;
-  document.getElementById('statTeachers').textContent = tc || 0;
+  document.getElementById('statStudents').textContent = (sc || 0).toLocaleString();
+  document.getElementById('statTeachers').textContent = (tc || 0).toLocaleString();
 
   const fees = feesData || [];
   const totalCollected = fees.filter(f => f.paid === true || f.paid === 'partial')
@@ -6719,17 +6710,17 @@ async function loadStats(sid) {
     return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
   }).reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
   const feesMonthEl = document.getElementById('statFeesMonth');
-  if (feesMonthEl && monthFees > 0) feesMonthEl.textContent = '+₵' + monthFees.toLocaleString() + ' this month';
+  if (feesMonthEl) feesMonthEl.textContent = monthFees > 0 ? '₵' + monthFees.toLocaleString() + ' this month' : '';
 
   const att = attToday || [];
   const presentCount = att.filter(a => a.status === 'present').length;
   const totalCount = att.length;
-  document.getElementById('statAttendance').textContent = presentCount;
+  document.getElementById('statAttendance').textContent = presentCount.toLocaleString();
   const attPctEl = document.getElementById('statAttendancePct');
-  if (attPctEl && totalCount > 0) {
-    const pct = Math.round((presentCount / totalCount) * 100);
-    attPctEl.textContent = pct + '% attendance rate today';
-    attPctEl.style.color = pct >= 80 ? '#10b981' : pct >= 60 ? '#f59e0b' : '#ef4444';
+  if (attPctEl) {
+    attPctEl.textContent = totalCount > 0
+      ? Math.round((presentCount / totalCount) * 100) + '% of ' + totalCount.toLocaleString() + ' marked'
+      : 'Not marked yet';
   }
 
   // ── LAST UPDATED ──
@@ -6738,12 +6729,14 @@ async function loadStats(sid) {
 
   // ── USERS TABLE ──
   const tbody = document.getElementById('usersTableBody');
-  document.getElementById('usersCountBadge').textContent = (users || []).length + ' total';
-  if (!users || !users.length) {
-    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">No users found.</div></td></tr>';
+  const shown = (users || []).length;
+  const totalUsers = (allUsersForStats || []).length;
+  document.getElementById('usersCountBadge').textContent = totalUsers > shown ? 'Newest ' + shown + ' of ' + totalUsers.toLocaleString() : '';
+  if (!shown) {
+    tbody.innerHTML = '<tr><td colspan="4" class="dh-empty">No users found.</td></tr>';
   } else {
     tbody.innerHTML = users.map(u =>
-      '<tr><td>' + (u.full_name || '--') + '</td><td style="font-size:12px;">' + u.email + '</td><td><span class="badge badge-' + u.role + '">' + u.role + '</span></td><td><span class="badge badge-' + (u.is_active ? 'active' : 'inactive') + '">' + (u.is_active ? 'Active' : 'Inactive') + '</span></td></tr>'
+      '<tr><td>' + escapeHtml(u.full_name || '--') + '</td><td>' + escapeHtml(u.email) + '</td><td><span class="badge badge-' + escapeHtml(u.role) + '">' + escapeHtml(u.role) + '</span></td><td><span class="badge badge-' + (u.is_active ? 'active' : 'inactive') + '">' + (u.is_active ? 'Active' : 'Inactive') + '</span></td></tr>'
     ).join('');
   }
 
@@ -6751,7 +6744,7 @@ async function loadStats(sid) {
   renderAttendanceChart(attWeek || []);
 
   // ── FEES DONUT CHART ──
-  renderFeesChart(fees);
+  renderFeeSummary(fees);
 
   // ── RECENT ACTIVITY FEED ──
   renderActivityFeed(recentAudit || []);
@@ -6766,7 +6759,7 @@ async function loadStats(sid) {
 async function renderStageBreakdown(sid) {
   const grid = document.getElementById('dashStageBreakdownGrid');
   if (!grid) return;
-  const { data: studentsForBreakdown } = await sb.from('students').select('class').eq('school_id', sid);
+  const { data: studentsForBreakdown } = await fetchAllRows(() => sb.from('students').select('class').eq('school_id', sid));
   const counts = {};
   (studentsForBreakdown || []).forEach(s => {
     const key = getStageKeyForClass(s.class) || 'unassigned';
@@ -6777,14 +6770,13 @@ async function renderStageBreakdown(sid) {
   if (counts.unassigned) cards.push({ key: '', label: 'Unassigned / Other', count: counts.unassigned });
 
   if (!cards.some(c => c.count > 0)) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:12px 0;">No students yet.</div>';
+    grid.innerHTML = '<div class="dh-empty">No students yet.</div>';
     return;
   }
   grid.innerHTML = cards.map(c => `
-    <div class="stat-card" style="cursor:pointer;" onclick="navigate('students', document.getElementById('nav-students')); setTimeout(() => filterStudentsByStage('${c.key}'), 300);">
-      <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-      <div style="flex:1;"><div class="stat-value">${c.count}</div><div class="stat-label">${c.label}</div></div>
-    </div>`).join('');
+    <button type="button" class="dh-row" data-stage="${escapeHtml(c.key)}" onclick="navigate('students', document.getElementById('nav-students')); setTimeout(() => filterStudentsByStage(this.dataset.stage), 300);">
+      <span>${escapeHtml(c.label)}</span><strong>${c.count.toLocaleString()}</strong>
+    </button>`).join('');
 }
 
 function getDateDaysAgo(days) {
@@ -6841,66 +6833,36 @@ function renderAttendanceChart(attData) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11, family: 'Plus Jakarta Sans' }, padding: 12, boxWidth: 10 } }
+        legend: { position: 'bottom', labels: { font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" }, padding: 12, boxWidth: 10 } }
       },
       scales: {
         x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, stepSize: 1 }, beginAtZero: true }
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, precision: 0 }, beginAtZero: true }
       }
     }
   });
 }
 
-function renderFeesChart(fees) {
-  const canvas = document.getElementById('feesChart');
-  if (!canvas) return;
-
-  const paid = fees.filter(f => f.paid === true).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const partial = fees.filter(f => f.paid === 'partial').reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const unpaid = fees.filter(f => f.paid === false || f.paid === 'false' || !f.paid).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const total = paid + partial + unpaid;
-
-  if (feesChartInstance) { feesChartInstance.destroy(); feesChartInstance = null; }
-
-  feesChartInstance = new Chart(canvas, {
-    type: 'doughnut',
-    data: {
-      labels: ['Paid', 'Partial', 'Unpaid'],
-      datasets: [{
-        data: [paid, partial, unpaid],
-        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-        borderWidth: 0,
-        hoverOffset: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '70%',
-      plugins: { legend: { display: false } }
-    }
-  });
-
-  // Legend
-  const legend = document.getElementById('feesChartLegend');
-  if (legend) {
-    const items = [
-      { label: 'Paid', value: paid, color: '#10b981' },
-      { label: 'Partial', value: partial, color: '#f59e0b' },
-      { label: 'Unpaid', value: unpaid, color: '#ef4444' },
-    ];
-    legend.innerHTML = items.map(item => `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>
-          <span style="font-size:13px;color:var(--text-muted);">${item.label}</span>
-        </div>
-        <div>
-          <span style="font-size:13px;font-weight:700;color:var(--text-main);">₵${item.value.toLocaleString()}</span>
-          ${total > 0 ? '<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">' + Math.round(item.value/total*100) + '%</span>' : ''}
-        </div>
-      </div>`).join('');
+// fees.paid is true or false only, so there are two states to show.
+function renderFeeSummary(fees) {
+  const box = document.getElementById('dashFeeSummary');
+  if (!box) return;
+  const sum = list => list.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+  const paid = sum(fees.filter(f => f.paid === true));
+  const unpaid = sum(fees.filter(f => f.paid !== true));
+  const total = paid + unpaid;
+  if (!total) {
+    box.innerHTML = '<div class="dh-empty">No fees recorded yet.</div>';
+    return;
   }
+  const pct = Math.round(paid / total * 100);
+  const money = v => '₵' + v.toLocaleString();
+  box.innerHTML = `
+    <div><span class="dh-rate">${pct}%</span> <span class="dh-note">collected</span></div>
+    <div class="dh-bar"><span style="width:${pct}%"></span></div>
+    <div class="dh-row"><span>Paid</span><strong>${money(paid)}</strong></div>
+    <div class="dh-row"><span>Outstanding</span><strong>${money(unpaid)}</strong></div>
+    <div class="dh-row"><span>Total billed</span><strong>${money(total)}</strong></div>`;
 }
 
 // Every value that came from the database or a public form goes through this
@@ -6914,29 +6876,18 @@ function renderActivityFeed(logs) {
   if (!feed) return;
 
   if (!logs.length) {
-    feed.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0;">No activity recorded yet.</div>';
+    feed.innerHTML = '<div class="dh-empty">No activity recorded yet.</div>';
     return;
   }
 
-  const actionColors = {
-    attendance: '#3b82f6', result: '#8b5cf6', student: '#10b981',
-    fee: '#f59e0b', teacher: '#06b6d4', user: '#ec4899'
-  };
-
-  feed.innerHTML = logs.map(log => {
-    const category = Object.keys(actionColors).find(k => (log.action||'').toLowerCase().includes(k)) || 'other';
-    const color = actionColors[category] || '#6b7280';
-    const d = new Date(log.created_at);
-    const timeAgo = getTimeAgo(d);
-    return `<div class="activity-item">
-      <div class="activity-dot" style="background:${color};"></div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.action||'--')}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.details||'')}</div>
+  feed.innerHTML = logs.slice(0, 6).map(log => `
+    <div class="dh-row">
+      <div>
+        <div class="dh-clip" style="font-weight:600;">${escapeHtml(log.action || '--')}</div>
+        <div class="dh-clip dh-note">${escapeHtml(log.details || '')}</div>
       </div>
-      <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;padding-left:8px;">${timeAgo}</div>
-    </div>`;
-  }).join('');
+      <span class="dh-note" style="white-space:nowrap;">${getTimeAgo(new Date(log.created_at))}</span>
+    </div>`).join('');
 }
 
 function getTimeAgo(date) {
