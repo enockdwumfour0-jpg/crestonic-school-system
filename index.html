@@ -993,7 +993,6 @@
     #aiFloatingBtn { bottom: 16px; right: 16px; width: 50px; height: 50px; }
 
     /* Stack two-column rows on mobile */
-    #teacherActionsRow { grid-template-columns: 1fr !important; }
     #myProfileDetailsRow { grid-template-columns: 1fr !important; }
 
     /* Show hamburger */
@@ -1147,6 +1146,7 @@
   .dh-figure { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 16px 18px; background: var(--white); border: none; font-family: inherit; color: var(--text-main); text-align: left; min-width: 0; }
   button.dh-figure { cursor: pointer; }
   button.dh-figure:hover { background: #fbfcfe; }
+  .dh-figures.dh-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dh-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
   .dh-value { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; max-width: 100%; overflow-wrap: anywhere; }
   .dh-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
@@ -5202,91 +5202,46 @@
     <!-- TEACHER DASHBOARD PAGE -->
     <div id="page-teacher-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+        <div class="dh-head">
           <div>
-            <h2 id="teacherWelcomeMsg">Good morning, Teacher</h2>
-            <p id="teacherWelcomeSub" style="font-size:14px;color:var(--text-muted);margin-top:4px;">Here is your summary for today.</p>
+            <h2 id="teacherWelcomeMsg">Good morning</h2>
+            <p id="teacherWelcomeSub">Here is your summary for today.</p>
           </div>
-          <div id="teacherDashLastUpdated" style="font-size:12px;color:var(--text-muted);padding-top:4px;"></div>
+          <div id="teacherDashLastUpdated" class="dh-note"></div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="stats-grid" style="margin-bottom:24px;">
-          <div class="stat-card">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatStudents"><span class="stat-spinner"></span></div><div class="stat-label">My Students</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatSubjects">--</div><div class="stat-label">Subjects</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatClasses">--</div><div class="stat-label">My Classes</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatAttToday"><span class="stat-spinner"></span></div><div class="stat-label">Attendance Today</div></div>
-          </div>
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" id="teacherActionMarkAtt" onclick="navigate('attendance',document.getElementById('nav-attendance'))">Mark attendance</button>
+          <button type="button" class="dh-btn" id="teacherActionEnterResults" onclick="navigate('results',document.getElementById('nav-results'));setTimeout(openResultModal,400)">Enter results</button>
+          <button type="button" class="dh-btn" onclick="navigate('students',document.getElementById('nav-students'))">My students</button>
+          <button type="button" class="dh-btn" id="teacherActionTimetable" onclick="navigate('timetable',document.getElementById('nav-timetable'))">Timetable</button>
         </div>
 
-        <!-- QUICK ACTIONS + MY CLASSES -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;" id="teacherActionsRow">
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Quick Actions</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="action-card" id="teacherActionMarkAtt" onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-                <div class="action-label">Mark Attendance</div>
-              </div>
-              <div class="action-card" id="teacherActionEnterResults" onclick="navigate('results',document.getElementById('nav-results'));setTimeout(openResultModal,400)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-                <div class="action-label">Enter Results</div>
-              </div>
-              <div class="action-card" onclick="navigate('students',document.getElementById('nav-students'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-                <div class="action-label">View Students</div>
-              </div>
-              <div class="action-card" id="teacherActionTimetable" onclick="navigate('timetable',document.getElementById('nav-timetable'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-                <div class="action-label">My Timetable</div>
-              </div>
-            </div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">My Classes &amp; Subjects</div>
-            <div id="teacherClassesList" style="display:flex;flex-direction:column;gap:10px;">
-              <div style="color:var(--text-muted);font-size:13px;">Loading...</div>
-            </div>
-          </div>
+        <div class="dh-figures">
+          <div class="dh-figure"><span class="dh-label">Students</span><span class="dh-value" id="teacherStatStudents"><span class="stat-spinner"></span></span></div>
+          <div class="dh-figure"><span class="dh-label">Classes</span><span class="dh-value" id="teacherStatClasses">--</span></div>
+          <div class="dh-figure"><span class="dh-label">Subjects</span><span class="dh-value" id="teacherStatSubjects">--</span></div>
+          <div class="dh-figure" id="teacherAttFigure"><span class="dh-label">Present today</span><span class="dh-value" id="teacherStatAttToday"><span class="stat-spinner"></span></span></div>
         </div>
 
-        <!-- TODAY'S ATTENDANCE -->
-        <div id="teacherAttSection" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);margin-bottom:24px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">Today&apos;s Attendance</div>
-            <button onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">Mark Attendance</button>
-          </div>
-          <div id="teacherAttSummary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;">
-            <div style="text-align:center;color:var(--text-muted);font-size:13px;grid-column:1/-1;padding:12px 0;">Loading...</div>
-          </div>
+        <div class="dh-grid">
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>My classes</h3></header>
+            <div id="teacherClassesList"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel" id="teacherAttSection">
+            <header class="dh-panel-head"><h3>Today&#39;s attendance</h3></header>
+            <div id="teacherAttSummary"><div class="dh-empty">Loading…</div></div>
+          </section>
         </div>
 
-        <!-- RECENT RESULTS -->
-        <div id="teacherResultsSection" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">My Recent Results</div>
-            <button onclick="navigate('results',document.getElementById('nav-results'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
-          </div>
-          <div class="table-card" style="margin:0;">
-            <table>
-              <thead><tr><th>Student</th><th>Subject</th><th>Score</th><th>Grade</th><th class="hide-mobile">Term</th></tr></thead>
-              <tbody id="teacherRecentResults">
-                <tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <section class="dh-panel dh-last" id="teacherResultsSection">
+          <header class="dh-panel-head"><h3>Recent results</h3><button type="button" class="dh-link" onclick="navigate('results',document.getElementById('nav-results'))">View all</button></header>
+          <table class="dh-table">
+            <thead><tr><th>Student</th><th>Subject</th><th>Score</th></tr></thead>
+            <tbody id="teacherRecentResults"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
+          </table>
+        </section>
       </div>
     </div>
 
@@ -16693,148 +16648,105 @@ async function loadTeacherDashboard() {
   const showResults = hasPermission('enter_results') || hasPermission('edit_results_before_approval') || hasPermission('review_results') || hasPermission('approve_results');
   const showTimetable = hasPermission('view_timetable');
   [['teacherActionMarkAtt', showAtt], ['teacherActionEnterResults', showResults], ['teacherActionTimetable', showTimetable],
-   ['teacherAttSection', showAtt], ['teacherResultsSection', showResults]].forEach(([id, show]) => {
+   ['teacherAttSection', showAtt], ['teacherAttFigure', showAtt], ['teacherResultsSection', showResults]].forEach(([id, show]) => {
     const el = document.getElementById(id);
     if (el) el.style.display = show ? '' : 'none';
   });
 
+  document.getElementById('teacherAttFigure').parentElement.classList.toggle('dh-three', !showAtt);
+
   const subjects = window.teacherSubjects || [];
   const classes  = window.teacherClasses  || [];
+  const sid = currentUserData.school_id;
   const now = new Date();
   const today = now.toISOString().split('T')[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
   const name = (currentUserData.full_name || currentUserData.email || 'Teacher').split(' ')[0];
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const empty = text => '<div class="dh-empty">' + text + '</div>';
 
-  // Welcome
-  const wm = document.getElementById('teacherWelcomeMsg');
-  const ws = document.getElementById('teacherWelcomeSub');
-  if (wm) wm.textContent = greeting + ', ' + name;
-  if (ws) ws.textContent = 'Here is your summary for today, ' + today.split('-').reverse().join('/') + '.';
+  set('teacherWelcomeMsg', greeting + ', ' + name);
+  set('teacherWelcomeSub', 'Here is your summary for today, ' + today.split('-').reverse().join('/') + '.');
+  set('teacherStatSubjects', subjects.length);
+  set('teacherStatClasses', classes.length);
 
-  // Stat cards
-  const subEl  = document.getElementById('teacherStatSubjects');
-  const clsEl  = document.getElementById('teacherStatClasses');
-  if (subEl) subEl.textContent = subjects.length || '--';
-  if (clsEl) clsEl.textContent = classes.length || '--';
-
-  // Fetch students count for teacher's classes
-  if (classes.length) {
-    const { count } = await sb.from('students')
-      .select('*', { count: 'exact', head: true })
-      .eq('school_id', currentUserData.school_id)
-      .in('class', classes);
-    const stEl = document.getElementById('teacherStatStudents');
-    if (stEl) stEl.textContent = count || 0;
-  } else {
-    const stEl = document.getElementById('teacherStatStudents');
-    if (stEl) stEl.textContent = '0';
-  }
-
-  // Today's attendance count
-  if (classes.length) {
-    const { count: attCount } = await sb.from('attendance')
-      .select('*', { count: 'exact', head: true })
-      .eq('school_id', currentUserData.school_id)
-      .eq('date', today)
-      .in('students.class', classes);
-    const attEl = document.getElementById('teacherStatAttToday');
-    if (attEl) attEl.textContent = attCount || 0;
-  } else {
-    const attEl = document.getElementById('teacherStatAttToday');
-    if (attEl) attEl.textContent = '0';
-  }
-
-  // My Classes & Subjects panel
+  // My classes
   const clsList = document.getElementById('teacherClassesList');
-  if (clsList) {
-    if (!classes.length && !subjects.length) {
-      clsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No classes or subjects assigned yet. Contact your admin.</div>';
+  const subjectText = subjects.join(', ') || 'No subjects assigned';
+  clsList.innerHTML = classes.length ? classes.map(cls => `
+    <div class="dh-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(cls)}</div>
+        <div class="dh-note">${escapeHtml(subjectText)}</div>
+      </div>
+      ${showAtt ? `<button type="button" class="dh-btn" data-cls="${escapeHtml(cls)}" onclick="openClassAttendance(this.dataset.cls)">Attendance</button>` : ''}
+    </div>`).join('') : empty('No classes assigned yet. Contact your school administrator.');
+
+  // Students in my classes
+  if (classes.length) {
+    const { count, error } = await sb.from('students').select('*', { count: 'exact', head: true }).eq('school_id', sid).in('class', classes);
+    set('teacherStatStudents', error ? '--' : (count || 0).toLocaleString());
+  } else {
+    set('teacherStatStudents', '0');
+  }
+
+  // Today's attendance for my classes
+  if (showAtt) {
+    const summary = document.getElementById('teacherAttSummary');
+    const { data, error } = classes.length
+      ? await fetchAllRows(() => sb.from('attendance').select('status, students!inner(class)').eq('school_id', sid).eq('date', today).in('students.class', classes))
+      : { data: [], error: null };
+    const count = status => data.filter(a => a.status === status).length;
+    if (error) {
+      set('teacherStatAttToday', '--');
+      summary.innerHTML = empty('Could not load attendance. Please try again.');
+    } else if (!data.length) {
+      set('teacherStatAttToday', '0');
+      summary.innerHTML = empty(classes.length ? 'Not marked yet today.' : 'No classes assigned.');
     } else {
-      clsList.innerHTML = classes.map(cls => {
-        const clsSubjects = subjects.join(', ') || 'All subjects';
-        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--radius-sm);border:1px solid var(--border);">
-          <div>
-            <div style="font-weight:700;font-size:13px;color:var(--text-main);">${cls}</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${clsSubjects}</div>
-          </div>
-          <button onclick="navigate('attendance',document.getElementById('nav-attendance'));setTimeout(()=>{document.getElementById('attClassFilter').value='${cls}';loadAttendanceStudents();},400)"
-            style="padding:5px 12px;background:rgba(249,115,22,0.1);color:var(--orange);border:none;border-radius:6px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">
-            Attend
-          </button>
-        </div>`;
-      }).join('') || '<div style="color:var(--text-muted);font-size:13px;">No classes assigned.</div>';
+      set('teacherStatAttToday', count('present').toLocaleString());
+      const pct = Math.round(count('present') / data.length * 100);
+      summary.innerHTML = `
+        <div><span class="dh-rate">${pct}%</span> <span class="dh-note">present of ${data.length.toLocaleString()} marked</span></div>
+        <div class="dh-bar"><span style="width:${pct}%"></span></div>
+        ${['present', 'absent', 'late', 'excused'].map(st => `<div class="dh-row"><span style="text-transform:capitalize;">${st}</span><strong>${count(st).toLocaleString()}</strong></div>`).join('')}`;
     }
   }
 
-  // Recent results by this teacher
-  if (subjects.length) {
-    const { data: recentRes } = await sb.from('results')
-      .select('*, students(full_name)')
-      .eq('school_id', currentUserData.school_id)
-      .in('subject', subjects)
-      .order('created_at', { ascending: false })
-      .limit(8);
-
+  // Recent results: my subjects, in my classes only
+  if (showResults) {
     const tbody = document.getElementById('teacherRecentResults');
-    if (tbody) {
-      if (!recentRes || !recentRes.length) {
-        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">No results entered yet.</div></td></tr>';
-      } else {
-        const gradeColors = { 'A+':'#059669','A':'#10b981','B+':'#3b82f6','B':'#60a5fa','C+':'#f59e0b','C':'#fbbf24','D+':'#f97316','D':'#fb923c','F':'#ef4444' };
-        tbody.innerHTML = recentRes.map(r => {
-          const gc = gradeColors[r.grade] || '#6b7a99';
-          return `<tr>
-            <td style="padding:10px 14px;font-weight:600;">${r.students?.full_name || '--'}</td>
-            <td style="padding:10px 14px;color:var(--text-muted);">${r.subject || '--'}</td>
-            <td style="padding:10px 14px;font-weight:700;">${r.score ?? '--'}</td>
-            <td style="padding:10px 14px;"><span style="background:${gc}20;color:${gc};padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;">${r.grade || '--'}</span></td>
-            <td style="padding:10px 14px;color:var(--text-muted);font-size:12px;">${r.term || '--'}</td>
-          </tr>`;
-        }).join('');
-      }
-    }
-  }
-
-  // Today's attendance summary per class
-  const attSummary = document.getElementById('teacherAttSummary');
-  if (attSummary && classes.length) {
-    const { data: todayAtt } = await sb.from('attendance')
-      .select('status, students(class)')
-      .eq('school_id', currentUserData.school_id)
-      .eq('date', today);
-
-    const myAtt = (todayAtt || []).filter(a => classes.includes(a.students?.class));
-    if (myAtt.length) {
-      const present = myAtt.filter(a => a.status === 'present').length;
-      const absent  = myAtt.filter(a => a.status === 'absent').length;
-      const late    = myAtt.filter(a => a.status === 'late').length;
-      const excused = myAtt.filter(a => a.status === 'excused').length;
-      const pct = Math.round((present / myAtt.length) * 100);
-      attSummary.innerHTML = `
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
-          <div style="font-size:22px;font-weight:800;color:#10b981;">${pct}%</div>
-          <div style="font-size:12px;color:var(--text-muted);">Rate</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#10b981;">${present}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Present</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#ef4444;">${absent}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Absent</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#f59e0b;">${late}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Late</div>
-        </div>`;
+    const message = text => { tbody.innerHTML = '<tr><td colspan="3" class="dh-empty">' + text + '</td></tr>'; };
+    if (!subjects.length || !classes.length) {
+      message('No classes and subjects assigned yet.');
     } else {
-      attSummary.innerHTML = '<div style="color:var(--text-muted);font-size:13px;grid-column:1/-1;padding:12px 0;">No attendance marked today. <button onclick="navigate(&quot;attendance&quot;,document.getElementById(&quot;nav-attendance&quot;))" style="color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;font-size:13px;">Mark now</button></div>';
+      const { data, error } = await sb.from('results')
+        .select('*, students!inner(full_name, class)')
+        .eq('school_id', sid)
+        .in('subject', subjects)
+        .in('students.class', classes)
+        .order('created_at', { ascending: false })
+        .limit(8);
+      if (error) message('Could not load results. Please try again.');
+      else if (!data?.length) message('No results entered yet.');
+      else tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${escapeHtml(r.students?.full_name || '--')}</td>
+          <td>${escapeHtml([r.subject, r.students?.class, r.term].filter(Boolean).join(' · '))}</td>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(r.score ?? '--')}</strong> <span class="dh-note">${escapeHtml(r.grade || '')}</span></td>
+        </tr>`).join('');
     }
   }
 
-  // Last updated
-  const lu = document.getElementById('teacherDashLastUpdated');
-  if (lu) lu.textContent = 'Updated ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  set('teacherDashLastUpdated', 'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+}
+
+function openClassAttendance(cls) {
+  navigate('attendance', document.getElementById('nav-attendance'));
+  setTimeout(() => {
+    document.getElementById('attClassFilter').value = cls;
+    loadAttendanceStudents();
+  }, 400);
 }
 
 // ══════════════════════════════════════════════════
