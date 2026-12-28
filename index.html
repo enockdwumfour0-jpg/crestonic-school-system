@@ -1133,7 +1133,7 @@
     .dh-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* ── SCHOOL PAGES: shared layout ── */
+  /* ── MENU PAGES: shared layout ── */
   .pg-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .pg-tabs > button { white-space: nowrap; flex-shrink: 0; }
   .rp-grid > .sp-panel > div:first-child { display: none !important; } /* decorative icon tiles */
@@ -1145,12 +1145,14 @@
     .pg-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; width: 100%; }
     .pg-actions > button { justify-content: center; min-height: 44px; padding: 8px !important; }
     .pg-head > button { width: 100%; justify-content: center; min-height: 44px; }
-    .page-section:not([id^="page-sa-"]) .page-content { padding-bottom: 84px; } /* keeps the help button off the last row */
+    .page-section .page-content { padding-bottom: 84px; } /* keeps the help button off the last row */
     .filter-row.pg-filters { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .att-counts { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 4px !important; }
     .att-counts > div { padding: 10px 2px !important; }
     .att-counts > div > div:first-child { font-size: 18px !important; }
     .att-counts > div > div:last-child { font-size: 11px !important; }
+    .pg-cols { grid-template-columns: minmax(0, 1fr) !important; }
+    .pg-cols > * { min-width: 0; }
     .rp-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
     .rp-grid > .sp-panel { padding: 14px !important; }
     .sp-panel-list, .sp-list-scroll { max-height: none !important; }
@@ -5161,7 +5163,7 @@
     <!-- TIMETABLE PAGE -->
     <div id="page-timetable" class="page-section">
       <div class="page-content">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">My Timetable</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Your classes and subjects schedule.</p>
@@ -5189,7 +5191,7 @@
     <!-- MY PROFILE PAGE -->
     <div id="page-my-profile" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:24px;">
+        <div class="pg-head" style="margin-bottom:24px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">My Profile</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Your personal and professional information.</p>
         </div>
@@ -5208,7 +5210,7 @@
             </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;" id="myProfileDetailsRow">
+        <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;" id="myProfileDetailsRow">
           <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
             <div style="font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Personal Information</div>
             <div id="myProfilePersonal" style="display:flex;flex-direction:column;gap:12px;"></div>
@@ -5342,7 +5344,7 @@
               A teacher account only sees the classes and subjects checked below. Leaving these empty means the teacher can log in but will see nothing until assigned.
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+            <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
               <div>
                 <label class="form-label-dark">Employee ID</label>
                 <input class="modal-input" type="text" id="uEmployeeId" readonly placeholder="Auto-generated on save" style="background:var(--off-white);color:var(--text-muted);" />
@@ -5519,7 +5521,7 @@
     <!-- SA SCHOOLS MANAGEMENT -->
     <div id="page-sa-schools" class="page-section">
       <div class="page-content">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Schools Management</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Every school registered on the platform.</p>
@@ -5612,7 +5614,7 @@
     <!-- SA SUBSCRIPTIONS -->
     <div id="page-sa-subscriptions" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Subscription Management</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Every school's subscription in one place.</p>
         </div>
@@ -5651,7 +5653,7 @@
     <!-- SA REVENUE DASHBOARD -->
     <div id="page-sa-revenue" class="page-section">
       <div class="page-content">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Revenue Dashboard</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Platform-wide subscription revenue.</p>
@@ -5662,7 +5664,7 @@
           </button>
         </div>
         <div class="stats-grid" id="saRevenueStats" style="margin-bottom:24px;"></div>
-        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:24px;">
+        <div class="pg-cols" style="display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:24px;">
           <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
             <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Monthly Revenue (Last 12 Months)</div>
             <div style="position:relative;height:220px;"><canvas id="saRevenueChart"></canvas></div>
@@ -5683,7 +5685,7 @@
     <!-- SA PAYMENT MANAGEMENT -->
     <div id="page-sa-payments" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Payment Management</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Every subscription payment across the platform.</p>
         </div>
@@ -5715,7 +5717,7 @@
     <!-- SA PLATFORM ANALYTICS -->
     <div id="page-sa-analytics" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Platform Analytics</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">System-wide usage and health.</p>
         </div>
@@ -5735,7 +5737,7 @@
     <!-- SA AI ANALYTICS -->
     <div id="page-sa-ai" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">AI Analytics</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Usage of the AI Assistant across all schools.</p>
         </div>
@@ -5767,11 +5769,11 @@
     <!-- SA BROADCAST CENTER -->
     <div id="page-sa-broadcast" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Broadcast Center</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Send announcements to schools. Delivered as in-app notifications to each school's administrators.</p>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:20px;">
+        <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1.3fr;gap:20px;">
           <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
             <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Compose Announcement</div>
             <label class="form-label-dark">Title *</label>
@@ -5814,7 +5816,7 @@
     <!-- SA STORAGE MANAGEMENT -->
     <div id="page-sa-storage" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Storage Management</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Storage usage per school across the branding, profile-photos and student-photos buckets.</p>
         </div>
@@ -5846,12 +5848,12 @@
     <!-- SA AUDIT LOGS (PLATFORM-WIDE) -->
     <div id="page-sa-audit" class="page-section">
       <div class="page-content">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Platform Audit Logs</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Every action across every school.</p>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div class="pg-actions" style="display:flex;gap:8px;">
             <button onclick="exportSaAuditLogs('csv')" style="padding:8px 14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-main);">Export CSV</button>
             <button onclick="exportSaAuditLogs('excel')" style="padding:8px 14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-main);">Export Excel</button>
             <button onclick="exportSaAuditLogs('pdf')" style="padding:8px 14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-main);">Export PDF</button>
@@ -5884,7 +5886,7 @@
     <!-- SA PLATFORM SETTINGS -->
     <div id="page-sa-settings" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:24px;">
+        <div class="pg-head" style="margin-bottom:24px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Platform Settings</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Global configuration for the whole Crestonic platform.</p>
         </div>
@@ -5892,7 +5894,7 @@
         <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);margin-bottom:20px;">
           <h3 style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:4px;">AI Assistant</h3>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;">Controls the AI Assistant across every school and role.</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+          <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div>
               <label class="form-label-dark">Model</label>
               <input class="modal-input" id="saSetGroqModel" placeholder="llama-3.3-70b-versatile" />
@@ -5910,7 +5912,7 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+        <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
           <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
             <h3 style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">General</h3>
             <div style="display:grid;gap:14px;">
@@ -6886,10 +6888,10 @@ function navigate(page, navEl) {
 }
 
 
-// Phone layout: tables on school pages read as one block per record, so each
+// Phone layout: tables on menu pages read as one block per record, so each
 // cell carries its column name. Rows are re-rendered often, hence the observer.
 function labelStackedTables() {
-  document.querySelectorAll('.page-section:not([id^="page-sa-"]) .table-card > table:not(#subCompareTable)').forEach(table => {
+  document.querySelectorAll('.page-section .table-card > table:not(#subCompareTable)').forEach(table => {
     const heads = [...table.querySelectorAll('thead th')].map(th => {
       const copy = th.cloneNode(true);
       copy.querySelectorAll('button, input').forEach(el => el.remove());
