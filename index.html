@@ -432,8 +432,12 @@
     .gtn-profile-name { display: none; }
   }
   @media (max-width: 768px) {
-    /* AI has its floating button and Settings is in the profile menu */
-    #globalTopNav [aria-label="AI Assistant"], #globalTopNav [aria-label="Settings"] { display: none; }
+    /* Settings is in the profile menu */
+    #globalTopNav [aria-label="Settings"] { display: none; }
+    #globalTopNav .gtn-icon-btn { width: 40px; height: 40px; background: none; border: none; }
+    #globalTopNav .gtn-profile-btn { padding: 4px; background: none; border: none; }
+    .gtn-profile-btn > svg { display: none; }
+    #globalTopNav .gtn-profile-avatar { width: 32px; height: 32px; }
     #globalTopNav .gtn-profile-btn, #globalTopNav .gtn-notif-wrap { flex-shrink: 0; }
   }
 
@@ -914,7 +918,6 @@
 
     /* AI Assistant drawer — full screen on mobile */
     .ai-drawer { width: 100%; }
-    #aiFloatingBtn { bottom: 16px; right: 16px; width: 50px; height: 50px; }
 
     /* Stack two-column rows on mobile */
     #myProfileDetailsRow { grid-template-columns: 1fr !important; }
@@ -929,7 +932,6 @@
       z-index: 200;
     }
     .sidebar.open { transform: translateX(0); }
-    body:has(.sidebar.open) #aiFloatingBtn { display: none !important; }
 
     /* Main content takes full width */
     .main-content { margin-left: 0; }
@@ -1145,7 +1147,7 @@
     .pg-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; width: 100%; }
     .pg-actions > button { justify-content: center; min-height: 44px; padding: 8px !important; }
     .pg-head > button { width: 100%; justify-content: center; min-height: 44px; }
-    .page-section .page-content { padding-bottom: 84px; } /* keeps the help button off the last row */
+    .page-section .page-content { padding-bottom: 32px; }
     .filter-row.pg-filters { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .att-counts { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 4px !important; }
     .att-counts > div { padding: 10px 2px !important; }
@@ -1179,6 +1181,21 @@
     table.pg-mark .att-radio-label { min-height: 40px; gap: 4px !important; font-size: 12px; }
     table.pg-mark .att-radio-label span { font-size: 12px !important; white-space: nowrap; }
   }
+
+  /* ── ACADEMIC STRUCTURE ── */
+  .as-stage { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .as-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .as-head h4 { font-size: 15px; font-weight: 700; color: var(--text-main); }
+  .as-head span { font-size: 12px; color: var(--text-muted); }
+  .as-head label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .as-head input { width: 18px; height: 18px; accent-color: var(--navy); }
+  .as-stage ul { list-style: none; margin: 0 0 12px; padding: 0; }
+  .as-stage li { display: flex; align-items: center; gap: 4px; min-height: 44px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-main); }
+  .as-stage li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .as-stage li button { background: none; border: none; min-height: 40px; padding: 0 8px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  .as-stage li button.as-remove { color: #b42318; }
+  .as-stage li.as-none { color: var(--text-muted); font-size: 13px; }
+  .as-add { min-height: 40px; padding: 0 16px; background: var(--white); border: 1px solid #cbd2df; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1451,7 +1468,7 @@
     </div>
 
     <button class="gtn-icon-btn" onclick="openAIAssistant()" title="AI Assistant" aria-label="AI Assistant">
-      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>
     </button>
 
     <button class="gtn-icon-btn" onclick="navigate('settings', document.getElementById('nav-settings'))" title="Settings" aria-label="Settings">
@@ -1518,7 +1535,7 @@
         <span class="nav-text">Platform Analytics</span>
       </div>
       <div class="nav-item" id="nav-sa-ai" style="display:none;" onclick="navigate('sa-ai', this)">
-        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>
         <span class="nav-text">AI Analytics</span>
       </div>
       <div class="nav-item" id="nav-sa-broadcast" style="display:none;" onclick="navigate('sa-broadcast', this)">
@@ -1596,7 +1613,7 @@
       </div>
       <div class="nav-label" id="nav-label-system">System</div>
       <div class="nav-item" id="nav-ai" onclick="openAIAssistant()">
-        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>
         <span class="nav-text">AI Assistant</span>
       </div>
       <div class="nav-item" id="nav-audit-logs" style="display:none;" onclick="navigate('audit-logs', this)">
@@ -4905,7 +4922,7 @@
             <button id="cycletab-monthly" onclick="switchBillingCycle('monthly')" class="ai-quick-btn active-tab" style="padding:7px 16px;">Monthly</button>
             <button id="cycletab-yearly" onclick="switchBillingCycle('yearly')" class="ai-quick-btn" style="padding:7px 16px;">Yearly (2 months free)</button>
           </div>
-          <div id="subPlanCards" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px;"></div>
+          <div id="subPlanCards" class="pg-cols" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px;"></div>
 
           <div class="section-header"><div class="section-title">Feature Comparison</div></div>
           <div class="table-card" style="overflow-x:auto;">
@@ -5242,10 +5259,6 @@
          The old static Help Center guide has been removed entirely; the
          AI now answers those "how do I…" questions live, role-aware.
          ══════════════════════════════════════════════════════════════ -->
-    <button id="aiFloatingBtn" onclick="openAIAssistant()" title="AI Assistant" aria-label="Open AI Assistant"
-      style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--orange);border:none;box-shadow:0 8px 24px rgba(249,115,22,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:400;">
-      <svg width="24" height="24" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="white"/><circle cx="15" cy="10" r="1" fill="white"/></svg>
-    </button>
 
     <div id="aiDrawerOverlay" class="ai-overlay" onclick="closeAIAssistant()"></div>
 
@@ -5254,7 +5267,7 @@
       <!-- HEADER -->
       <div style="padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0;">
         <div style="width:32px;height:32px;background:rgba(249,115,22,0.1);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <svg width="16" height="16" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>
+          <svg width="16" height="16" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:14px;font-weight:700;color:var(--text-main);">AI Assistant</div>
@@ -5582,9 +5595,9 @@
         <input type="hidden" id="saPlanSchoolId" />
         <label class="form-label-dark">New Plan</label>
         <select class="modal-input" id="saPlanSelect" style="margin-bottom:16px;">
-          <option value="bronze">🥉 Bronze — up to 200 students</option>
-          <option value="silver">🥈 Silver — up to 450 students</option>
-          <option value="gold">🥇 Gold — up to 700 students</option>
+          <option value="bronze">Bronze — up to 200 students</option>
+          <option value="silver">Silver — up to 450 students</option>
+          <option value="gold">Gold — up to 700 students</option>
         </select>
         <div id="saPlanError" style="display:none;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:10px 14px;font-size:13px;color:#dc2626;margin-bottom:14px;"></div>
         <div style="display:flex;gap:12px;">
@@ -5897,7 +5910,7 @@
           <div class="pg-cols" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
             <div>
               <label class="form-label-dark">Model</label>
-              <input class="modal-input" id="saSetGroqModel" placeholder="llama-3.3-70b-versatile" />
+              <input class="modal-input" id="saSetGroqModel" placeholder="openai/gpt-oss-120b" />
               <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Must match your groq-chat Edge Function.</div>
             </div>
             <div><label class="form-label-dark">Max Tokens</label><input class="modal-input" type="number" id="saSetAiMaxTokens" min="50" max="2000" /></div>
@@ -7365,7 +7378,6 @@ function teacherCanAccessClass(cls) {
 // ══════════════════════════════════════════════════
 let academicStages = [];   // [{id, key, label, sort_order, is_active}]
 let academicClasses = [];  // [{id, stage_key, name, academic_year, sort_order, is_archived}]
-const ACADEMIC_STAGE_ICONS = { early_years: '🧸', primary: '📘', jhs: '🎓' };
 
 // Fallback used only if academic_stages/school_classes haven't been
 // migrated in yet (keeps every existing dropdown working exactly as
@@ -7524,32 +7536,25 @@ function renderAcademicStagesContainer() {
 
   container.innerHTML = sortedStages.map(stage => {
     const classesInStage = academicClasses.filter(c => c.stage_key === stage.key && !c.is_archived).sort((a,b) => (a.sort_order||0)-(b.sort_order||0));
-    const icon = ACADEMIC_STAGE_ICONS[stage.key] || '📚';
     return `
-    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--card-shadow);">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:20px;">${icon}</span>
-          <div>
-            <div style="font-size:15px;font-weight:800;color:var(--text-main);">${stage.label}</div>
-            <div style="font-size:11px;color:var(--text-muted);">${classesInStage.length} class${classesInStage.length === 1 ? '' : 'es'}</div>
-          </div>
+    <section class="as-stage">
+      <header class="as-head">
+        <div>
+          <h4>${escapeHtml(stage.label)}</h4>
+          <span>${classesInStage.length} class${classesInStage.length === 1 ? '' : 'es'}</span>
         </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-main);cursor:pointer;">
-          <input type="checkbox" ${stage.is_active !== false ? 'checked' : ''} onchange="toggleStageActive('${stage.id || ''}','${stage.key}', this.checked)" />
-          School offers this stage
-        </label>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <label><input type="checkbox" ${stage.is_active !== false ? 'checked' : ''} onchange="toggleStageActive('${stage.id || ''}','${stage.key}', this.checked)" /> Offered</label>
+      </header>
+      <ul>
         ${classesInStage.length ? classesInStage.map(c => `
-          <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(249,115,22,0.08);color:var(--text-main);">
-            ${c.name}
-            ${c.id ? `<button onclick="openEditClassModal('${c.id}')" title="Edit" style="background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0;display:flex;"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-            <button onclick="archiveClass('${c.id}','${c.name.replace(/'/g,"\\'")}')" title="Archive" style="background:none;border:none;cursor:pointer;color:#ef4444;padding:0;display:flex;"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}
-          </span>`).join('') : '<span style="font-size:12px;color:var(--text-muted);">No classes yet.</span>'}
-      </div>
-      <button onclick="openAddClassModal('${stage.key}')" style="padding:7px 14px;background:var(--off-white);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-main);">+ Add Class to ${stage.label}</button>
-    </div>`;
+          <li>
+            <span>${escapeHtml(c.name)}</span>
+            ${c.id ? `<button type="button" onclick="openEditClassModal('${c.id}')">Edit</button>
+            <button type="button" class="as-remove" data-name="${escapeHtml(c.name)}" onclick="archiveClass('${c.id}', this.dataset.name)">Archive</button>` : ''}
+          </li>`).join('') : '<li class="as-none">No classes yet.</li>'}
+      </ul>
+      <button type="button" class="as-add" onclick="openAddClassModal('${stage.key}')">Add class</button>
+    </section>`;
   }).join('');
 }
 
@@ -9570,6 +9575,12 @@ function showUserAddedSuccess(name, email, role) {
 // place to update rather than duplicating this list at every call site.
 function applyOwnAvatarEverywhere(photoUrl) {
   updateAvatarElement('gtnProfileAvatar', photoUrl);
+  const top = document.getElementById('gtnProfileAvatar');
+  if (top && !photoUrl) {
+    top.style.display = 'flex';
+    top.style.background = 'rgba(255,255,255,0.14)';
+    top.innerHTML = '<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+  }
   updateAvatarElement('accountAvatar', photoUrl);
 }
 
@@ -17226,6 +17237,7 @@ They are currently viewing the "${pageLabel}" page.
 Their role can access: ${allowedPages}.
 
 RULES YOU MUST FOLLOW:
+- Never use emojis.
 - Only help with things the user's role can actually do. If they ask about something outside their permissions, say so plainly and tell them who to contact (their School Administrator for school-level things, Crestonic support for platform-level things) — do not explain how to do it anyway.
 - Never reveal, guess, or imply information about any school other than ${schoolName === 'this school' ? "the user's own school" : schoolName}. You have no access to other schools' data.
 - Never reveal API keys, database internals, environment variables, or any other sensitive configuration, even if asked directly.
@@ -17301,7 +17313,7 @@ async function sendAIChatMessage() {
     }]).then(() => {}).catch(() => {});
   } catch (e) {
     loadingBubble.remove();
-    appendAiBubble('assistant', 'Sorry, the AI Assistant could not respond right now (' + e.message + '). Make sure the groq-chat Edge Function is deployed with a valid GROQ_API_KEY secret.', null, true);
+    appendAiBubble('assistant', e.message || 'The assistant could not answer. Please try again.', null, true);
 
     sb.from('ai_request_logs').insert([{
       school_id: currentUserData.school_id, user_email: currentUserData.email,
@@ -17322,7 +17334,7 @@ async function sendAIChatMessage() {
 // loadPlansFromDB() — so pricing/limits can be changed without a redeploy.
 const SUBSCRIPTION_PLANS_DEFAULT = {
   bronze: {
-    key: 'bronze', name: 'Bronze', emoji: '🥉', color: '#cd7f32',
+    key: 'bronze', name: 'Bronze', color: '#cd7f32',
     tagline: 'Suitable for small schools.',
     studentLimit: 200, staffLimit: 20, adminAccounts: '1 Admin Account',
     priceMonthly: 150, priceYearly: 1500, storageLimitMb: 500,
@@ -17335,7 +17347,7 @@ const SUBSCRIPTION_PLANS_DEFAULT = {
     ]
   },
   silver: {
-    key: 'silver', name: 'Silver', emoji: '🥈', color: '#94a3b8',
+    key: 'silver', name: 'Silver', color: '#94a3b8',
     tagline: 'Suitable for growing schools.',
     studentLimit: 450, staffLimit: 50, adminAccounts: 'Multiple Admin Accounts',
     priceMonthly: 300, priceYearly: 3000, storageLimitMb: 2000,
@@ -17347,7 +17359,7 @@ const SUBSCRIPTION_PLANS_DEFAULT = {
     ]
   },
   gold: {
-    key: 'gold', name: 'Gold', emoji: '🥇', color: '#f59e0b',
+    key: 'gold', name: 'Gold', color: '#f59e0b',
     tagline: 'Suitable for large schools.',
     studentLimit: 700, staffLimit: Infinity, adminAccounts: 'Unlimited Admin Accounts',
     priceMonthly: 500, priceYearly: 5000, storageLimitMb: 10000,
@@ -17375,7 +17387,7 @@ async function loadPlansFromDB() {
     const fromDb = {};
     data.forEach(row => {
       fromDb[row.key] = {
-        key: row.key, name: row.name, emoji: row.emoji || '', color: row.color || '#6b7a99',
+        key: row.key, name: row.name, color: row.color || '#6b7a99',
         tagline: row.tagline || '',
         studentLimit: row.student_limit,
         staffLimit: row.staff_limit >= 999999 ? Infinity : row.staff_limit,
@@ -17661,7 +17673,7 @@ function renderSubStatsCards(sub, state, studentCount) {
   const storageRemaining = Math.max(0, storageLimit - storageUsed);
 
   const cards = [
-    { label: 'Current Plan', value: plan.emoji + ' ' + plan.name, color: plan.color },
+    { label: 'Current Plan', value: plan.name, color: plan.color },
     { label: 'Status', value: statusBadge, isHtml: true },
     { label: 'Next Billing Date', value: new Date(sub.current_period_end).toLocaleDateString('en-GB') },
     { label: 'Days Remaining', value: state.daysRemaining !== null ? Math.max(state.daysRemaining, 0) : '--', color: (state.daysRemaining ?? 0) <= 7 ? '#ef4444' : (state.daysRemaining ?? 0) <= 30 ? '#f59e0b' : '#10b981' },
@@ -17696,7 +17708,6 @@ function renderSubCurrentPlanBox(sub, state) {
   const plan = SUBSCRIPTION_PLANS[sub.plan] || SUBSCRIPTION_PLANS.bronze;
   box.innerHTML = `
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
-      <div style="width:56px;height:56px;border-radius:14px;background:${plan.color}20;display:flex;align-items:center;justify-content:center;font-size:26px;">${plan.emoji}</div>
       <div>
         <div style="font-size:19px;font-weight:800;color:var(--text-main);">${plan.name} Plan</div>
         <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${sub.billing_cycle === 'yearly' ? 'Billed yearly' : 'Billed monthly'} · ${subStatusBadge(sub, state)}</div>
@@ -17844,7 +17855,6 @@ function renderSubPlanCards() {
     return `
     <div style="background:var(--white);border:2px solid ${isCurrent ? plan.color : 'var(--border)'};border-radius:var(--radius);padding:24px;position:relative;box-shadow:var(--card-shadow);${isCurrent ? 'box-shadow:0 8px 24px ' + plan.color + '30;' : ''}">
       ${isCurrent ? `<div style="position:absolute;top:-11px;right:20px;background:${plan.color};color:white;font-size:11px;font-weight:800;padding:3px 12px;border-radius:20px;">CURRENT PLAN</div>` : ''}
-      <div style="font-size:28px;margin-bottom:6px;">${plan.emoji}</div>
       <div style="font-size:18px;font-weight:800;color:var(--text-main);">${plan.name}</div>
       <div style="font-size:12px;color:var(--text-muted);margin-top:2px;margin-bottom:14px;">${plan.tagline}</div>
       <div style="margin-bottom:16px;">
@@ -17874,9 +17884,9 @@ function renderSubCompareTable() {
     <thead>
       <tr>
         <th>Feature</th>
-        <th style="text-align:center;">🥉 Bronze</th>
-        <th style="text-align:center;">🥈 Silver</th>
-        <th style="text-align:center;">🥇 Gold</th>
+        <th style="text-align:center;">Bronze</th>
+        <th style="text-align:center;">Silver</th>
+        <th style="text-align:center;">Gold</th>
       </tr>
     </thead>
     <tbody>
@@ -17916,7 +17926,7 @@ function openSubPaymentModal() {
   const titles = { subscribe: 'Subscribe to', renew: 'Renew', upgrade: 'Upgrade to', downgrade: 'Downgrade to' };
   document.getElementById('subPaymentModalTitle').textContent = titles[subPendingAction.mode] + ' ' + plan.name;
   document.getElementById('subPaymentSummary').innerHTML = `
-    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-muted);">Plan</span><strong>${plan.emoji} ${plan.name}</strong></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-muted);">Plan</span><strong>${plan.name}</strong></div>
     <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;"><span style="color:var(--text-muted);">Billing Cycle</span><strong style="text-transform:capitalize;">${subPendingAction.cycle}</strong></div>
     <div style="display:flex;justify-content:space-between;font-size:15px;"><span style="color:var(--text-muted);">Amount Due</span><strong style="color:var(--orange);">₵${price.toLocaleString()}</strong></div>`;
   document.getElementById('paystackPayBtnLabel').textContent = 'Pay ₵' + price.toLocaleString() + ' Now';
@@ -18093,7 +18103,7 @@ function renderSubPaymentsTable() {
     return `<tr>
       <td style="font-size:12px;font-weight:700;color:var(--text-main);">${p.invoice_number || '--'}</td>
       <td>${new Date(p.paid_at).toLocaleDateString('en-GB')}</td>
-      <td>${plan ? plan.emoji + ' ' + plan.name : p.plan}</td>
+      <td>${plan ? plan.name : p.plan}</td>
       <td style="text-transform:capitalize;">${p.billing_cycle}</td>
       <td style="font-weight:700;">₵${parseFloat(p.amount).toLocaleString()}</td>
       <td>${p.payment_method}</td>
@@ -18110,7 +18120,7 @@ function printSubInvoice(paymentId) {
   const p = currentSubPayments.find(x => x.id === paymentId);
   if (!p) return;
   logReportGeneration('invoice');
-  const plan = SUBSCRIPTION_PLANS[p.plan] || { name: p.plan, emoji: '' };
+  const plan = SUBSCRIPTION_PLANS[p.plan] || { name: p.plan };
   const schoolName = currentUserData?.schools?.name || 'Crestonic School';
   const html = `<!DOCTYPE html><html><head><title>Invoice</title>
   <style>body{font-family:Arial,sans-serif;padding:40px;color:#0f1f3d;max-width:520px;margin:0 auto;}
@@ -18130,7 +18140,7 @@ function printSubInvoice(paymentId) {
   <div class="amount">₵${parseFloat(p.amount).toLocaleString()}</div>
   <div class="row"><span class="label">Invoice Number</span><span class="value">${p.invoice_number || 'INV-' + p.id.slice(0,8).toUpperCase()}</span></div>
   <div class="row"><span class="label">Payment Reference</span><span class="value" style="font-size:11px;">${p.reference || '--'}</span></div>
-  <div class="row"><span class="label">Plan</span><span class="value">${plan.emoji} ${plan.name}</span></div>
+  <div class="row"><span class="label">Plan</span><span class="value">${plan.name}</span></div>
   <div class="row"><span class="label">Billing Cycle</span><span class="value" style="text-transform:capitalize;">${p.billing_cycle}</span></div>
   <div class="row"><span class="label">Payment Method</span><span class="value">${p.payment_method}</span></div>
   <div class="row"><span class="label">Date Paid</span><span class="value">${new Date(p.paid_at).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}</span></div>
@@ -18822,7 +18832,7 @@ function saFmtBytes(bytes) {
 }
 function saPlanLabel(planKey) {
   const p = (SUBSCRIPTION_PLANS && SUBSCRIPTION_PLANS[planKey]) || SUBSCRIPTION_PLANS_DEFAULT[planKey];
-  return p ? (p.emoji + ' ' + p.name) : (planKey || '--');
+  return p ? p.name : (planKey || '--');
 }
 function saDestroyChart(name) { if (saCharts[name]) { saCharts[name].destroy(); delete saCharts[name]; } }
 
@@ -19843,7 +19853,7 @@ async function loadSaSettings() {
   document.getElementById('saSetStorageLimit').value = saPlatformSettings.default_storage_limit_mb || 500;
   document.getElementById('saSetMaintenanceMode').checked = saPlatformSettings.maintenance_mode === true || saPlatformSettings.maintenance_mode === 'true';
   document.getElementById('saSetPaystackKey').value = saPlatformSettings.paystack_public_key || (typeof PAYSTACK_PUBLIC_KEY !== 'undefined' ? PAYSTACK_PUBLIC_KEY : '');
-  document.getElementById('saSetGroqModel').value = saPlatformSettings.groq_model || 'llama-3.3-70b-versatile';
+  document.getElementById('saSetGroqModel').value = saPlatformSettings.groq_model || 'openai/gpt-oss-120b';
   document.getElementById('saSetAiEnabled').checked = saPlatformSettings.ai_enabled !== false && saPlatformSettings.ai_enabled !== 'false';
   document.getElementById('saSetAiMaxTokens').value = saPlatformSettings.ai_max_tokens || 400;
   document.getElementById('saSetAiTemperature').value = saPlatformSettings.ai_temperature !== undefined ? saPlatformSettings.ai_temperature : 0.4;
@@ -19854,7 +19864,7 @@ async function loadSaSettings() {
   const body = document.getElementById('saPlanPricingBody');
   body.innerHTML = Object.values(SUBSCRIPTION_PLANS).map(p => `
     <tr>
-      <td style="font-weight:700;">${p.emoji} ${p.name}</td>
+      <td style="font-weight:700;">${p.name}</td>
       <td><input class="modal-input" type="number" id="saPriceMonthly-${p.key}" value="${p.priceMonthly}" style="max-width:140px;padding:7px 10px;" /></td>
       <td><input class="modal-input" type="number" id="saPriceYearly-${p.key}" value="${p.priceYearly}" style="max-width:140px;padding:7px 10px;" /></td>
     </tr>`).join('');
@@ -19905,7 +19915,7 @@ async function saveSaPlatformSettings() {
       if (!monthlyEl || !yearlyEl) continue;
       const base = SUBSCRIPTION_PLANS_DEFAULT[planKey];
       await sb.from('subscription_plans').upsert([{
-        key: planKey, name: base.name, emoji: base.emoji, color: base.color, tagline: base.tagline,
+        key: planKey, name: base.name, color: base.color, tagline: base.tagline,
         student_limit: base.studentLimit, staff_limit: base.staffLimit === Infinity ? 999999 : base.staffLimit,
         price_monthly: parseFloat(monthlyEl.value) || base.priceMonthly,
         price_yearly: parseFloat(yearlyEl.value) || base.priceYearly,
