@@ -1132,6 +1132,51 @@
     .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dh-grid { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* ── SCHOOL PAGES: shared layout ── */
+  .pg-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pg-tabs > button { white-space: nowrap; flex-shrink: 0; }
+  .rp-grid > .sp-panel > div:first-child { display: none !important; } /* decorative icon tiles */
+
+  @media (max-width: 768px) {
+    .pg-head { margin-bottom: 16px !important; }
+    .pg-head h2 { display: none; } /* the top bar already names the page */
+    .pg-head p { margin-top: 0 !important; }
+    .pg-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; width: 100%; }
+    .pg-actions > button { justify-content: center; min-height: 44px; padding: 8px !important; }
+    .pg-head > button { width: 100%; justify-content: center; min-height: 44px; }
+    .page-section:not([id^="page-sa-"]) .page-content { padding-bottom: 84px; } /* keeps the help button off the last row */
+    .filter-row.pg-filters { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .att-counts { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 4px !important; }
+    .att-counts > div { padding: 10px 2px !important; }
+    .att-counts > div > div:first-child { font-size: 18px !important; }
+    .att-counts > div > div:last-child { font-size: 11px !important; }
+    .rp-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+    .rp-grid > .sp-panel { padding: 14px !important; }
+    .sp-panel-list, .sp-list-scroll { max-height: none !important; }
+    #subOverviewRow { grid-template-columns: minmax(0, 1fr) !important; }
+
+    /* Tables become one block per record */
+    table.pg-stack, table.pg-stack tbody, table.pg-stack tr, table.pg-stack td { display: block; width: 100%; min-width: 0; }
+    table.pg-stack thead { display: none; }
+    table.pg-stack tr { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    table.pg-stack td { padding: 3px 0 !important; border: none !important; overflow-wrap: anywhere; text-align: left; }
+    table.pg-stack td[data-label]:not([data-label=""])::before { content: attr(data-label); display: inline-block; width: 38%; padding-right: 8px; font-size: 12px; color: var(--text-muted); vertical-align: top; }
+    table.pg-stack td:first-child { font-weight: 700; }
+    table.pg-stack td:first-child::before { display: none !important; }
+
+    /* Marking attendance: name, then the four choices side by side */
+    table.pg-mark thead { display: block; }
+    table.pg-mark thead tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 14px; }
+    table.pg-mark th { padding: 0 !important; font-size: 10px !important; }
+    table.pg-mark th:first-child { display: none; }
+    table.pg-mark th > div { flex-direction: column; gap: 4px !important; }
+    table.pg-mark tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    table.pg-mark tbody td:first-child, table.pg-mark tbody td[colspan] { grid-column: 1 / -1; }
+    table.pg-mark tbody td:not(:first-child)::before { display: none !important; }
+    table.pg-mark .att-radio-label { min-height: 40px; gap: 4px !important; font-size: 12px; }
+    table.pg-mark .att-radio-label span { font-size: 12px !important; white-space: nowrap; }
+  }
 </style>
 </head>
 <body>
@@ -1671,7 +1716,7 @@
     <div id="page-admission" class="page-section">
       <div class="page-content">
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Admission</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Review applications and enroll new students — no separate admission officer account needed.</p>
@@ -1918,12 +1963,12 @@
       <div class="page-content">
 
         <!-- HEADER -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Students</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Manage all student records for your school.</p>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="pg-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button onclick="openPromotionModal()" style="display:flex;align-items:center;gap:8px;background:var(--white);color:var(--text-main);border:1px solid var(--border);padding:11px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 11 21 7 17 3"/><line x1="21" y1="7" x2="9" y2="7"/><polyline points="7 21 3 17 7 13"/><line x1="15" y1="17" x2="3" y2="17"/></svg>
               Promote Students
@@ -2493,7 +2538,7 @@
     <div id="page-teachers" class="page-section">
       <div class="page-content">
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Teachers</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Manage all teacher records for your school.</p>
@@ -2692,7 +2737,7 @@
          need separate dashboards but should have profiles and records." -->
     <div id="page-staff" class="page-section">
       <div class="page-content">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Staff</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Non-teaching staff records — secretary, librarian, ICT, nurse, security, and more.</p>
@@ -2798,12 +2843,12 @@
       <div class="page-content">
 
         <!-- PAGE HEADER -->
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Attendance</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Mark and track daily attendance by class.</p>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="pg-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button onclick="printAttendanceSheet()" style="display:flex;align-items:center;gap:6px;padding:10px 16px;background:var(--white);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
               Print
@@ -2827,7 +2872,7 @@
           <div class="sp-panel sp-panel-detail" style="flex:3 1 55%;">
 
         <!-- TABS: Mark Attendance | History | Calendar -->
-        <div style="display:flex;gap:4px;background:var(--off-white);padding:6px;border-radius:var(--radius-sm);margin-bottom:24px;width:fit-content;">
+        <div class="pg-tabs" style="display:flex;gap:4px;background:var(--off-white);padding:6px;border-radius:var(--radius-sm);margin-bottom:24px;width:fit-content;">
           <button id="atttab-mark"     onclick="switchAttTab('mark')"    class="att-tab active-tab">Mark Attendance</button>
           <button id="atttab-history"  onclick="switchAttTab('history')" class="att-tab">History</button>
           <button id="atttab-calendar" onclick="switchAttTab('calendar')" class="att-tab">Calendar</button>
@@ -2848,7 +2893,7 @@
           </div>
 
           <!-- SUMMARY CARDS -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px;">
+          <div class="att-counts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px;">
             <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
               <div style="font-size:26px;font-weight:800;color:#10b981;" id="attPresentCount">0</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Present</div>
@@ -3018,12 +3063,12 @@
       <div class="page-content">
 
         <!-- RESULTS SUB-HEADER -->
-        <div id="resultsSubHeader" style="display:flex;align-items:center;justify-content:space-between;margin-top:32px;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" id="resultsSubHeader" style="display:flex;align-items:center;justify-content:space-between;margin-top:32px;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:20px;font-weight:800;color:var(--text-main);letter-spacing:-0.3px;">Results</h2>
             <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">Record and manage student academic results.</p>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="pg-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button onclick="togglePositionsPanel()" id="positionsPanelBtn"
               style="display:flex;align-items:center;gap:7px;background:var(--white);color:var(--text-main);border:1px solid var(--border);padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
@@ -3457,12 +3502,12 @@
     <div id="page-fees" class="page-section">
       <div class="page-content">
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Fees Management</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Record payments, track balances and generate receipts.</p>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div class="pg-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
             <button onclick="openFeeStructureModal()" id="manageFeeStructuresBtn" style="display:none;align-items:center;gap:8px;background:var(--white);color:var(--text-main);border:1px solid var(--border);padding:11px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;">
               <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v4H4z"/><path d="M4 12h16v8H4z"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
               Fee Structure
@@ -3482,37 +3527,17 @@
           </div>
         </div>
         <!-- FINANCIAL DASHBOARD CARDS -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:20px;">
-          <div style="background:linear-gradient(135deg,#0f1f3d,#1c3a63);border-radius:var(--radius);padding:22px;color:white;box-shadow:0 4px 16px rgba(15,31,61,0.3);">
-            <div style="font-size:11px;font-weight:700;opacity:0.8;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Total Expected</div>
-            <div style="font-size:26px;font-weight:800;" id="feesTotalExpected">₵0</div>
-          </div>
-          <div style="background:linear-gradient(135deg,#10b981,#059669);border-radius:var(--radius);padding:22px;color:white;box-shadow:0 4px 16px rgba(16,185,129,0.3);">
-            <div style="font-size:11px;font-weight:700;opacity:0.8;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Total Collected</div>
-            <div style="font-size:26px;font-weight:800;" id="feesTotalCollected">₵0</div>
-            <div style="font-size:12px;opacity:0.7;margin-top:4px;" id="feesMonthCollected">This month: ₵0</div>
-          </div>
-          <div style="background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:var(--radius);padding:22px;color:white;box-shadow:0 4px 16px rgba(239,68,68,0.3);">
-            <div style="font-size:11px;font-weight:700;opacity:0.8;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Outstanding</div>
-            <div style="font-size:26px;font-weight:800;" id="feesTotalOutstanding">₵0</div>
-            <div style="font-size:12px;opacity:0.7;margin-top:4px;" id="feesOverdueCount">0 owing students</div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Collection Rate</div>
-            <div style="font-size:26px;font-weight:800;color:var(--navy);" id="feesCollectionPct">0%</div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Students Paid</div>
-            <div style="font-size:26px;font-weight:800;color:var(--orange);" id="feesPaidCount">0</div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);">
-            <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;">Students Owing</div>
-            <div style="font-size:26px;font-weight:800;color:#ef4444;" id="feesOwingStudentCount">0</div>
-          </div>
+        <div class="dh-figures dh-three">
+          <div class="dh-figure"><span class="dh-label">Total expected</span><span class="dh-value" id="feesTotalExpected">₵0</span></div>
+          <div class="dh-figure"><span class="dh-label">Total collected</span><span class="dh-value" id="feesTotalCollected">₵0</span><span class="dh-sub" id="feesMonthCollected">This month: ₵0</span></div>
+          <div class="dh-figure"><span class="dh-label">Outstanding</span><span class="dh-value" id="feesTotalOutstanding">₵0</span><span class="dh-sub" id="feesOverdueCount">0 owing students</span></div>
+          <div class="dh-figure"><span class="dh-label">Collection rate</span><span class="dh-value" id="feesCollectionPct">0%</span></div>
+          <div class="dh-figure"><span class="dh-label">Students paid</span><span class="dh-value" id="feesPaidCount">0</span></div>
+          <div class="dh-figure"><span class="dh-label">Students owing</span><span class="dh-value" id="feesOwingStudentCount">0</span></div>
         </div>
 
         <!-- ADVANCED FILTERS -->
-        <div class="filter-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <div class="pg-filters filter-row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
           <select id="feeClassFilterAdv" onchange="filterFees()" style="padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:inherit;background:var(--white);" data-dyn-class="1">
             <option value="">All Classes</option>
             
@@ -3806,7 +3831,7 @@
 
     <div id="page-online-payments" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Online Payments</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Parents' online payments and uploaded payment proofs.</p>
         </div>
@@ -3816,14 +3841,14 @@
 
     <div id="page-reports" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:24px;">
+        <div class="pg-head" style="margin-bottom:24px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Reports</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Generate and print reports across the whole school system.</p>
         </div>
 
         <!-- FINANCIAL -->
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Financial</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="rp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
           <div class="sp-panel" style="padding:20px;">
             <div style="width:40px;height:40px;background:rgba(16,185,129,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
               <svg width="20" height="20" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -3880,7 +3905,7 @@
 
         <!-- ACADEMIC -->
         <div class="report-academic" style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Academic</div>
-        <div class="report-academic" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="report-academic rp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
           <div class="sp-panel" style="padding:20px;">
             <div style="width:40px;height:40px;background:rgba(139,92,246,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
               <svg width="20" height="20" fill="none" stroke="#8b5cf6" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -3941,7 +3966,7 @@
 
         <!-- ATTENDANCE -->
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Attendance</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="rp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
           <div class="sp-panel" style="padding:20px;">
             <div style="width:40px;height:40px;background:rgba(59,130,246,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
               <svg width="20" height="20" fill="none" stroke="#3b82f6" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -3962,7 +3987,7 @@
 
         <!-- ADMISSION & PROMOTION -->
         <div style="font-size:13px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:12px;">Admission &amp; Promotion</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+        <div class="rp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
           <div class="sp-panel" style="padding:20px;">
             <div style="width:40px;height:40px;background:rgba(15,31,61,0.08);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
               <svg width="20" height="20" fill="none" stroke="var(--navy)" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 11 21 7 17 3"/><line x1="21" y1="7" x2="9" y2="7"/><polyline points="7 21 3 17 7 13"/><line x1="15" y1="17" x2="3" y2="17"/></svg>
@@ -3988,7 +4013,7 @@
     <div id="page-certificates" class="page-section">
       <div class="page-content">
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Certificates</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Design, generate, and manage student certificates.</p>
@@ -4264,7 +4289,7 @@
 
     <div id="page-audit-logs" class="page-section">
       <div class="page-content">
-        <div style="margin-bottom:20px;">
+        <div class="pg-head" style="margin-bottom:20px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Audit Logs</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Track all system activity — who did what and when. Read-only — logs cannot be edited or deleted.</p>
         </div>
@@ -4344,13 +4369,13 @@
     <div id="page-settings" class="page-section">
       <div class="page-content">
 
-        <div style="margin-bottom:28px;">
+        <div class="pg-head" style="margin-bottom:28px;">
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Settings</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Manage your school profile and system users.</p>
         </div>
 
         <!-- TABS -->
-        <div style="display:flex;gap:4px;background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:28px;width:fit-content;">
+        <div class="pg-tabs" style="display:flex;gap:4px;background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:28px;width:fit-content;">
           <button id="tab-school" onclick="switchSettingsTab('school')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--white);color:var(--text-main);box-shadow:var(--card-shadow);">School Profile</button>
           <button id="tab-users" onclick="switchSettingsTab('users')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">System Users</button>
           <button id="tab-account" onclick="switchSettingsTab('account')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">My Account</button>
@@ -4791,7 +4816,7 @@
     <div id="page-subscription" class="page-section">
       <div class="page-content">
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:22px;font-weight:800;color:var(--text-main);letter-spacing:-0.4px;">Subscription &amp; Billing</h2>
             <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Manage your Crestonic plan, payments, and invoices.</p>
@@ -4838,7 +4863,7 @@
         </div>
 
         <!-- TABS -->
-        <div style="display:flex;gap:4px;background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:24px;width:fit-content;">
+        <div class="pg-tabs" style="display:flex;gap:4px;background:var(--off-white);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:24px;width:fit-content;">
           <button id="subtab-overview" onclick="switchSubTab('overview')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--white);color:var(--text-main);box-shadow:var(--card-shadow);">Overview</button>
           <button id="subtab-plans" onclick="switchSubTab('plans')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Plans</button>
           <button id="subtab-history" onclick="switchSubTab('history')" style="padding:8px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Payment History</button>
@@ -6859,6 +6884,35 @@ function navigate(page, navEl) {
   if (page === 'audit-logs') { loadAuditLogs(); }
   if (page === 'certificates') { initCertificatesPage(); }
 }
+
+
+// Phone layout: tables on school pages read as one block per record, so each
+// cell carries its column name. Rows are re-rendered often, hence the observer.
+function labelStackedTables() {
+  document.querySelectorAll('.page-section:not([id^="page-sa-"]) .table-card > table:not(#subCompareTable)').forEach(table => {
+    const heads = [...table.querySelectorAll('thead th')].map(th => {
+      const copy = th.cloneNode(true);
+      copy.querySelectorAll('button, input').forEach(el => el.remove());
+      const text = copy.textContent.trim();
+      return /^actions?$/i.test(text) ? '' : text;
+    });
+    if (!heads.length) return;
+    table.classList.add('pg-stack');
+    if (table.querySelector('#attTableBody')) table.classList.add('pg-mark');
+    table.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+      if (!td.hasAttribute('colspan')) td.setAttribute('data-label', heads[i] || '');
+    }));
+  });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; labelStackedTables(); });
+  }).observe(document.getElementById('dashboard'), { childList: true, subtree: true });
+  labelStackedTables();
+});
 
 // ── PRINT & DOWNLOAD RESULTS ──
 function printResults() {
