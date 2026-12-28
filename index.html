@@ -352,18 +352,19 @@
     transition: background 0.15s;
   }
   .gtn-collapse-btn:hover { background: rgba(255,255,255,0.12); }
-  .gtn-brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .gtn-brand { display: flex; align-items: center; gap: 9px; flex-shrink: 1; min-width: 0; }
   .gtn-brand-icon {
     width: 30px; height: 30px; background: var(--orange); border-radius: 8px;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
-  .gtn-brand-name { font-size: 14px; font-weight: 800; color: white; line-height: 1.2; white-space: nowrap; }
+  .gtn-brand-name { font-size: 14px; font-weight: 800; color: white; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .gtn-brand-name span { color: var(--orange); }
   .gtn-term-badge {
     font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);
     background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
     padding: 5px 12px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
   }
+  .gtn-term-badge:empty { display: none; }
   .gtn-search-wrap { flex: 1; max-width: 420px; position: relative; }
   .gtn-search-input {
     width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
@@ -430,12 +431,18 @@
     .gtn-term-badge, .gtn-search-wrap, .gtn-collapse-btn { display: none !important; }
     .gtn-profile-name { display: none; }
   }
+  @media (max-width: 768px) {
+    /* AI has its floating button and Settings is in the profile menu */
+    #globalTopNav [aria-label="AI Assistant"], #globalTopNav [aria-label="Settings"] { display: none; }
+    #globalTopNav .gtn-profile-btn, #globalTopNav .gtn-notif-wrap { flex-shrink: 0; }
+  }
 
   /* SIDEBAR */
   /* ── SIDEBAR ── */
   .sidebar {
     width: var(--sidebar-width);
     height: calc(100vh - var(--topnav-height, 60px));
+    height: calc(100dvh - var(--topnav-height, 60px)); /* keeps Sign out above phone browser bars */
     position: fixed;
     top: var(--topnav-height, 60px); left: 0;
     z-index: 100;
@@ -448,46 +455,10 @@
   }
 
   .sidebar.collapsed { width: 68px; }
-  .sidebar.collapsed .sidebar-brand,
   .sidebar.collapsed .nav-label,
-  .sidebar.collapsed .nav-item span.nav-text,
-  .sidebar.collapsed .user-info,
-  .sidebar.collapsed .logout-btn span.logout-text { display: none !important; }
+  .sidebar.collapsed .nav-item span.nav-text { display: none !important; }
   .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
-  .sidebar.collapsed .user-pill { justify-content: center; padding: 10px 4px; }
   .main-content { transition: margin-left 0.2s ease; }
-
-  .sidebar-brand {
-    padding: 22px 18px 18px;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-    flex-shrink: 0;
-  }
-  .sidebar-brand-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .sidebar-brand-icon {
-    width: 32px; height: 32px;
-    background: var(--orange);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .sidebar-brand-name {
-    font-size: 15px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.2;
-  }
-  .sidebar-brand-name span { color: var(--orange); }
-  .sidebar-brand-sub {
-    font-size: 10px;
-    color: rgba(255,255,255,0.25);
-    margin-top: 3px;
-    padding-left: 42px;
-    letter-spacing: 0.3px;
-  }
 
   .sidebar-nav {
     flex: 1;
@@ -500,7 +471,7 @@
   .nav-label {
     font-size: 10px;
     font-weight: 700;
-    color: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.4);
     letter-spacing: 1.4px;
     text-transform: uppercase;
     padding: 0 10px;
@@ -514,7 +485,7 @@
     padding: 9px 10px;
     border-radius: 8px;
     cursor: pointer;
-    color: rgba(255,255,255,0.45);
+    color: rgba(255,255,255,0.68);
     font-size: 13.5px;
     font-weight: 500;
     margin-bottom: 1px;
@@ -530,56 +501,14 @@
     color: #f97316;
     font-weight: 600;
   }
-  .nav-icon { width: 17px; height: 17px; flex-shrink: 0; }
+  .nav-icon { width: 17px; height: 17px; flex-shrink: 0; stroke: currentColor; }
 
   .sidebar-footer {
     flex-shrink: 0;
     padding: 12px 8px;
     border-top: 1px solid rgba(255,255,255,0.07);
   }
-  .user-pill {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-  .user-avatar {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    background: var(--orange);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 800; color: white;
-    flex-shrink: 0;
-  }
-  .user-info { flex: 1; min-width: 0; }
-  .user-name {
-    font-size: 13px; font-weight: 700;
-    color: rgba(255,255,255,0.9);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .user-role {
-    font-size: 11px; color: rgba(255,255,255,0.35);
-    text-transform: capitalize; margin-top: 1px;
-  }
-  .logout-btn {
-    background: rgba(239,68,68,0.12);
-    border: 1px solid rgba(239,68,68,0.2);
-    color: #fca5a5;
-    cursor: pointer;
-    padding: 5px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    font-family: inherit;
-    display: flex; align-items: center; gap: 4px;
-    transition: all 0.15s;
-    flex-shrink: 0;
-  }
-  .logout-btn:hover { background: rgba(239,68,68,0.25); color: #ff8080; }
-
+  .sidebar-signout { width: 100%; background: none; border: none; font-family: inherit; text-align: left; margin: 0; }
 
   /* MAIN */
   .main-content {
@@ -974,14 +903,6 @@
   }
 
   /* ACTIVITY FEED ITEM */
-  .activity-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .activity-item:last-child { border-bottom: none; }
   .activity-dot {
     width: 8px; height: 8px;
     border-radius: 50%;
@@ -995,10 +916,7 @@
     .ai-drawer { width: 100%; }
     #aiFloatingBtn { bottom: 16px; right: 16px; width: 50px; height: 50px; }
 
-    /* Charts row — stack on mobile */
-    #chartsRow { grid-template-columns: 1fr !important; }
-    #activityRow { grid-template-columns: 1fr !important; }
-    #teacherActionsRow { grid-template-columns: 1fr !important; }
+    /* Stack two-column rows on mobile */
     #myProfileDetailsRow { grid-template-columns: 1fr !important; }
 
     /* Show hamburger */
@@ -1011,6 +929,7 @@
       z-index: 200;
     }
     .sidebar.open { transform: translateX(0); }
+    body:has(.sidebar.open) #aiFloatingBtn { display: none !important; }
 
     /* Main content takes full width */
     .main-content { margin-left: 0; }
@@ -1136,6 +1055,82 @@
     .sp-panel-list { flex: 1 1 100%; max-height: 320px; }
     .sp-panel-detail { flex: 1 1 60%; }
     .sp-panel-actions { flex: 1 1 35%; position: static; }
+  }
+  /* ── ADMIN DASHBOARD ── */
+  .main-content { min-width: 0; }
+  #page-dashboard-page .page-content { max-width: 1280px; }
+  .dh-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .dh-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  .dh-head p { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+  .dh-note { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .dh-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .dh-btn { min-height: 40px; padding: 0 16px; background: var(--white); border: 1px solid #cbd2df; border-radius: 6px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; }
+  .dh-btn:hover { border-color: var(--navy); }
+  .dh-btn-primary { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .dh-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+  .dh-figure { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; padding: 16px 18px; background: var(--white); border: none; font-family: inherit; color: var(--text-main); text-align: left; min-width: 0; }
+  button.dh-figure { cursor: pointer; }
+  button.dh-figure:hover { background: #fbfcfe; }
+  .dh-figures.dh-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dh-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .dh-value { font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -0.5px; max-width: 100%; overflow-wrap: anywhere; }
+  .dh-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .dh-btn:focus-visible, .dh-figure:focus-visible, .dh-link:focus-visible, .dh-row:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+  .dh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+  .dh-panel { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-width: 0; }
+  .dh-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .dh-panel-head h3 { font-size: 14px; font-weight: 700; }
+  .dh-link { background: none; border: none; padding: 0; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-main); text-decoration: underline; cursor: pointer; }
+  .dh-chart { position: relative; height: 200px; }
+  .dh-empty { padding: 20px 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+  .dh-bar { display: flex; height: 10px; background: #e9ecf3; border-radius: 5px; overflow: hidden; margin: 8px 0 4px; }
+  .dh-bar span { background: #0f9f6e; }
+  .dh-rate { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .dh-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 8px 0; background: none; border: none; border-top: 1px solid var(--border); font-family: inherit; font-size: 13px; color: var(--text-main); text-align: left; }
+  button.dh-row { cursor: pointer; }
+  .dh-row:first-child { border-top: none; }
+  .dh-row strong { font-weight: 700; white-space: nowrap; }
+  .dh-row > div { min-width: 0; }
+  .dh-clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dh-counts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 14px; }
+  .dh-counts div { display: flex; align-items: baseline; gap: 6px; }
+  .dh-counts dt { font-size: 12px; color: var(--text-muted); }
+  .dh-counts dd { font-size: 15px; font-weight: 700; }
+  .dh-table { width: 100%; min-width: 0; border-collapse: collapse; }
+  .dh-table th, .dh-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--border); text-align: left; font-size: 13px; }
+  .dh-table th { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .dh-table td { overflow-wrap: anywhere; }
+  .dh-child { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dh-avatar { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+  .dh-child-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .dh-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 14px; scroll-margin-top: 70px; }
+  .dh-tabs button { min-height: 44px; padding: 0 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+  .dh-tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--orange); }
+  .dh-fee-end { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+  @media (max-width: 768px) {
+    .dh-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-tabs button { flex: 1; padding: 0 4px; }
+    .dh-figures.dh-lead { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-lead > :first-child { grid-column: 1 / -1; }
+    .dh-btn { min-height: 44px; padding: 0 8px; }
+    .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-figure { padding: 14px; }
+    .dh-value { font-size: 22px; }
+    .dh-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dh-panel { padding: 14px; }
+    .dh-users, .dh-last { margin-bottom: 72px; } /* keeps the floating help button off the last row */
+    .dh-table, .dh-table tbody, .dh-table tr, .dh-table td { display: block; }
+    .dh-table thead { display: none; }
+    .dh-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .dh-table td { padding: 0; border: none; }
+    .dh-table td:nth-child(1) { width: 100%; font-weight: 600; }
+    .dh-table td:nth-child(2) { width: 100%; color: var(--text-muted); font-size: 12px; }
+    .dh-table td.dh-empty { width: 100%; font-weight: 400; }
+  }
+  @media (min-width: 769px) and (max-width: 1100px) {
+    .dh-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dh-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -1444,18 +1439,6 @@
   </header>
 
   <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="sidebar-brand-logo">
-        <div class="sidebar-brand-icon">
-          <svg width="18" height="18" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
-        </div>
-        <div class="sidebar-brand-name"><span>Crestonic</span> Schools</div>
-      </div>
-      <div class="sidebar-brand-sub">Management System</div>
-    </div>
     <nav class="sidebar-nav" id="sidebarNav">
       <!-- ══════ SUPER ADMIN — hidden unless role === 'super_admin' ══════ -->
       <div class="nav-label" id="nav-label-superadmin" style="display:none;">Platform</div>
@@ -1583,17 +1566,10 @@
       </div>
     </nav>
     <div class="sidebar-footer">
-      <div class="user-pill">
-        <div class="user-avatar" id="userAvatar">A</div>
-        <div class="user-info">
-          <div class="user-name" id="userName">Loading...</div>
-          <div class="user-role" id="userRole">--</div>
-        </div>
-        <button class="logout-btn" onclick="logout()" title="Sign out">
-          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span class="logout-text">Logout</span>
-        </button>
-      </div>
+      <button type="button" class="nav-item sidebar-signout" onclick="logout()" title="Sign out">
+        <svg class="nav-icon" fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span class="nav-text">Sign out</span>
+      </button>
     </div>
   </aside>
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
@@ -1617,157 +1593,77 @@
         <!-- TRIAL / SUBSCRIPTION BANNER -->
         <div id="dashTrialBanner" style="display:none;margin-bottom:20px;"></div>
 
-        <!-- WELCOME BAR -->
-        <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div class="dh-head">
           <div>
             <h2 id="welcomeMsg">Good morning</h2>
             <p id="welcomeSub">Here is a summary of your school today.</p>
           </div>
-          <div id="dashboardLastUpdated" style="font-size:12px;color:var(--text-muted);padding-top:4px;"></div>
+          <div id="dashboardLastUpdated" class="dh-note"></div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="stats-grid">
-          <div class="stat-card" onclick="navigate('students', document.getElementById('nav-students'))" style="cursor:pointer;">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statStudents">
-                <span class="stat-spinner"></span>
-              </div>
-              <div class="stat-label">Total Students</div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('teachers', document.getElementById('nav-teachers'))" style="cursor:pointer;">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statTeachers"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Total Teachers</div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('fees', document.getElementById('nav-fees'))" style="cursor:pointer;">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statFees"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Fees Collected</div>
-              <div id="statFeesMonth" style="font-size:11px;color:#10b981;margin-top:2px;font-weight:600;"></div>
-            </div>
-          </div>
-          <div class="stat-card" onclick="navigate('attendance', document.getElementById('nav-attendance'))" style="cursor:pointer;">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-            <div style="flex:1;">
-              <div class="stat-value" id="statAttendance"><span class="stat-spinner"></span></div>
-              <div class="stat-label">Present Today</div>
-              <div id="statAttendancePct" style="font-size:11px;color:#8b5cf6;margin-top:2px;font-weight:600;"></div>
-            </div>
-          </div>
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" onclick="navigate('students',document.getElementById('nav-students'));setTimeout(openStudentModal,300)">Add student</button>
+          <button type="button" class="dh-btn" onclick="navigate('teachers',document.getElementById('nav-teachers'));setTimeout(openTeacherModal,300)">Add teacher</button>
+          <button type="button" class="dh-btn" onclick="navigate('attendance',document.getElementById('nav-attendance'))">Mark attendance</button>
+          <button type="button" class="dh-btn" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)">Record fee</button>
         </div>
 
-        <!-- CHARTS ROW -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;" id="chartsRow">
-          <!-- Attendance Chart -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Attendance This Week</div>
-              <span style="font-size:12px;color:var(--text-muted);">Last 7 days</span>
-            </div>
-            <div style="position:relative;height:160px;">
-              <canvas id="attendanceChart"></canvas>
-            </div>
-          </div>
-          <!-- Fees Chart -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Fee Collection</div>
-              <span style="font-size:12px;color:var(--text-muted);">Paid vs Outstanding</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:20px;">
-              <div style="position:relative;height:160px;width:160px;flex-shrink:0;">
-                <canvas id="feesChart"></canvas>
-              </div>
-              <div id="feesChartLegend" style="flex:1;"></div>
-            </div>
-          </div>
+        <div class="dh-figures">
+          <button type="button" class="dh-figure" onclick="navigate('students', document.getElementById('nav-students'))">
+            <span class="dh-label">Students</span>
+            <span class="dh-value" id="statStudents"><span class="stat-spinner"></span></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('teachers', document.getElementById('nav-teachers'))">
+            <span class="dh-label">Teachers</span>
+            <span class="dh-value" id="statTeachers"><span class="stat-spinner"></span></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('attendance', document.getElementById('nav-attendance'))">
+            <span class="dh-label">Present today</span>
+            <span class="dh-value" id="statAttendance"><span class="stat-spinner"></span></span>
+            <span class="dh-sub" id="statAttendancePct"></span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('fees', document.getElementById('nav-fees'))">
+            <span class="dh-label">Fees collected</span>
+            <span class="dh-value" id="statFees"><span class="stat-spinner"></span></span>
+            <span class="dh-sub" id="statFeesMonth"></span>
+          </button>
         </div>
 
-        <!-- QUICK ACTIONS + RECENT ACTIVITY ROW -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;" id="activityRow">
-          <!-- Quick Actions -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Quick Actions</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="action-card" onclick="navigate('students',document.getElementById('nav-students'));setTimeout(openStudentModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
-                <div class="action-label">Add Student</div>
-              </div>
-              <div class="action-card" onclick="navigate('teachers',document.getElementById('nav-teachers'));setTimeout(openTeacherModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <div class="action-label">Add Teacher</div>
-              </div>
-              <div class="action-card" onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-                <div class="action-label">Attendance</div>
-              </div>
-              <div class="action-card" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-                <div class="action-label">Record Fee</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Activity -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Recent Activity</div>
-              <button onclick="navigate('audit-logs',document.getElementById('nav-audit-logs'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
-            </div>
-            <div id="recentActivityFeed" style="display:flex;flex-direction:column;gap:12px;">
-              <div style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0;">Loading activity...</div>
-            </div>
-          </div>
+        <div class="dh-grid">
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Attendance</h3><span class="dh-note">Last 7 days</span></header>
+            <div class="dh-chart"><canvas id="attendanceChart" role="img" aria-label="Students present and absent over the last 7 days"></canvas></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Fee collection</h3><span class="dh-note">All recorded fees</span></header>
+            <div id="dashFeeSummary"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Students by stage</h3></header>
+            <div id="dashStageBreakdownGrid"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Recent activity</h3><button type="button" class="dh-link" onclick="navigate('audit-logs',document.getElementById('nav-audit-logs'))">View all</button></header>
+            <div id="recentActivityFeed"><div class="dh-empty">Loading activity...</div></div>
+          </section>
         </div>
 
-        <!-- STUDENTS BY ACADEMIC STAGE -->
-        <div class="section-header">
-          <div class="section-title">Students by Academic Stage</div>
-        </div>
-        <div class="stats-grid" id="dashStageBreakdownGrid" style="margin-bottom:28px;">
-          <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:12px 0;">Loading…</div>
-        </div>
-
-        <!-- USER STATUS STATS -->
-        <div class="section-header">
-          <div class="section-title">User Accounts</div>
-        </div>
-        <div class="stats-grid" id="dashUserStatsGrid" style="margin-bottom:28px;">
-          <div class="stat-card">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatTotal">--</div><div class="stat-label">Total Users</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatActive">--</div><div class="stat-label">Active Users</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatPending">--</div><div class="stat-label">Pending Invitations</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="dashUserStatSuspended">--</div><div class="stat-label">Suspended / Disabled</div></div>
-          </div>
-        </div>
-
-        <!-- USERS TABLE -->
-        <div class="section-header">
-          <div class="section-title">System Users</div>
-          <span class="table-badge" id="usersCountBadge">0 total</span>
-        </div>
-        <div class="table-card">
-          <table>
+        <section class="dh-panel dh-users">
+          <header class="dh-panel-head">
+            <h3>User accounts <span class="dh-note" id="usersCountBadge"></span></h3>
+            <button type="button" class="dh-link" onclick="navigate('settings',document.getElementById('nav-settings'))">Manage users</button>
+          </header>
+          <dl class="dh-counts" id="dashUserStatsGrid">
+            <div><dt>Total</dt><dd id="dashUserStatTotal">--</dd></div>
+            <div><dt>Active</dt><dd id="dashUserStatActive">--</dd></div>
+            <div><dt>Pending invitations</dt><dd id="dashUserStatPending">--</dd></div>
+            <div><dt>Suspended or disabled</dt><dd id="dashUserStatSuspended">--</dd></div>
+          </dl>
+          <table class="dh-table">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
-            <tbody id="usersTableBody"><tr><td colspan="4"><div class="empty-state">Loading...</div></td></tr></tbody>
+            <tbody id="usersTableBody"><tr><td colspan="4" class="dh-empty">Loading...</td></tr></tbody>
           </table>
-        </div>
+        </section>
       </div>
     </div>
 
@@ -5055,101 +4951,64 @@
         <!-- ACCOUNTANT DASHBOARD PAGE -->
     <div id="page-accountant-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+        <div class="dh-head">
           <div>
             <h2 id="acctWelcomeMsg">Good morning</h2>
-            <p id="acctWelcomeSub" style="font-size:14px;color:var(--text-muted);margin-top:4px;">Here is the financial summary for your school today.</p>
+            <p id="acctWelcomeSub">Here is the financial summary for your school today.</p>
           </div>
-          <div id="acctDashLastUpdated" style="font-size:12px;color:var(--text-muted);padding-top:4px;"></div>
+          <div id="acctDashLastUpdated" class="dh-note"></div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="stats-grid" style="margin-bottom:24px;">
-          <div class="stat-card">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="acctStatCollected"><span class="stat-spinner"></span></div><div class="stat-label">Total Collected</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="acctStatOutstanding"><span class="stat-spinner"></span></div><div class="stat-label">Outstanding Balance</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="acctStatRecords">--</div><div class="stat-label">Total Fee Records</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="acctStatOverdue">--</div><div class="stat-label">Overdue Students</div></div>
-          </div>
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" id="acctBtnRecord" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)">Record payment</button>
+          <button type="button" class="dh-btn" id="acctBtnFees" onclick="navigate('fees',document.getElementById('nav-fees'))">Fee records</button>
+          <button type="button" class="dh-btn" id="acctBtnOnline" onclick="navigate('online-payments',document.getElementById('nav-online-payments'))">Online payments</button>
+          <button type="button" class="dh-btn" id="acctBtnReport" onclick="navigate('reports',document.getElementById('nav-reports'));setTimeout(generateFinancialSummaryReport,300)">Financial report</button>
         </div>
 
-        <!-- CHART + QUICK ACTIONS -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;" id="acctChartActionsRow">
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-              <div style="font-size:15px;font-weight:700;color:var(--text-main);">Fee Collection</div>
-              <span style="font-size:12px;color:var(--text-muted);">Paid vs Outstanding</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:20px;">
-              <div style="position:relative;height:160px;width:160px;flex-shrink:0;">
-                <canvas id="acctFeesChart"></canvas>
-              </div>
-              <div id="acctFeesChartLegend" style="flex:1;"></div>
-            </div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Quick Actions</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="action-card" onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(openFeeModal,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-                <div class="action-label">Record Payment</div>
-              </div>
-              <div class="action-card" onclick="navigate('fees',document.getElementById('nav-fees'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-                <div class="action-label">All Fee Records</div>
-              </div>
-              <div class="action-card" onclick="navigate('reports',document.getElementById('nav-reports'));setTimeout(generateFinancialSummaryReport,300)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
-                <div class="action-label">Financial Report</div>
-              </div>
-              <div class="action-card" onclick="navigate('reports',document.getElementById('nav-reports'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-                <div class="action-label">All Reports</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="acctNoAccess" class="dh-panel dh-empty" style="display:none;">You do not have permission to view fee records. Ask your school administrator.</div>
 
-        <!-- OVERDUE STUDENTS -->
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);margin-bottom:24px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">Students With Outstanding Balances</div>
-            <button onclick="navigate('fees',document.getElementById('nav-fees'));setTimeout(()=>document.getElementById('feeStatusFilter').value='false',300)" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
+        <div id="acctData">
+          <div class="dh-figures">
+            <div class="dh-figure">
+              <span class="dh-label">Collected today</span>
+              <span class="dh-value" id="acctStatToday"><span class="stat-spinner"></span></span>
+            </div>
+            <div class="dh-figure">
+              <span class="dh-label">Collected this month</span>
+              <span class="dh-value" id="acctStatMonth"><span class="stat-spinner"></span></span>
+            </div>
+            <div class="dh-figure">
+              <span class="dh-label">Outstanding</span>
+              <span class="dh-value" id="acctStatOutstanding"><span class="stat-spinner"></span></span>
+            </div>
+            <div class="dh-figure">
+              <span class="dh-label">Students owing</span>
+              <span class="dh-value" id="acctStatOwing"><span class="stat-spinner"></span></span>
+            </div>
           </div>
-          <div class="table-card" style="margin:0;">
-            <table>
-              <thead><tr><th>Student</th><th>Class</th><th>Category</th><th>Amount</th><th>Status</th></tr></thead>
-              <tbody id="acctOverdueBody">
-                <tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr>
-              </tbody>
+
+          <div class="dh-grid">
+            <section class="dh-panel">
+              <header class="dh-panel-head"><h3>Fee collection</h3><span class="dh-note">All recorded fees</span></header>
+              <div id="acctFeeSummary"><div class="dh-empty">Loading…</div></div>
+            </section>
+            <section class="dh-panel">
+              <header class="dh-panel-head">
+                <h3>Largest balances</h3>
+                <button type="button" class="dh-link" onclick="document.getElementById('feeStatusFilter').value='false';navigate('fees',document.getElementById('nav-fees'))">View all</button>
+              </header>
+              <div id="acctOwingList"><div class="dh-empty">Loading…</div></div>
+            </section>
+          </div>
+
+          <section class="dh-panel dh-last">
+            <header class="dh-panel-head"><h3>Recent payments</h3><button type="button" class="dh-link" onclick="navigate('fees',document.getElementById('nav-fees'))">View all</button></header>
+            <table class="dh-table">
+              <thead><tr><th>Student</th><th>Details</th><th>Amount</th></tr></thead>
+              <tbody id="acctRecentPaymentsBody"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
             </table>
-          </div>
-        </div>
-
-        <!-- RECENT PAYMENTS -->
-        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">Recent Payments</div>
-            <button onclick="navigate('fees',document.getElementById('nav-fees'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
-          </div>
-          <div class="table-card" style="margin:0;">
-            <table>
-              <thead><tr><th>Student</th><th>Category</th><th>Amount</th><th>Method</th><th class="hide-mobile">Date</th></tr></thead>
-              <tbody id="acctRecentPaymentsBody">
-                <tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr>
-              </tbody>
-            </table>
-          </div>
+          </section>
         </div>
       </div>
     </div>
@@ -5157,100 +5016,72 @@
         <!-- PARENT DASHBOARD PAGE -->
     <div id="page-parent-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="margin-bottom:24px;">
-          <h2 id="parentWelcomeMsg">Good morning</h2>
-          <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Here's how your child is doing at school.</p>
+        <div class="dh-head">
+          <div>
+            <h2 id="parentWelcomeMsg">Good morning</h2>
+            <p>Fees, results and attendance for your children.</p>
+          </div>
         </div>
 
-        <div id="parentNoChildState" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:40px;text-align:center;">
-          <div style="width:56px;height:56px;background:rgba(249,115,22,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-            <svg width="24" height="24" fill="none" stroke="var(--orange)" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-          </div>
-          <div style="font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;">No linked children found</div>
-          <div style="font-size:13px;color:var(--text-muted);max-width:360px;margin:0 auto;">Your account isn't linked to a student record yet. Please contact your school's administrator to have your email added to your child's profile.</div>
+        <div id="parentNoChildState" class="dh-panel dh-empty" style="display:none;">
+          <strong id="parentNoChildTitle">No linked children found</strong>
+          <p id="parentNoChildText" style="margin-top:6px;">Your account isn&#39;t linked to a student record yet. Ask your school to add your email address to your child&#39;s profile.</p>
         </div>
 
         <div id="parentContent" style="display:none;">
           <!-- CHILD SELECTOR (only shown if more than one child) -->
-          <div id="parentChildSelector" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:20px;"></div>
+          <div id="parentChildSelector" class="dh-actions" style="display:none;"></div>
 
-          <!-- CHILD HEADER CARD -->
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--card-shadow);margin-bottom:20px;display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;">
-            <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-dark));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;flex-shrink:0;" id="parentChildAvatar">C</div>
-            <div style="flex:1;min-width:200px;">
-              <div style="font-size:20px;font-weight:800;color:var(--text-main);" id="parentChildName">--</div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
-                <span style="background:rgba(15,31,61,0.07);color:var(--navy);padding:3px 11px;border-radius:20px;font-size:11px;font-weight:700;" id="parentChildClass">--</span>
-              </div>
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button onclick="parentPrintReportCard()" style="padding:9px 16px;background:var(--orange);color:white;border:none;border-radius:var(--radius-sm);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                Print Report Card
-              </button>
-              <button onclick="parentPrintFees()" style="padding:9px 16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-main);">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                Print Fees
-              </button>
-              <button onclick="downloadFeeStatementPDF()" style="padding:9px 16px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--text-main);">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download Statement PDF
-              </button>
+          <div class="dh-child">
+            <div id="parentChildAvatar" class="dh-avatar"></div>
+            <div style="min-width:0;">
+              <div class="dh-child-name" id="parentChildName">--</div>
+              <div class="dh-note" id="parentChildClass">--</div>
             </div>
           </div>
 
-          <!-- STAT CARDS -->
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:20px;">
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:#10b981;" id="parentStatAttendance">--%</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Attendance Rate</div>
-            </div>
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:var(--orange);" id="parentStatAvgScore">--</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Average Score</div>
-            </div>
-            <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;box-shadow:var(--card-shadow);">
-              <div style="font-size:24px;font-weight:800;color:#ef4444;" id="parentStatFeeBalance">₵0</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Fee Balance</div>
-            </div>
+          <div class="dh-figures dh-three dh-lead">
+            <button type="button" class="dh-figure" onclick="switchParentTab('fees');document.getElementById('parentTabs').scrollIntoView({behavior:'smooth'})">
+              <span class="dh-label">Fee balance</span><span class="dh-value" id="parentStatFeeBalance">--</span>
+            </button>
+            <button type="button" class="dh-figure" onclick="switchParentTab('attendance')">
+              <span class="dh-label">Attendance</span><span class="dh-value" id="parentStatAttendance">--</span>
+            </button>
+            <button type="button" class="dh-figure" onclick="switchParentTab('results')">
+              <span class="dh-label">Average score</span><span class="dh-value" id="parentStatAvgScore">--</span>
+            </button>
           </div>
 
-          <!-- TABS -->
-          <div style="display:flex;gap:4px;background:var(--off-white);padding:6px;border-radius:var(--radius-sm);margin-bottom:20px;width:fit-content;">
-            <button id="parenttab-results" onclick="switchParentTab('results')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:var(--white);color:var(--text-main);box-shadow:var(--card-shadow);">Results</button>
-            <button id="parenttab-attendance" onclick="switchParentTab('attendance')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Attendance</button>
-            <button id="parenttab-fees" onclick="switchParentTab('fees')" style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--text-muted);">Fees</button>
+          <div class="dh-actions">
+            <button type="button" class="dh-btn dh-btn-primary" onclick="switchParentTab('fees');document.getElementById('parentTabs').scrollIntoView({behavior:'smooth'})">Fees and payments</button>
+            <button type="button" class="dh-btn" onclick="parentPrintReportCard()">Print report card</button>
+            <button type="button" class="dh-btn" onclick="parentPrintFees()">Print fees</button>
+            <button type="button" class="dh-btn" onclick="downloadFeeStatementPDF()">Statement PDF</button>
           </div>
 
-          <!-- RESULTS TAB -->
-          <div id="parent-tab-results">
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Subject</th><th>Term</th><th>Score</th><th>Grade</th><th>Remark</th></tr></thead>
-                <tbody id="parentResultsBody"><tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+          <div class="dh-tabs" id="parentTabs" role="tablist">
+            <button type="button" role="tab" id="parenttab-results" aria-selected="true" onclick="switchParentTab('results')">Results</button>
+            <button type="button" role="tab" id="parenttab-attendance" aria-selected="false" onclick="switchParentTab('attendance')">Attendance</button>
+            <button type="button" role="tab" id="parenttab-fees" aria-selected="false" onclick="switchParentTab('fees')">Fees</button>
           </div>
 
-          <!-- ATTENDANCE TAB -->
-          <div id="parent-tab-attendance" style="display:none;">
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Date</th><th>Status</th></tr></thead>
-                <tbody id="parentAttBody"><tr><td colspan="2"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+          <div id="parent-tab-results" class="dh-panel dh-last">
+            <table class="dh-table">
+              <thead><tr><th>Subject</th><th>Details</th><th>Score</th></tr></thead>
+              <tbody id="parentResultsBody"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
+            </table>
           </div>
 
-          <!-- FEES TAB -->
-          <div id="parent-tab-fees" style="display:none;">
+          <div id="parent-tab-attendance" class="dh-panel dh-last" style="display:none;">
+            <div id="parentAttBody"><div class="dh-empty">Loading...</div></div>
+          </div>
+
+          <div id="parent-tab-fees" class="dh-last" style="display:none;">
             <div id="payParent"></div>
-            <div class="table-card">
-              <table>
-                <thead><tr><th>Category</th><th>Amount Paid</th><th>Method</th><th>Status</th><th>Date</th><th>Receipt</th></tr></thead>
-                <tbody id="parentFeesBody"><tr><td colspan="6"><div class="empty-state">Loading...</div></td></tr></tbody>
-              </table>
-            </div>
+            <section class="dh-panel">
+              <header class="dh-panel-head"><h3>Fee records and receipts</h3></header>
+              <div id="parentFeesBody"><div class="dh-empty">Loading...</div></div>
+            </section>
           </div>
         </div>
       </div>
@@ -5259,91 +5090,46 @@
     <!-- TEACHER DASHBOARD PAGE -->
     <div id="page-teacher-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+        <div class="dh-head">
           <div>
-            <h2 id="teacherWelcomeMsg">Good morning, Teacher</h2>
-            <p id="teacherWelcomeSub" style="font-size:14px;color:var(--text-muted);margin-top:4px;">Here is your summary for today.</p>
+            <h2 id="teacherWelcomeMsg">Good morning</h2>
+            <p id="teacherWelcomeSub">Here is your summary for today.</p>
           </div>
-          <div id="teacherDashLastUpdated" style="font-size:12px;color:var(--text-muted);padding-top:4px;"></div>
+          <div id="teacherDashLastUpdated" class="dh-note"></div>
         </div>
 
-        <!-- STAT CARDS -->
-        <div class="stats-grid" style="margin-bottom:24px;">
-          <div class="stat-card">
-            <div class="stat-icon orange"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatStudents"><span class="stat-spinner"></span></div><div class="stat-label">My Students</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon navy"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatSubjects">--</div><div class="stat-label">Subjects</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon green"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatClasses">--</div><div class="stat-label">My Classes</div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-            <div style="flex:1;"><div class="stat-value" id="teacherStatAttToday"><span class="stat-spinner"></span></div><div class="stat-label">Attendance Today</div></div>
-          </div>
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" id="teacherActionMarkAtt" onclick="navigate('attendance',document.getElementById('nav-attendance'))">Mark attendance</button>
+          <button type="button" class="dh-btn" id="teacherActionEnterResults" onclick="navigate('results',document.getElementById('nav-results'));setTimeout(openResultModal,400)">Enter results</button>
+          <button type="button" class="dh-btn" onclick="navigate('students',document.getElementById('nav-students'))">My students</button>
+          <button type="button" class="dh-btn" id="teacherActionTimetable" onclick="navigate('timetable',document.getElementById('nav-timetable'))">Timetable</button>
         </div>
 
-        <!-- QUICK ACTIONS + MY CLASSES -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;" id="teacherActionsRow">
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Quick Actions</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div class="action-card" id="teacherActionMarkAtt" onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg></div>
-                <div class="action-label">Mark Attendance</div>
-              </div>
-              <div class="action-card" id="teacherActionEnterResults" onclick="navigate('results',document.getElementById('nav-results'));setTimeout(openResultModal,400)" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-                <div class="action-label">Enter Results</div>
-              </div>
-              <div class="action-card" onclick="navigate('students',document.getElementById('nav-students'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-                <div class="action-label">View Students</div>
-              </div>
-              <div class="action-card" id="teacherActionTimetable" onclick="navigate('timetable',document.getElementById('nav-timetable'))" style="padding:14px 12px;">
-                <div class="action-icon"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-                <div class="action-label">My Timetable</div>
-              </div>
-            </div>
-          </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">My Classes &amp; Subjects</div>
-            <div id="teacherClassesList" style="display:flex;flex-direction:column;gap:10px;">
-              <div style="color:var(--text-muted);font-size:13px;">Loading...</div>
-            </div>
-          </div>
+        <div class="dh-figures">
+          <div class="dh-figure"><span class="dh-label">Students</span><span class="dh-value" id="teacherStatStudents"><span class="stat-spinner"></span></span></div>
+          <div class="dh-figure"><span class="dh-label">Classes</span><span class="dh-value" id="teacherStatClasses">--</span></div>
+          <div class="dh-figure"><span class="dh-label">Subjects</span><span class="dh-value" id="teacherStatSubjects">--</span></div>
+          <div class="dh-figure" id="teacherAttFigure"><span class="dh-label">Present today</span><span class="dh-value" id="teacherStatAttToday"><span class="stat-spinner"></span></span></div>
         </div>
 
-        <!-- TODAY'S ATTENDANCE -->
-        <div id="teacherAttSection" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);margin-bottom:24px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">Today&apos;s Attendance</div>
-            <button onclick="navigate('attendance',document.getElementById('nav-attendance'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">Mark Attendance</button>
-          </div>
-          <div id="teacherAttSummary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;">
-            <div style="text-align:center;color:var(--text-muted);font-size:13px;grid-column:1/-1;padding:12px 0;">Loading...</div>
-          </div>
+        <div class="dh-grid">
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>My classes</h3></header>
+            <div id="teacherClassesList"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel" id="teacherAttSection">
+            <header class="dh-panel-head"><h3>Today&#39;s attendance</h3></header>
+            <div id="teacherAttSummary"><div class="dh-empty">Loading…</div></div>
+          </section>
         </div>
 
-        <!-- RECENT RESULTS -->
-        <div id="teacherResultsSection" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);">My Recent Results</div>
-            <button onclick="navigate('results',document.getElementById('nav-results'))" style="font-size:12px;color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;">View all</button>
-          </div>
-          <div class="table-card" style="margin:0;">
-            <table>
-              <thead><tr><th>Student</th><th>Subject</th><th>Score</th><th>Grade</th><th class="hide-mobile">Term</th></tr></thead>
-              <tbody id="teacherRecentResults">
-                <tr><td colspan="5"><div class="empty-state">Loading...</div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <section class="dh-panel dh-last" id="teacherResultsSection">
+          <header class="dh-panel-head"><h3>Recent results</h3><button type="button" class="dh-link" onclick="navigate('results',document.getElementById('nav-results'))">View all</button></header>
+          <table class="dh-table">
+            <thead><tr><th>Student</th><th>Subject</th><th>Score</th></tr></thead>
+            <tbody id="teacherRecentResults"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
+          </table>
+        </section>
       </div>
     </div>
 
@@ -5644,33 +5430,64 @@
     <!-- SA OVERVIEW -->
     <div id="page-sa-dashboard" class="page-section">
       <div class="page-content">
-        <div class="welcome-bar" style="margin-bottom:24px;">
-          <h2>Platform Overview</h2>
-          <p>Real-time snapshot across every school on Crestonic.</p>
-        </div>
-        <div class="stats-grid" id="saStatsGrid">
-          <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:24px;">Loading platform statistics…</div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;" id="saChartsRow">
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Schools by Status</div>
-            <div style="display:flex;align-items:center;gap:20px;">
-              <div style="position:relative;height:160px;width:160px;flex-shrink:0;"><canvas id="saStatusChart"></canvas></div>
-              <div id="saStatusLegend" style="flex:1;"></div>
-            </div>
+        <div class="dh-head">
+          <div>
+            <h2>All schools</h2>
+            <p>Subscriptions, people and recent activity.</p>
           </div>
-          <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
-            <div style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Revenue — Last 6 Months</div>
-            <div style="position:relative;height:160px;"><canvas id="saMiniRevenueChart"></canvas></div>
-          </div>
+          <div id="saDashLastUpdated" class="dh-note"></div>
         </div>
-        <div class="section-header"><div class="section-title">Recent Platform Activity</div><span class="table-badge" onclick="navigate('sa-audit',document.getElementById('nav-sa-audit'))" style="cursor:pointer;">View all →</span></div>
-        <div class="table-card">
-          <table>
-            <thead><tr><th>Date &amp; Time</th><th>School</th><th>Action</th><th>Details</th></tr></thead>
-            <tbody id="saRecentActivityBody"><tr><td colspan="4"><div class="empty-state">Loading…</div></td></tr></tbody>
+
+        <div class="dh-actions">
+          <button type="button" class="dh-btn dh-btn-primary" onclick="navigate('sa-schools',document.getElementById('nav-sa-schools'))">Manage schools</button>
+          <button type="button" class="dh-btn" onclick="navigate('sa-payments',document.getElementById('nav-sa-payments'))">Subscription payments</button>
+          <button type="button" class="dh-btn" onclick="navigate('sa-fee-payments',document.getElementById('nav-sa-fee-payments'))">School fee payments</button>
+          <button type="button" class="dh-btn" onclick="navigate('sa-broadcast',document.getElementById('nav-sa-broadcast'))">Send broadcast</button>
+        </div>
+
+        <div id="saDashError" class="dh-panel dh-empty" style="display:none;margin-bottom:20px;" role="alert"></div>
+
+        <div class="dh-figures">
+          <button type="button" class="dh-figure" onclick="navigate('sa-schools',document.getElementById('nav-sa-schools'))">
+            <span class="dh-label">Schools</span><span class="dh-value" id="saStatSchools">--</span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('sa-subscriptions',document.getElementById('nav-sa-subscriptions'))">
+            <span class="dh-label">Active subscriptions</span><span class="dh-value" id="saStatSubs">--</span><span class="dh-sub">Including trials</span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('sa-revenue',document.getElementById('nav-sa-revenue'))">
+            <span class="dh-label">Subscriptions this month</span><span class="dh-value" id="saStatMonth">--</span>
+          </button>
+          <button type="button" class="dh-figure" onclick="navigate('sa-revenue',document.getElementById('nav-sa-revenue'))">
+            <span class="dh-label">Subscriptions this year</span><span class="dh-value" id="saStatYear">--</span>
+          </button>
+        </div>
+
+        <div class="dh-grid">
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Subscription revenue</h3><span class="dh-note">Last 6 months</span></header>
+            <div class="dh-chart"><canvas id="saMiniRevenueChart" role="img" aria-label="Subscription revenue for the last 6 months"></canvas></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Schools by status</h3></header>
+            <div id="saStatusList"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>People</h3></header>
+            <div id="saPeopleList"><div class="dh-empty">Loading…</div></div>
+          </section>
+          <section class="dh-panel">
+            <header class="dh-panel-head"><h3>Operations</h3></header>
+            <div id="saOpsList"><div class="dh-empty">Loading…</div></div>
+          </section>
+        </div>
+
+        <section class="dh-panel dh-last">
+          <header class="dh-panel-head"><h3>Recent activity</h3><button type="button" class="dh-link" onclick="navigate('sa-audit',document.getElementById('nav-sa-audit'))">View all</button></header>
+          <table class="dh-table">
+            <thead><tr><th>School</th><th>Activity</th><th>Date</th></tr></thead>
+            <tbody id="saRecentActivityBody"><tr><td colspan="3" class="dh-empty">Loading...</td></tr></tbody>
           </table>
-        </div>
+        </section>
       </div>
     </div>
 
@@ -6639,8 +6456,6 @@ async function checkUser() {
 
   // User info
   const name = userData.full_name || userData.email;
-  document.getElementById('userName').textContent = name;
-  document.getElementById('userRole').textContent = userData.role || 'user';
 
   // Global top nav profile
   document.getElementById('gtnProfileName').textContent = name;
@@ -6671,7 +6486,19 @@ async function checkUser() {
 }
 
 let attChartInstance = null;
-let feesChartInstance = null;
+
+// Reads every matching row. A single request returns at most 1,000, which
+// silently understates totals for larger schools.
+async function fetchAllRows(makeQuery) {
+  const size = 1000;
+  let rows = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await makeQuery().order('id').range(from, from + size - 1);
+    if (error) return { data: rows, error };
+    rows = rows.concat(data || []);
+    if (!data || data.length < size) return { data: rows, error: null };
+  }
+}
 
 async function loadStats(sid) {
   // Run all fetches in parallel
@@ -6689,21 +6516,21 @@ async function loadStats(sid) {
   ] = await Promise.all([
     sb.from('students').select('*', { count: 'exact', head: true }).eq('school_id', sid),
     sb.from('teachers').select('*', { count: 'exact', head: true }).eq('school_id', sid),
-    sb.from('fees').select('amount, paid, payment_date').eq('school_id', sid),
-    sb.from('attendance').select('status').eq('school_id', sid).eq('date', today),
+    fetchAllRows(() => sb.from('fees').select('amount, paid, payment_date').eq('school_id', sid)),
+    fetchAllRows(() => sb.from('attendance').select('status').eq('school_id', sid).eq('date', today)),
     sb.from('users').select('*').eq('school_id', sid).order('created_at', { ascending: false }).limit(10),
-    sb.from('attendance').select('date, status').eq('school_id', sid)
-      .gte('date', getDateDaysAgo(6)).lte('date', today).order('date'),
+    fetchAllRows(() => sb.from('attendance').select('date, status').eq('school_id', sid)
+      .gte('date', getDateDaysAgo(6)).lte('date', today)),
     sb.from('audit_logs').select('*').eq('school_id', sid)
       .order('created_at', { ascending: false }).limit(8),
-    sb.from('users').select('status, is_active').eq('school_id', sid) // unlimited, for accurate counts
+    fetchAllRows(() => sb.from('users').select('status, is_active').eq('school_id', sid))
   ]);
 
   refreshUserStatusStats(allUsersForStats || []);
 
   // ── STAT CARDS ──
-  document.getElementById('statStudents').textContent = sc || 0;
-  document.getElementById('statTeachers').textContent = tc || 0;
+  document.getElementById('statStudents').textContent = (sc || 0).toLocaleString();
+  document.getElementById('statTeachers').textContent = (tc || 0).toLocaleString();
 
   const fees = feesData || [];
   const totalCollected = fees.filter(f => f.paid === true || f.paid === 'partial')
@@ -6719,17 +6546,17 @@ async function loadStats(sid) {
     return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
   }).reduce((s, r) => s + (parseFloat(r.amount) || 0), 0);
   const feesMonthEl = document.getElementById('statFeesMonth');
-  if (feesMonthEl && monthFees > 0) feesMonthEl.textContent = '+₵' + monthFees.toLocaleString() + ' this month';
+  if (feesMonthEl) feesMonthEl.textContent = monthFees > 0 ? '₵' + monthFees.toLocaleString() + ' this month' : '';
 
   const att = attToday || [];
   const presentCount = att.filter(a => a.status === 'present').length;
   const totalCount = att.length;
-  document.getElementById('statAttendance').textContent = presentCount;
+  document.getElementById('statAttendance').textContent = presentCount.toLocaleString();
   const attPctEl = document.getElementById('statAttendancePct');
-  if (attPctEl && totalCount > 0) {
-    const pct = Math.round((presentCount / totalCount) * 100);
-    attPctEl.textContent = pct + '% attendance rate today';
-    attPctEl.style.color = pct >= 80 ? '#10b981' : pct >= 60 ? '#f59e0b' : '#ef4444';
+  if (attPctEl) {
+    attPctEl.textContent = totalCount > 0
+      ? Math.round((presentCount / totalCount) * 100) + '% of ' + totalCount.toLocaleString() + ' marked'
+      : 'Not marked yet';
   }
 
   // ── LAST UPDATED ──
@@ -6738,12 +6565,14 @@ async function loadStats(sid) {
 
   // ── USERS TABLE ──
   const tbody = document.getElementById('usersTableBody');
-  document.getElementById('usersCountBadge').textContent = (users || []).length + ' total';
-  if (!users || !users.length) {
-    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">No users found.</div></td></tr>';
+  const shown = (users || []).length;
+  const totalUsers = (allUsersForStats || []).length;
+  document.getElementById('usersCountBadge').textContent = totalUsers > shown ? 'Newest ' + shown + ' of ' + totalUsers.toLocaleString() : '';
+  if (!shown) {
+    tbody.innerHTML = '<tr><td colspan="4" class="dh-empty">No users found.</td></tr>';
   } else {
     tbody.innerHTML = users.map(u =>
-      '<tr><td>' + (u.full_name || '--') + '</td><td style="font-size:12px;">' + u.email + '</td><td><span class="badge badge-' + u.role + '">' + u.role + '</span></td><td><span class="badge badge-' + (u.is_active ? 'active' : 'inactive') + '">' + (u.is_active ? 'Active' : 'Inactive') + '</span></td></tr>'
+      '<tr><td>' + escapeHtml(u.full_name || '--') + '</td><td>' + escapeHtml(u.email) + '</td><td><span class="badge badge-' + escapeHtml(u.role) + '">' + escapeHtml(u.role) + '</span></td><td><span class="badge badge-' + (u.is_active ? 'active' : 'inactive') + '">' + (u.is_active ? 'Active' : 'Inactive') + '</span></td></tr>'
     ).join('');
   }
 
@@ -6751,7 +6580,7 @@ async function loadStats(sid) {
   renderAttendanceChart(attWeek || []);
 
   // ── FEES DONUT CHART ──
-  renderFeesChart(fees);
+  renderFeeSummary(fees);
 
   // ── RECENT ACTIVITY FEED ──
   renderActivityFeed(recentAudit || []);
@@ -6766,7 +6595,7 @@ async function loadStats(sid) {
 async function renderStageBreakdown(sid) {
   const grid = document.getElementById('dashStageBreakdownGrid');
   if (!grid) return;
-  const { data: studentsForBreakdown } = await sb.from('students').select('class').eq('school_id', sid);
+  const { data: studentsForBreakdown } = await fetchAllRows(() => sb.from('students').select('class').eq('school_id', sid));
   const counts = {};
   (studentsForBreakdown || []).forEach(s => {
     const key = getStageKeyForClass(s.class) || 'unassigned';
@@ -6777,14 +6606,13 @@ async function renderStageBreakdown(sid) {
   if (counts.unassigned) cards.push({ key: '', label: 'Unassigned / Other', count: counts.unassigned });
 
   if (!cards.some(c => c.count > 0)) {
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:12px 0;">No students yet.</div>';
+    grid.innerHTML = '<div class="dh-empty">No students yet.</div>';
     return;
   }
   grid.innerHTML = cards.map(c => `
-    <div class="stat-card" style="cursor:pointer;" onclick="navigate('students', document.getElementById('nav-students')); setTimeout(() => filterStudentsByStage('${c.key}'), 300);">
-      <div class="stat-icon purple"><svg fill="none" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-      <div style="flex:1;"><div class="stat-value">${c.count}</div><div class="stat-label">${c.label}</div></div>
-    </div>`).join('');
+    <button type="button" class="dh-row" data-stage="${escapeHtml(c.key)}" onclick="navigate('students', document.getElementById('nav-students')); setTimeout(() => filterStudentsByStage(this.dataset.stage), 300);">
+      <span>${escapeHtml(c.label)}</span><strong>${c.count.toLocaleString()}</strong>
+    </button>`).join('');
 }
 
 function getDateDaysAgo(days) {
@@ -6841,66 +6669,36 @@ function renderAttendanceChart(attData) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom', labels: { font: { size: 11, family: 'Plus Jakarta Sans' }, padding: 12, boxWidth: 10 } }
+        legend: { position: 'bottom', labels: { font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" }, padding: 12, boxWidth: 10 } }
       },
       scales: {
         x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, stepSize: 1 }, beginAtZero: true }
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, precision: 0 }, beginAtZero: true }
       }
     }
   });
 }
 
-function renderFeesChart(fees) {
-  const canvas = document.getElementById('feesChart');
-  if (!canvas) return;
-
-  const paid = fees.filter(f => f.paid === true).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const partial = fees.filter(f => f.paid === 'partial').reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const unpaid = fees.filter(f => f.paid === false || f.paid === 'false' || !f.paid).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const total = paid + partial + unpaid;
-
-  if (feesChartInstance) { feesChartInstance.destroy(); feesChartInstance = null; }
-
-  feesChartInstance = new Chart(canvas, {
-    type: 'doughnut',
-    data: {
-      labels: ['Paid', 'Partial', 'Unpaid'],
-      datasets: [{
-        data: [paid, partial, unpaid],
-        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
-        borderWidth: 0,
-        hoverOffset: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '70%',
-      plugins: { legend: { display: false } }
-    }
-  });
-
-  // Legend
-  const legend = document.getElementById('feesChartLegend');
-  if (legend) {
-    const items = [
-      { label: 'Paid', value: paid, color: '#10b981' },
-      { label: 'Partial', value: partial, color: '#f59e0b' },
-      { label: 'Unpaid', value: unpaid, color: '#ef4444' },
-    ];
-    legend.innerHTML = items.map(item => `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>
-          <span style="font-size:13px;color:var(--text-muted);">${item.label}</span>
-        </div>
-        <div>
-          <span style="font-size:13px;font-weight:700;color:var(--text-main);">₵${item.value.toLocaleString()}</span>
-          ${total > 0 ? '<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">' + Math.round(item.value/total*100) + '%</span>' : ''}
-        </div>
-      </div>`).join('');
+// fees.paid is true or false only, so there are two states to show.
+function renderFeeSummary(fees, boxId = 'dashFeeSummary') {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  const sum = list => list.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+  const paid = sum(fees.filter(f => f.paid === true));
+  const unpaid = sum(fees.filter(f => f.paid !== true));
+  const total = paid + unpaid;
+  if (!total) {
+    box.innerHTML = '<div class="dh-empty">No fees recorded yet.</div>';
+    return;
   }
+  const pct = Math.round(paid / total * 100);
+  const money = v => '₵' + v.toLocaleString();
+  box.innerHTML = `
+    <div><span class="dh-rate">${pct}%</span> <span class="dh-note">collected</span></div>
+    <div class="dh-bar"><span style="width:${pct}%"></span></div>
+    <div class="dh-row"><span>Paid</span><strong>${money(paid)}</strong></div>
+    <div class="dh-row"><span>Outstanding</span><strong>${money(unpaid)}</strong></div>
+    <div class="dh-row"><span>Total billed</span><strong>${money(total)}</strong></div>`;
 }
 
 // Every value that came from the database or a public form goes through this
@@ -6914,29 +6712,18 @@ function renderActivityFeed(logs) {
   if (!feed) return;
 
   if (!logs.length) {
-    feed.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:20px 0;">No activity recorded yet.</div>';
+    feed.innerHTML = '<div class="dh-empty">No activity recorded yet.</div>';
     return;
   }
 
-  const actionColors = {
-    attendance: '#3b82f6', result: '#8b5cf6', student: '#10b981',
-    fee: '#f59e0b', teacher: '#06b6d4', user: '#ec4899'
-  };
-
-  feed.innerHTML = logs.map(log => {
-    const category = Object.keys(actionColors).find(k => (log.action||'').toLowerCase().includes(k)) || 'other';
-    const color = actionColors[category] || '#6b7280';
-    const d = new Date(log.created_at);
-    const timeAgo = getTimeAgo(d);
-    return `<div class="activity-item">
-      <div class="activity-dot" style="background:${color};"></div>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:600;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.action||'--')}</div>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(log.details||'')}</div>
+  feed.innerHTML = logs.slice(0, 6).map(log => `
+    <div class="dh-row">
+      <div>
+        <div class="dh-clip" style="font-weight:600;">${escapeHtml(log.action || '--')}</div>
+        <div class="dh-clip dh-note">${escapeHtml(log.details || '')}</div>
       </div>
-      <div style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0;padding-left:8px;">${timeAgo}</div>
-    </div>`;
-  }).join('');
+      <span class="dh-note" style="white-space:nowrap;">${getTimeAgo(new Date(log.created_at))}</span>
+    </div>`).join('');
 }
 
 function getTimeAgo(date) {
@@ -7377,7 +7164,7 @@ function applyRoleAccess(role) {
   const dashHome = document.getElementById('nav-dashboard-page');
   const isSuper = role === 'super_admin';
   if (mainLabel) mainLabel.style.display = isSuper ? 'none' : 'block';
-  if (academicLabel) academicLabel.style.display = isSuper ? 'none' : 'block';
+  if (academicLabel) academicLabel.style.display = isSuper || role === 'parent' ? 'none' : 'block';
   if (dashHome) dashHome.style.display = isSuper ? 'none' : 'flex';
 
   // Section labels
@@ -8036,14 +7823,14 @@ function applyBrandingTheme(b) {
 
   // Sidebar/top-nav brand name + logo
   const displayName = b.display_name || (currentUserData?.schools?.name) || 'Crestonic Schools';
-  document.querySelectorAll('.sidebar-brand-name, .gtn-brand-name').forEach(el => {
+  document.querySelectorAll('.gtn-brand-name').forEach(el => {
     // Preserve the orange "Crestonic" accent styling only for the true
     // generic default -- any real school name (custom or from
     // registration) renders as plain text instead.
-    el.innerHTML = displayName === 'Crestonic Schools' ? '<span>Crestonic</span> Schools' : displayName;
+    el.innerHTML = displayName === 'Crestonic Schools' ? '<span>Crestonic</span> Schools' : escapeHtml(displayName);
   });
   if (b.logo_url) {
-    document.querySelectorAll('.sidebar-brand-icon, .gtn-brand-icon').forEach(el => {
+    document.querySelectorAll('.gtn-brand-icon').forEach(el => {
       el.style.backgroundImage = `url('${b.logo_url}')`;
       el.style.backgroundSize = 'cover';
       el.style.backgroundPosition = 'center';
@@ -9726,7 +9513,6 @@ function showUserAddedSuccess(name, email, role) {
 // appears in the shell UI (sidebar, top nav, dropdown, My Account) — one
 // place to update rather than duplicating this list at every call site.
 function applyOwnAvatarEverywhere(photoUrl) {
-  updateAvatarElement('userAvatar', photoUrl);
   updateAvatarElement('gtnProfileAvatar', photoUrl);
   updateAvatarElement('accountAvatar', photoUrl);
 }
@@ -9788,7 +9574,6 @@ async function saveAccountProfile() {
     msg.style.color = '#10b981';
     currentUserData.full_name = full_name;
     currentUserData.photo_url = ownAccountPhotoUrlDraft;
-    document.getElementById('userName').textContent = full_name;
     document.getElementById('gtnProfileName').textContent = full_name;
     document.getElementById('gtnDropdownName').textContent = full_name;
     applyOwnAvatarEverywhere(ownAccountPhotoUrlDraft);
@@ -9828,7 +9613,7 @@ async function loadFees() {
   }
 
   allFees = data || [];
-  renderFees(allFees);
+  filterFees(); // keeps any filter already chosen, e.g. "Unpaid" from the dashboard
   updateFeesSummary(allFees);
   if (currentFeeRecordId && allFees.some(f => f.id === currentFeeRecordId)) {
     openFeeDetail(currentFeeRecordId);
@@ -16546,6 +16331,10 @@ async function loadParentDashboard() {
   parentChildren = data || [];
 
   if (error || !parentChildren.length) {
+    if (error) {
+      document.getElementById('parentNoChildTitle').textContent = 'Could not load your children';
+      document.getElementById('parentNoChildText').textContent = 'Check your connection and refresh the page.';
+    }
     document.getElementById('parentNoChildState').style.display = 'block';
     document.getElementById('parentContent').style.display = 'none';
     return;
@@ -16558,10 +16347,7 @@ async function loadParentDashboard() {
   if (parentChildren.length > 1) {
     selector.style.display = 'flex';
     selector.innerHTML = parentChildren.map(c => `
-      <button onclick="selectParentChild('${c.id}')" data-child-id="${c.id}"
-        style="padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text-main);">
-        ${c.full_name}
-      </button>`).join('');
+      <button type="button" class="dh-btn" onclick="selectParentChild('${c.id}')" data-child-id="${c.id}">${escapeHtml(c.full_name)}</button>`).join('');
   } else {
     selector.style.display = 'none';
   }
@@ -16575,17 +16361,24 @@ async function selectParentChild(studentId) {
   if (!child) return;
   currentParentChildId = studentId;
 
-  // Highlight selected child pill
   document.querySelectorAll('#parentChildSelector button').forEach(btn => {
     const active = btn.dataset.childId === studentId;
-    btn.style.background = active ? 'var(--orange)' : 'var(--white)';
-    btn.style.color = active ? 'white' : 'var(--text-main)';
-    btn.style.borderColor = active ? 'var(--orange)' : 'var(--border)';
+    btn.classList.toggle('dh-btn-primary', active);
+    btn.setAttribute('aria-pressed', active);
   });
 
   updateAvatarElement('parentChildAvatar', child.photo_url);
   document.getElementById('parentChildName').textContent = child.full_name;
   document.getElementById('parentChildClass').textContent = child.class || '--';
+  // Never leave the previous child's figures or records on screen while loading.
+  ['parentStatFeeBalance', 'parentStatAttendance', 'parentStatAvgScore'].forEach(id => document.getElementById(id).textContent = '--');
+  document.getElementById('payParent').innerHTML = '';
+  document.getElementById('parentResultsBody').innerHTML = '<tr><td colspan="3" class="dh-empty">Loading...</td></tr>';
+  document.getElementById('parentAttBody').innerHTML = document.getElementById('parentFeesBody').innerHTML = '<div class="dh-empty">Loading...</div>';
+  currentProfileStudent = child;
+  currentProfileResults = [];
+  currentProfileAttendance = [];
+  currentProfileFees = [];
 
   const [resultsData, attData, feesData, posData] = await Promise.all([
     // Parents must only ever see approved (published) results — never drafts
@@ -16595,6 +16388,9 @@ async function selectParentChild(studentId) {
     sb.from('fees').select('*').eq('student_id', studentId).order('created_at', { ascending: false }),
     sb.from('student_positions').select('*').eq('student_id', studentId)
   ]);
+
+  // Another child may have been chosen while these were loading.
+  if (currentParentChildId !== studentId) return;
 
   const results = resultsData.data || [];
   const attendance = attData.data || [];
@@ -16610,59 +16406,46 @@ async function selectParentChild(studentId) {
   currentProfileFees = fees;
 
   // Stats
-  const totalDays = attendance.length;
   const presentDays = attendance.filter(a => a.status === 'present').length;
-  const attPct = totalDays ? Math.round((presentDays / totalDays) * 100) : 0;
-  const scores = results.map(r => r.score).filter(s => s !== null && s !== undefined);
-  const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : '--';
+  const scores = results.map(r => r.score).filter(s => s !== null && s !== undefined).map(Number);
   const totalOwed = fees.filter(f => f.paid !== true).reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
+  document.getElementById('parentStatAttendance').textContent = attendance.length ? Math.round(presentDays / attendance.length * 100) + '%' : '--';
+  document.getElementById('parentStatAvgScore').textContent = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : '--';
+  document.getElementById('parentStatFeeBalance').textContent = feesData.error ? '--' : '₵' + totalOwed.toLocaleString();
 
-  document.getElementById('parentStatAttendance').textContent = attPct + '%';
-  document.getElementById('parentStatAttendance').style.color = attPct >= 80 ? '#10b981' : attPct >= 60 ? '#f59e0b' : '#ef4444';
-  document.getElementById('parentStatAvgScore').textContent = avgScore;
-  document.getElementById('parentStatFeeBalance').textContent = '₵' + totalOwed.toLocaleString();
-  document.getElementById('parentStatFeeBalance').style.color = totalOwed > 0 ? '#ef4444' : '#10b981';
+  const note = text => '<div class="dh-empty">' + text + '</div>';
+  const failed = 'Could not load. Please refresh the page.';
 
-  // Results tab
-  const resultsBody = document.getElementById('parentResultsBody');
-  resultsBody.innerHTML = results.length ? results.map(r => {
-    const grade = r.grade || '--';
-    let gc = '#6b7a99';
-    if (grade === 'A+' || grade === 'A') gc = '#10b981'; else if (grade.startsWith('B')) gc = '#3b82f6'; else if (grade.startsWith('C')) gc = '#f59e0b'; else if (grade === 'F') gc = '#ef4444';
-    return `<tr>
-      <td style="padding:12px 24px;font-weight:600;">${r.subject || '--'}</td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${r.term || '--'}</td>
-      <td style="padding:12px 24px;font-size:16px;font-weight:800;">${r.score ?? '--'}</td>
-      <td style="padding:12px 24px;"><span class="badge" style="background:${gc}20;color:${gc};">${grade}</span></td>
-      <td style="padding:12px 24px;color:${gc};font-weight:600;">${r.remark || calcRemark(parseFloat(r.score) || 0)}</td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="5"><div class="empty-state">No results recorded yet.</div></td></tr>';
+  document.getElementById('parentResultsBody').innerHTML = results.length ? results.map(r => `
+    <tr>
+      <td>${escapeHtml(r.subject || '--')}</td>
+      <td>${escapeHtml([r.term, r.remark || calcRemark(parseFloat(r.score) || 0)].filter(Boolean).join(' · '))}</td>
+      <td style="white-space:nowrap;"><strong>${escapeHtml(r.score ?? '--')}</strong> <span class="dh-note">${escapeHtml(r.grade || '')}</span></td>
+    </tr>`).join('') : '<tr><td colspan="3" class="dh-empty">' + (resultsData.error ? failed : 'No results published yet.') + '</td></tr>';
 
-  // Attendance tab
-  const attBody = document.getElementById('parentAttBody');
-  const colors = { present: '#10b981', absent: '#ef4444', late: '#f59e0b', excused: '#6366f1' };
-  attBody.innerHTML = attendance.length ? attendance.map(a => `<tr>
-    <td style="padding:12px 24px;font-weight:600;">${new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td>
-    <td style="padding:12px 24px;"><span style="background:${colors[a.status] || '#ccc'}20;color:${colors[a.status] || '#ccc'};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;text-transform:capitalize;">${a.status}</span></td>
-  </tr>`).join('') : '<tr><td colspan="2"><div class="empty-state">No attendance records yet.</div></td></tr>';
+  const colors = { present: '#047857', absent: '#b91c1c', late: '#b45309', excused: '#4338ca' };
+  document.getElementById('parentAttBody').innerHTML = attendance.length ? attendance.map(a => `
+    <div class="dh-row">
+      <span>${new Date(a.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+      <strong style="color:${colors[a.status] || 'var(--text-muted)'};text-transform:capitalize;">${escapeHtml(a.status)}</strong>
+    </div>`).join('') : note(attData.error ? failed : 'No attendance records yet.');
 
-  // Fees tab
-  const feesBody = document.getElementById('parentFeesBody');
-  feesBody.innerHTML = fees.length ? fees.map(f => {
-    const paid = f.paid === true, partial = f.paid === 'partial';
-    const c = paid ? '#10b981' : partial ? '#f59e0b' : '#ef4444';
-    const l = paid ? 'Paid' : partial ? 'Partial' : 'Unpaid';
-    return `<tr>
-      <td style="padding:12px 24px;font-weight:600;">${f.category || 'Tuition'}</td>
-      <td style="padding:12px 24px;font-weight:700;">₵${parseFloat(f.amount || 0).toLocaleString()}</td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${f.payment_method || 'Cash'}</td>
-      <td style="padding:12px 24px;"><span class="badge" style="background:${c}20;color:${c};">${l}</span></td>
-      <td style="padding:12px 24px;color:var(--text-muted);">${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td>
-      <td style="padding:12px 24px;">
-        ${(paid || partial) ? `<button onclick="downloadReceiptPDF('${f.id}')" style="font-size:11px;padding:4px 10px;background:rgba(249,115,22,0.1);color:var(--orange);border:none;border-radius:6px;cursor:pointer;font-weight:700;font-family:inherit;">Download</button>` : '--'}
-      </td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="6"><div class="empty-state">No fee records yet.</div></td></tr>';
+  document.getElementById('parentFeesBody').innerHTML = fees.length ? fees.map(f => {
+    const paid = f.paid === true;
+    const detail = [f.payment_method || (paid ? 'Cash' : ''), f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : ''].filter(Boolean).join(' · ');
+    return `
+    <div class="dh-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(f.category || 'Tuition')}</div>
+        <div class="dh-note">${escapeHtml(detail)}</div>
+      </div>
+      <div class="dh-fee-end">
+        <div><strong>₵${(parseFloat(f.amount) || 0).toLocaleString()}</strong>
+        <div class="dh-note" style="color:${paid ? '#047857' : '#b91c1c'};text-align:right;">${paid ? 'Paid' : 'Unpaid'}</div></div>
+        ${paid ? `<button type="button" class="dh-btn" onclick="downloadReceiptPDF('${f.id}')">Receipt</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : note(feesData.error ? failed : 'No fee records yet.');
 
   PayUI.loadParent(child);
   switchParentTab(PayUI.tab || 'results');
@@ -16675,9 +16458,7 @@ function switchParentTab(tab) {
     const btn = document.getElementById('parenttab-' + t);
     if (!panel || !btn) return;
     panel.style.display = t === tab ? 'block' : 'none';
-    btn.style.background = t === tab ? 'var(--white)' : 'transparent';
-    btn.style.color = t === tab ? 'var(--text-main)' : 'var(--text-muted)';
-    btn.style.boxShadow = t === tab ? 'var(--card-shadow)' : 'none';
+    btn.setAttribute('aria-selected', t === tab);
   });
 }
 
@@ -16694,7 +16475,6 @@ function parentPrintFees() { printStudentFees(); }
 // ══════════════════════════════════════════════════
 // ACCOUNTANT DASHBOARD
 // ══════════════════════════════════════════════════
-let acctFeesChartInstance = null;
 
 async function loadAccountantDashboard() {
   if (!currentUserData) return;
@@ -16703,88 +16483,70 @@ async function loadAccountantDashboard() {
   const name = (currentUserData.full_name || currentUserData.email || 'there').split(' ')[0];
   document.getElementById('acctWelcomeMsg').textContent = greeting + ', ' + name;
 
-  const { data: fees } = await sb.from('fees').select('*, students(full_name, class)')
-    .eq('school_id', currentUserData.school_id)
-    .order('created_at', { ascending: false });
+  const canView = hasPermission('view_fees');
+  const show = (id, visible) => { document.getElementById(id).style.display = visible ? '' : 'none'; };
+  show('acctBtnRecord', canView && hasPermission('record_payments'));
+  show('acctBtnFees', canView);
+  show('acctBtnOnline', canView);
+  show('acctBtnReport', hasPermission('view_financial_reports'));
+  show('acctData', canView);
+  show('acctNoAccess', !canView);
+  if (!canView) return;
 
-  const list = fees || [];
-  const paid = list.filter(f => f.paid === true);
-  const partial = list.filter(f => f.paid === 'partial');
-  const unpaid = list.filter(f => f.paid === false || f.paid === 'false' || !f.paid);
-
-  const totalCollected = paid.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0)
-    + partial.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const totalOutstanding = unpaid.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0)
-    + partial.reduce((s, f) => s + Math.max(0, (parseFloat(f.total_amount) || 0) - (parseFloat(f.amount) || 0)), 0);
-
-  document.getElementById('acctStatCollected').textContent = '₵' + totalCollected.toLocaleString();
-  document.getElementById('acctStatOutstanding').textContent = '₵' + totalOutstanding.toLocaleString();
-  document.getElementById('acctStatRecords').textContent = list.length;
-  document.getElementById('acctStatOverdue').textContent = unpaid.length;
-  document.getElementById('acctDashLastUpdated').textContent = 'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-
-  // Donut chart
-  const canvas = document.getElementById('acctFeesChart');
-  if (canvas) {
-    const paidSum = paid.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-    const partialSum = partial.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-    const unpaidSum = unpaid.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-    const total = paidSum + partialSum + unpaidSum;
-
-    if (acctFeesChartInstance) { acctFeesChartInstance.destroy(); acctFeesChartInstance = null; }
-    acctFeesChartInstance = new Chart(canvas, {
-      type: 'doughnut',
-      data: {
-        labels: ['Paid', 'Partial', 'Unpaid'],
-        datasets: [{ data: [paidSum, partialSum, unpaidSum], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], borderWidth: 0, hoverOffset: 4 }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
-    });
-
-    const legend = document.getElementById('acctFeesChartLegend');
-    const items = [
-      { label: 'Paid', value: paidSum, color: '#10b981' },
-      { label: 'Partial', value: partialSum, color: '#f59e0b' },
-      { label: 'Unpaid', value: unpaidSum, color: '#ef4444' }
-    ];
-    legend.innerHTML = items.map(item => `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:${item.color};flex-shrink:0;"></div>
-          <span style="font-size:13px;color:var(--text-muted);">${item.label}</span>
-        </div>
-        <div>
-          <span style="font-size:13px;font-weight:700;color:var(--text-main);">₵${item.value.toLocaleString()}</span>
-          ${total > 0 ? '<span style="font-size:11px;color:var(--text-muted);margin-left:4px;">' + Math.round(item.value / total * 100) + '%</span>' : ''}
-        </div>
-      </div>`).join('');
+  const { data: fees, error } = await fetchAllRows(() => sb.from('fees').select('*, students(full_name, class)')
+    .eq('school_id', currentUserData.school_id));
+  if (error) {
+    // Never show partial totals as if they were complete.
+    ['acctStatToday', 'acctStatMonth', 'acctStatOutstanding', 'acctStatOwing'].forEach(id => document.getElementById(id).textContent = '--');
+    const failed = '<div class="dh-empty">Could not load fee records. Please try again.</div>';
+    document.getElementById('acctFeeSummary').innerHTML = failed;
+    document.getElementById('acctOwingList').innerHTML = failed;
+    document.getElementById('acctRecentPaymentsBody').innerHTML = '<tr><td colspan="3" class="dh-empty">Could not load payments.</td></tr>';
+    return;
   }
 
-  // Overdue students table
-  const overdueBody = document.getElementById('acctOverdueBody');
-  const overdueList = unpaid.concat(partial).slice(0, 8);
-  overdueBody.innerHTML = overdueList.length ? overdueList.map(f => {
-    const partialF = f.paid === 'partial';
-    return `<tr>
-      <td style="padding:10px 14px;font-weight:600;">${f.students?.full_name || '--'}</td>
-      <td style="padding:10px 14px;color:var(--text-muted);">${f.students?.class || '--'}</td>
-      <td style="padding:10px 14px;">${f.category || 'Tuition'}</td>
-      <td style="padding:10px 14px;font-weight:700;color:#ef4444;">₵${parseFloat(f.amount || 0).toLocaleString()}</td>
-      <td style="padding:10px 14px;"><span class="badge" style="background:${partialF ? '#fef3c7' : '#fee2e2'};color:${partialF ? '#92400e' : '#991b1b'};">${partialF ? 'Partial' : 'Unpaid'}</span></td>
-    </tr>`;
-  }).join('') : '<tr><td colspan="5"><div class="empty-state">No outstanding balances. Great work!</div></td></tr>';
+  const amount = f => parseFloat(f.amount) || 0;
+  const sum = rows => rows.reduce((t, f) => t + amount(f), 0);
+  const money = v => '₵' + v.toLocaleString();
+  const paid = fees.filter(f => f.paid === true);
+  const unpaid = fees.filter(f => f.paid !== true);
+  const today = now.toISOString().split('T')[0];
 
-  // Recent payments table
-  const recentBody = document.getElementById('acctRecentPaymentsBody');
-  const recentPaid = paid.slice(0, 8);
-  recentBody.innerHTML = recentPaid.length ? recentPaid.map(f => `
+  // One line per student, largest balance first.
+  const owing = new Map();
+  unpaid.forEach(f => {
+    const key = f.student_id || f.id;
+    const row = owing.get(key) || { name: f.students?.full_name || '--', cls: f.students?.class || '--', total: 0 };
+    row.total += amount(f);
+    owing.set(key, row);
+  });
+
+  document.getElementById('acctStatToday').textContent = money(sum(paid.filter(f => (f.payment_date || '').slice(0, 10) === today)));
+  document.getElementById('acctStatMonth').textContent = money(sum(paid.filter(f => (f.payment_date || '').slice(0, 7) === today.slice(0, 7))));
+  document.getElementById('acctStatOutstanding').textContent = money(sum(unpaid));
+  document.getElementById('acctStatOwing').textContent = owing.size.toLocaleString();
+  document.getElementById('acctDashLastUpdated').textContent = 'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  renderFeeSummary(fees, 'acctFeeSummary');
+
+  const largest = [...owing.values()].sort((a, b) => b.total - a.total).slice(0, 6);
+  document.getElementById('acctOwingList').innerHTML = largest.length ? largest.map(r => `
+    <div class="dh-row">
+      <div>
+        <div class="dh-clip" style="font-weight:600;">${escapeHtml(r.name)}</div>
+        <div class="dh-clip dh-note">${escapeHtml(r.cls)}</div>
+      </div>
+      <strong>${money(r.total)}</strong>
+    </div>`).join('') : '<div class="dh-empty">No outstanding balances.</div>';
+
+  const stamp = f => f.payment_date || f.created_at || '';
+  const recent = [...paid].sort((a, b) => stamp(b).localeCompare(stamp(a))).slice(0, 8);
+  document.getElementById('acctRecentPaymentsBody').innerHTML = recent.length ? recent.map(f => `
     <tr>
-      <td style="padding:10px 14px;font-weight:600;">${f.students?.full_name || '--'}</td>
-      <td style="padding:10px 14px;">${f.category || 'Tuition'}</td>
-      <td style="padding:10px 14px;font-weight:700;color:#10b981;">₵${parseFloat(f.amount || 0).toLocaleString()}</td>
-      <td style="padding:10px 14px;color:var(--text-muted);">${f.payment_method || 'Cash'}</td>
-      <td class="hide-mobile" style="padding:10px 14px;color:var(--text-muted);">${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td>
-    </tr>`).join('') : '<tr><td colspan="5"><div class="empty-state">No payments recorded yet.</div></td></tr>';
+      <td>${escapeHtml(f.students?.full_name || '--')}</td>
+      <td>${escapeHtml([f.category || 'Tuition', f.payment_method || 'Cash', f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : ''].filter(Boolean).join(' · '))}</td>
+      <td style="font-weight:700;white-space:nowrap;">${money(amount(f))}</td>
+    </tr>`).join('') : '<tr><td colspan="3" class="dh-empty">No payments recorded yet.</td></tr>';
 }
 
 async function loadTeacherDashboard() {
@@ -16797,148 +16559,105 @@ async function loadTeacherDashboard() {
   const showResults = hasPermission('enter_results') || hasPermission('edit_results_before_approval') || hasPermission('review_results') || hasPermission('approve_results');
   const showTimetable = hasPermission('view_timetable');
   [['teacherActionMarkAtt', showAtt], ['teacherActionEnterResults', showResults], ['teacherActionTimetable', showTimetable],
-   ['teacherAttSection', showAtt], ['teacherResultsSection', showResults]].forEach(([id, show]) => {
+   ['teacherAttSection', showAtt], ['teacherAttFigure', showAtt], ['teacherResultsSection', showResults]].forEach(([id, show]) => {
     const el = document.getElementById(id);
     if (el) el.style.display = show ? '' : 'none';
   });
 
+  document.getElementById('teacherAttFigure').parentElement.classList.toggle('dh-three', !showAtt);
+
   const subjects = window.teacherSubjects || [];
   const classes  = window.teacherClasses  || [];
+  const sid = currentUserData.school_id;
   const now = new Date();
   const today = now.toISOString().split('T')[0];
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
   const name = (currentUserData.full_name || currentUserData.email || 'Teacher').split(' ')[0];
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const empty = text => '<div class="dh-empty">' + text + '</div>';
 
-  // Welcome
-  const wm = document.getElementById('teacherWelcomeMsg');
-  const ws = document.getElementById('teacherWelcomeSub');
-  if (wm) wm.textContent = greeting + ', ' + name;
-  if (ws) ws.textContent = 'Here is your summary for today, ' + today.split('-').reverse().join('/') + '.';
+  set('teacherWelcomeMsg', greeting + ', ' + name);
+  set('teacherWelcomeSub', 'Here is your summary for today, ' + today.split('-').reverse().join('/') + '.');
+  set('teacherStatSubjects', subjects.length);
+  set('teacherStatClasses', classes.length);
 
-  // Stat cards
-  const subEl  = document.getElementById('teacherStatSubjects');
-  const clsEl  = document.getElementById('teacherStatClasses');
-  if (subEl) subEl.textContent = subjects.length || '--';
-  if (clsEl) clsEl.textContent = classes.length || '--';
-
-  // Fetch students count for teacher's classes
-  if (classes.length) {
-    const { count } = await sb.from('students')
-      .select('*', { count: 'exact', head: true })
-      .eq('school_id', currentUserData.school_id)
-      .in('class', classes);
-    const stEl = document.getElementById('teacherStatStudents');
-    if (stEl) stEl.textContent = count || 0;
-  } else {
-    const stEl = document.getElementById('teacherStatStudents');
-    if (stEl) stEl.textContent = '0';
-  }
-
-  // Today's attendance count
-  if (classes.length) {
-    const { count: attCount } = await sb.from('attendance')
-      .select('*', { count: 'exact', head: true })
-      .eq('school_id', currentUserData.school_id)
-      .eq('date', today)
-      .in('students.class', classes);
-    const attEl = document.getElementById('teacherStatAttToday');
-    if (attEl) attEl.textContent = attCount || 0;
-  } else {
-    const attEl = document.getElementById('teacherStatAttToday');
-    if (attEl) attEl.textContent = '0';
-  }
-
-  // My Classes & Subjects panel
+  // My classes
   const clsList = document.getElementById('teacherClassesList');
-  if (clsList) {
-    if (!classes.length && !subjects.length) {
-      clsList.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No classes or subjects assigned yet. Contact your admin.</div>';
+  const subjectText = subjects.join(', ') || 'No subjects assigned';
+  clsList.innerHTML = classes.length ? classes.map(cls => `
+    <div class="dh-row">
+      <div>
+        <div style="font-weight:600;">${escapeHtml(cls)}</div>
+        <div class="dh-note">${escapeHtml(subjectText)}</div>
+      </div>
+      ${showAtt ? `<button type="button" class="dh-btn" data-cls="${escapeHtml(cls)}" onclick="openClassAttendance(this.dataset.cls)">Attendance</button>` : ''}
+    </div>`).join('') : empty('No classes assigned yet. Contact your school administrator.');
+
+  // Students in my classes
+  if (classes.length) {
+    const { count, error } = await sb.from('students').select('*', { count: 'exact', head: true }).eq('school_id', sid).in('class', classes);
+    set('teacherStatStudents', error ? '--' : (count || 0).toLocaleString());
+  } else {
+    set('teacherStatStudents', '0');
+  }
+
+  // Today's attendance for my classes
+  if (showAtt) {
+    const summary = document.getElementById('teacherAttSummary');
+    const { data, error } = classes.length
+      ? await fetchAllRows(() => sb.from('attendance').select('status, students!inner(class)').eq('school_id', sid).eq('date', today).in('students.class', classes))
+      : { data: [], error: null };
+    const count = status => data.filter(a => a.status === status).length;
+    if (error) {
+      set('teacherStatAttToday', '--');
+      summary.innerHTML = empty('Could not load attendance. Please try again.');
+    } else if (!data.length) {
+      set('teacherStatAttToday', '0');
+      summary.innerHTML = empty(classes.length ? 'Not marked yet today.' : 'No classes assigned.');
     } else {
-      clsList.innerHTML = classes.map(cls => {
-        const clsSubjects = subjects.join(', ') || 'All subjects';
-        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--off-white);border-radius:var(--radius-sm);border:1px solid var(--border);">
-          <div>
-            <div style="font-weight:700;font-size:13px;color:var(--text-main);">${cls}</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${clsSubjects}</div>
-          </div>
-          <button onclick="navigate('attendance',document.getElementById('nav-attendance'));setTimeout(()=>{document.getElementById('attClassFilter').value='${cls}';loadAttendanceStudents();},400)"
-            style="padding:5px 12px;background:rgba(249,115,22,0.1);color:var(--orange);border:none;border-radius:6px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">
-            Attend
-          </button>
-        </div>`;
-      }).join('') || '<div style="color:var(--text-muted);font-size:13px;">No classes assigned.</div>';
+      set('teacherStatAttToday', count('present').toLocaleString());
+      const pct = Math.round(count('present') / data.length * 100);
+      summary.innerHTML = `
+        <div><span class="dh-rate">${pct}%</span> <span class="dh-note">present of ${data.length.toLocaleString()} marked</span></div>
+        <div class="dh-bar"><span style="width:${pct}%"></span></div>
+        ${['present', 'absent', 'late', 'excused'].map(st => `<div class="dh-row"><span style="text-transform:capitalize;">${st}</span><strong>${count(st).toLocaleString()}</strong></div>`).join('')}`;
     }
   }
 
-  // Recent results by this teacher
-  if (subjects.length) {
-    const { data: recentRes } = await sb.from('results')
-      .select('*, students(full_name)')
-      .eq('school_id', currentUserData.school_id)
-      .in('subject', subjects)
-      .order('created_at', { ascending: false })
-      .limit(8);
-
+  // Recent results: my subjects, in my classes only
+  if (showResults) {
     const tbody = document.getElementById('teacherRecentResults');
-    if (tbody) {
-      if (!recentRes || !recentRes.length) {
-        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">No results entered yet.</div></td></tr>';
-      } else {
-        const gradeColors = { 'A+':'#059669','A':'#10b981','B+':'#3b82f6','B':'#60a5fa','C+':'#f59e0b','C':'#fbbf24','D+':'#f97316','D':'#fb923c','F':'#ef4444' };
-        tbody.innerHTML = recentRes.map(r => {
-          const gc = gradeColors[r.grade] || '#6b7a99';
-          return `<tr>
-            <td style="padding:10px 14px;font-weight:600;">${r.students?.full_name || '--'}</td>
-            <td style="padding:10px 14px;color:var(--text-muted);">${r.subject || '--'}</td>
-            <td style="padding:10px 14px;font-weight:700;">${r.score ?? '--'}</td>
-            <td style="padding:10px 14px;"><span style="background:${gc}20;color:${gc};padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;">${r.grade || '--'}</span></td>
-            <td style="padding:10px 14px;color:var(--text-muted);font-size:12px;">${r.term || '--'}</td>
-          </tr>`;
-        }).join('');
-      }
-    }
-  }
-
-  // Today's attendance summary per class
-  const attSummary = document.getElementById('teacherAttSummary');
-  if (attSummary && classes.length) {
-    const { data: todayAtt } = await sb.from('attendance')
-      .select('status, students(class)')
-      .eq('school_id', currentUserData.school_id)
-      .eq('date', today);
-
-    const myAtt = (todayAtt || []).filter(a => classes.includes(a.students?.class));
-    if (myAtt.length) {
-      const present = myAtt.filter(a => a.status === 'present').length;
-      const absent  = myAtt.filter(a => a.status === 'absent').length;
-      const late    = myAtt.filter(a => a.status === 'late').length;
-      const excused = myAtt.filter(a => a.status === 'excused').length;
-      const pct = Math.round((present / myAtt.length) * 100);
-      attSummary.innerHTML = `
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);">
-          <div style="font-size:22px;font-weight:800;color:#10b981;">${pct}%</div>
-          <div style="font-size:12px;color:var(--text-muted);">Rate</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#10b981;">${present}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Present</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#ef4444;">${absent}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Absent</div>
-        </div>
-        <div style="text-align:center;padding:14px;border-radius:var(--radius-sm);background:var(--off-white);border:1px solid var(--border);">
-          <div style="font-size:22px;font-weight:800;color:#f59e0b;">${late}</div>
-          <div style="font-size:12px;color:var(--text-muted);">Late</div>
-        </div>`;
+    const message = text => { tbody.innerHTML = '<tr><td colspan="3" class="dh-empty">' + text + '</td></tr>'; };
+    if (!subjects.length || !classes.length) {
+      message('No classes and subjects assigned yet.');
     } else {
-      attSummary.innerHTML = '<div style="color:var(--text-muted);font-size:13px;grid-column:1/-1;padding:12px 0;">No attendance marked today. <button onclick="navigate(&quot;attendance&quot;,document.getElementById(&quot;nav-attendance&quot;))" style="color:var(--orange);background:none;border:none;cursor:pointer;font-weight:600;font-family:inherit;font-size:13px;">Mark now</button></div>';
+      const { data, error } = await sb.from('results')
+        .select('*, students!inner(full_name, class)')
+        .eq('school_id', sid)
+        .in('subject', subjects)
+        .in('students.class', classes)
+        .order('created_at', { ascending: false })
+        .limit(8);
+      if (error) message('Could not load results. Please try again.');
+      else if (!data?.length) message('No results entered yet.');
+      else tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${escapeHtml(r.students?.full_name || '--')}</td>
+          <td>${escapeHtml([r.subject, r.students?.class, r.term].filter(Boolean).join(' · '))}</td>
+          <td style="white-space:nowrap;"><strong>${escapeHtml(r.score ?? '--')}</strong> <span class="dh-note">${escapeHtml(r.grade || '')}</span></td>
+        </tr>`).join('');
     }
   }
 
-  // Last updated
-  const lu = document.getElementById('teacherDashLastUpdated');
-  if (lu) lu.textContent = 'Updated ' + now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  set('teacherDashLastUpdated', 'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+}
+
+function openClassAttendance(cls) {
+  navigate('attendance', document.getElementById('nav-attendance'));
+  setTimeout(() => {
+    document.getElementById('attClassFilter').value = cls;
+    loadAttendanceStudents();
+  }, 400);
 }
 
 // ══════════════════════════════════════════════════
@@ -19054,8 +18773,6 @@ function saDestroyChart(name) { if (saCharts[name]) { saCharts[name].destroy(); 
 // ── Session bootstrap ───────────────────────────────────────────────────
 async function setupSuperAdminSession(userData) {
   const name = userData.full_name || userData.email;
-  document.getElementById('userName').textContent = name;
-  document.getElementById('userRole').textContent = 'super admin';
   document.getElementById('gtnProfileName').textContent = name;
   document.getElementById('gtnDropdownName').textContent = name;
   document.getElementById('gtnDropdownRole').textContent = 'super admin';
@@ -19130,105 +18847,68 @@ async function saFetchAllSchools(force) {
 // OVERVIEW
 // ══════════════════════════════════════════════════
 async function loadSaOverview() {
-  const grid = document.getElementById('saStatsGrid');
-  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:13px;padding:24px;">Loading platform statistics…</div>';
+  const now = new Date();
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const rows = list => list.map(([label, value]) => `<div class="dh-row"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+  const num = v => (Number(v) || 0).toLocaleString();
 
-  const [{ data: totalsRows, error: totalsErr }, { data: payments }, { count: pendingSupport }] = await Promise.all([
+  const [totals, payments, subs, support, storage] = await Promise.all([
     sb.rpc('get_platform_totals'),
-    sb.from('subscription_payments').select('amount, plan, status, paid_at'),
-    sb.from('support_requests').select('*', { count: 'exact', head: true }).eq('status', 'open').then(r => r).catch(() => ({ count: null }))
+    fetchAllRows(() => sb.from('subscription_payments').select('amount, status, paid_at').eq('status', 'success')),
+    sb.from('subscriptions').select('*', { count: 'exact', head: true }).in('status', ['active', 'trial']).gte('current_period_end', now.toISOString()),
+    sb.from('support_requests').select('*', { count: 'exact', head: true }).eq('status', 'open'),
+    sb.rpc('get_platform_storage_totals')
   ]);
 
-  if (totalsErr) {
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#ef4444;font-size:13px;padding:24px;">Could not load platform totals (${totalsErr.message}). Make sure superadmin_schema.sql has been run in Supabase.</div>`;
-    return;
-  }
+  // A figure that failed to load shows "--", never zero.
+  const t = totals.error ? null : (totals.data && totals.data[0]) || {};
+  const failed = [totals, payments, subs, support, storage].some(r => r.error);
+  const errorBox = document.getElementById('saDashError');
+  errorBox.style.display = failed ? '' : 'none';
+  errorBox.textContent = failed ? 'Some figures could not be loaded. Please refresh the page.' : '';
 
-  const t = (totalsRows && totalsRows[0]) || {};
-  const successPayments = (payments || []).filter(p => p.status === 'success');
-  const now = new Date();
-  const monthRevenue = successPayments.filter(p => { const d = new Date(p.paid_at); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
-  const yearRevenue = successPayments.filter(p => new Date(p.paid_at).getFullYear() === now.getFullYear()).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+  set('saStatSchools', t ? num(t.total_schools) : '--');
+  set('saStatSubs', subs.error ? '--' : num(subs.count));
 
-  const { count: activeSubsCount } = await sb.from('subscriptions').select('*', { count: 'exact', head: true }).in('status', ['active', 'trial']).gte('current_period_end', now.toISOString());
+  const paid = payments.data || [];
+  const sumFor = test => paid.filter(p => p.paid_at && test(new Date(p.paid_at))).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+  const inMonth = d => x => x.getMonth() === d.getMonth() && x.getFullYear() === d.getFullYear();
+  set('saStatMonth', payments.error ? '--' : saFmtMoney(sumFor(inMonth(now))));
+  set('saStatYear', payments.error ? '--' : saFmtMoney(sumFor(x => x.getFullYear() === now.getFullYear())));
 
-  // Storage total (best-effort — sums across the buckets this app actually uses)
-  let storageTotalBytes = 0;
-  try {
-    const { data: storageRows } = await sb.rpc('get_platform_storage_totals');
-    storageTotalBytes = (storageRows || []).reduce((s, r) => s + (parseFloat(r.total_bytes) || 0), 0);
-  } catch (e) { /* RPC not migrated yet */ }
+  const statuses = [['Active', 'active_schools'], ['Trial', 'trial_schools'], ['Expired', 'expired_schools'], ['Suspended', 'suspended_schools']];
+  document.getElementById('saStatusList').innerHTML = rows(statuses.map(([label, key]) => [label, t ? num(t[key]) : '--']));
+  document.getElementById('saPeopleList').innerHTML = rows([
+    ['Students', 'total_students'], ['Teachers', 'total_teachers'], ['Parents', 'total_parents'], ['School administrators', 'total_admins']
+  ].map(([label, key]) => [label, t ? num(t[key]) : '--']));
+  document.getElementById('saOpsList').innerHTML = rows([
+    ['Open support requests', support.error ? '--' : num(support.count)],
+    ['Storage used', storage.error ? '--' : saFmtBytes((storage.data || []).reduce((s, r) => s + (parseFloat(r.total_bytes) || 0), 0))]
+  ]);
+  set('saDashLastUpdated', 'Updated ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
 
-  const cards = [
-    { label: 'Total Registered Schools', value: t.total_schools ?? 0, icon: 'navy' },
-    { label: 'Active Schools', value: t.active_schools ?? 0, color: '#10b981' },
-    { label: 'Trial Schools', value: t.trial_schools ?? 0, color: '#3b82f6' },
-    { label: 'Expired Schools', value: t.expired_schools ?? 0, color: '#ef4444' },
-    { label: 'Suspended Schools', value: t.suspended_schools ?? 0, color: '#f59e0b' },
-    { label: 'Total Students', value: t.total_students ?? 0 },
-    { label: 'Total Teachers', value: t.total_teachers ?? 0 },
-    { label: 'Total Parents', value: t.total_parents ?? 0 },
-    { label: 'Total School Administrators', value: t.total_admins ?? 0 },
-    { label: 'Monthly Revenue', value: saFmtMoney(monthRevenue), color: '#10b981' },
-    { label: 'Annual Revenue', value: saFmtMoney(yearRevenue), color: '#10b981' },
-    { label: 'Active Subscriptions', value: activeSubsCount ?? 0 },
-    { label: 'Total Storage Used', value: saFmtBytes(storageTotalBytes) },
-    { label: 'Pending Support Requests', value: pendingSupport ?? '—', color: '#f59e0b' }
-  ];
-
-  grid.innerHTML = cards.map(c => `
-    <div class="stat-card">
-      <div style="flex:1;">
-        <div class="stat-value" style="${c.color ? 'color:' + c.color + ';' : ''}font-size:22px;">${c.value}</div>
-        <div class="stat-label">${c.label}</div>
-      </div>
-    </div>`).join('');
-
-  // Status donut
-  saDestroyChart('status');
-  const statusCanvas = document.getElementById('saStatusChart');
-  if (statusCanvas) {
-    const vals = [t.active_schools || 0, t.trial_schools || 0, t.expired_schools || 0, t.suspended_schools || 0];
-    saCharts.status = new Chart(statusCanvas, {
-      type: 'doughnut',
-      data: { labels: ['Active', 'Trial', 'Expired', 'Suspended'], datasets: [{ data: vals, backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#f59e0b'], borderWidth: 0 }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
-    });
-    const legend = document.getElementById('saStatusLegend');
-    const items = [['Active', vals[0], '#10b981'], ['Trial', vals[1], '#3b82f6'], ['Expired', vals[2], '#ef4444'], ['Suspended', vals[3], '#f59e0b']];
-    legend.innerHTML = items.map(([l, v, c]) => `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block;"></span><span style="font-size:13px;color:var(--text-muted);">${l}</span></div><strong style="font-size:13px;">${v}</strong></div>`).join('');
-  }
-
-  // Mini revenue trend (last 6 months)
   saDestroyChart('miniRevenue');
-  const miniCanvas = document.getElementById('saMiniRevenueChart');
-  if (miniCanvas) {
-    const months = []; const vals = [];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push(d.toLocaleDateString('en-GB', { month: 'short' }));
-      const sum = successPayments.filter(p => { const pd = new Date(p.paid_at); return pd.getMonth() === d.getMonth() && pd.getFullYear() === d.getFullYear(); }).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
-      vals.push(sum);
-    }
-    saCharts.miniRevenue = new Chart(miniCanvas, {
-      type: 'line',
-      data: { labels: months, datasets: [{ data: vals, borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', fill: true, tension: 0.35, pointRadius: 3 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₵' + v } } } }
+  const canvas = document.getElementById('saMiniRevenueChart');
+  if (canvas && !payments.error) {
+    const months = [...Array(6)].map((_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
+    saCharts.miniRevenue = new Chart(canvas, {
+      type: 'bar',
+      data: { labels: months.map(d => d.toLocaleDateString('en-GB', { month: 'short' })), datasets: [{ data: months.map(d => sumFor(inMonth(d))), backgroundColor: '#0f1f3d', borderRadius: 3, maxBarThickness: 36 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, suggestedMax: 100, ticks: { precision: 0, callback: v => '₵' + v.toLocaleString() } } } }
     });
   }
 
   // Recent platform activity (global audit_logs, latest 8)
-  try {
-    const { data: recent } = await sb.from('audit_logs').select('*, schools(name)').order('created_at', { ascending: false }).limit(8);
-    const body = document.getElementById('saRecentActivityBody');
-    body.innerHTML = (recent && recent.length) ? recent.map(l => `
+  const { data: recent, error: recentErr } = await sb.from('audit_logs').select('*, schools(name)').order('created_at', { ascending: false }).limit(8);
+  const message = text => '<tr><td colspan="3" class="dh-empty">' + text + '</td></tr>';
+  document.getElementById('saRecentActivityBody').innerHTML = recentErr ? message('Could not load activity.')
+    : !recent?.length ? message('No activity recorded yet.')
+    : recent.map(l => `
       <tr>
-        <td>${new Date(l.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-        <td>${escapeHtml(l.schools?.name || '--')}</td>
-        <td><span class="badge" style="background:rgba(15,31,61,0.08);color:var(--navy);">${escapeHtml(l.action || '--')}</span></td>
-        <td style="color:var(--text-muted);font-size:12px;">${escapeHtml(l.details || '--')}</td>
-      </tr>`).join('') : '<tr><td colspan="4"><div class="empty-state">No activity recorded yet.</div></td></tr>';
-  } catch (e) { /* ignore */ }
+        <td>${escapeHtml(l.schools?.name || 'Platform')}</td>
+        <td><strong>${escapeHtml(l.action || '--')}</strong><div class="dh-note">${escapeHtml(l.details || '')}</div></td>
+        <td class="dh-note" style="white-space:nowrap;">${new Date(l.created_at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+      </tr>`).join('');
 }
 
 // ══════════════════════════════════════════════════
