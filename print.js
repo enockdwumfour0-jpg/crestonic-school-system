@@ -181,6 +181,14 @@ async function printReportCard() {
   const latest = periodList[periodList.length - 1];
   const singleTerm = selectedTerm || (periodList.length === 1 ? periodList[0].term : '');
 
+  const html = reportCardPage({ s, selectedTerm, periodList, latest, singleTerm, rankById, attendance, fees,
+    comment: getComment(s.id, singleTerm) || {} });
+  await pdPrint(html, w);
+}
+
+// Builds the printed page from the card's data, in the school's chosen design.
+function reportCardPage(m) {
+  const { s, selectedTerm, periodList, latest, rankById, attendance, fees } = m;
   const stageKey = getStageKeyForClass(s.class);
   const components = (schoolAssessmentConfig || []).length > 1 ? schoolAssessmentConfig : [];
 
@@ -218,13 +226,19 @@ async function printReportCard() {
   const rate = attendance.length ? Math.round(count('present') / attendance.length * 100) + '%' : '--';
   const paid = pdSum(fees.filter(f => f.paid === true));
   const owed = pdSum(fees.filter(f => f.paid !== true && f.paid !== 'partial'));
-  const comment = getComment(s.id, singleTerm) || {};
+  const comment = m.comment || {};
   const grades = [...getActiveGrades(stageKey)].sort((a, b) => b.min_score - a.min_score);
   const info = (label, value) => `<div><small>${label}</small><strong>${pdText(value)}</strong></div>`;
   const kv = rows => `<table class="kv"><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="r">${r[1]}</td></tr>`).join('')}</tbody></table>`;
 
-  const body = `
-    ${pdHeader('Terminal Report', [selectedTerm || 'All Terms', latest.year].filter(Boolean).join(' · '))}
+  const design = m.design || currentBranding?.report_card_design || 'classic';
+  const subtitle = [selectedTerm || 'All Terms', latest.year].filter(Boolean).join(' · ');
+  const header = design === 'modern' ? rcModernHeader('Terminal Report', subtitle)
+    : design === 'traditional' ? rcTraditionalHeader('Terminal Report', subtitle)
+    : pdHeader('Terminal Report', subtitle);
+  const body = `<div class="rc rc-${pdEsc(design)}">
+    <style>${rcStyles()}</style>
+    ${header}
     <div class="box" style="display:flex;gap:14px;align-items:center;">
       ${s.photo_url ? `<img src="${pdEsc(s.photo_url)}" alt="" style="width:70px;height:82px;object-fit:cover;flex-shrink:0;" />` : ''}
       <div class="info" style="flex:1;">
@@ -242,9 +256,77 @@ async function printReportCard() {
     <h2>Head Teacher's Comment</h2><div class="box" style="min-height:42px;">${pdEsc(comment.head_comment || '')}</div>
     <p class="note" style="margin-top:10px;"><strong>Grading:</strong> ${grades.map(g => `${pdEsc(g.grade)} ${g.min_score}–${g.max_score} (${pdEsc(g.remark)})`).join(', ')}</p>
     ${pdSignatures(["Class Teacher's Signature", "Head Teacher's Signature"])}
-    ${pdFooter()}`;
+    ${pdFooter()}</div>`;
 
-  await pdPrint(pdPage(`${s.full_name} - Report Card`, body, { landscape: components.length > 3 }), w);
+  return pdPage(`${s.full_name} - Report Card`, body, { landscape: components.length > 3 });
+}
+
+// Sample card shown beside the design choice in School Branding.
+function reportCardPreviewHTML(design) {
+  const names = ['English Language', 'Mathematics', 'Integrated Science', 'Social Studies', 'ICT', 'Creative Arts'];
+  const rows = names.map((subject, i) => ({ id: 'p' + i, subject, score: 88 - i * 6, term: 'Term 1' }));
+  const parts = (schoolAssessmentConfig || []).length > 1 ? schoolAssessmentConfig : [];
+  rows.forEach(r => { r.component_scores = parts.map(c => c.name + ':' + Math.round(r.score * c.weight / 100)).join('|'); });
+  const period = { term: 'Term 1', year: getCurrentAcademicYear(), rows };
+  return reportCardPage({
+    design,
+    s: { full_name: 'Ama Serwaa Boateng', class: 'Class 6', admission_no: 'ADM-2026-014', gender: 'Female' },
+    selectedTerm: 'Term 1', periodList: [period], latest: period,
+    rankById: Object.fromEntries(rows.map((r, i) => [r.id, { subject_position: i + 1, class_position: 2 }])),
+    attendance: [{ status: 'present' }, { status: 'present' }, { status: 'late' }], fees: [],
+    comment: { teacher_comment: 'A diligent and attentive pupil.', head_comment: 'Very good work. Keep it up.' }
+  });
+}
+
+function rcStyles() {
+  const b = currentBranding || {};
+  const accent = pdColor(b.primary_color, '#f97316');
+  const ink = pdColor(b.secondary_color, '#0f1f3d');
+  return `
+  .pd .rc-head-m{display:flex;align-items:center;gap:14px;background:${ink};color:#fff;padding:16px 18px;border-bottom:7px solid ${accent};border-radius:0 28px 0 28px;margin-bottom:14px;}
+  .pd .rc-head-m img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;}
+  .pd .rc-head-m .n{font-size:21px;font-weight:800;text-transform:uppercase;line-height:1.2;}
+  .pd .rc-head-m .s{font-size:10px;opacity:.85;}
+  .pd .rc-head-m .t{margin-left:auto;text-align:right;font-size:11px;}
+  .pd .rc-head-m .t b{display:block;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;background:${accent};padding:3px 10px;border-radius:12px;margin-bottom:4px;}
+  .pd .rc-modern h2{background:${ink};color:#fff;padding:4px 10px;border-left:8px solid ${accent};}
+  .pd .rc-modern th{background:${accent};color:#fff;border-color:${accent};}
+  .pd .rc-modern td{border-color:#dde1ea;}
+  .pd .rc-modern tbody tr:nth-child(even) td{background:#f5f6fa;}
+  .pd .rc-modern .box{border-radius:8px;border-color:#dde1ea;}
+  .pd .rc-traditional{border:3px double #111;padding:14px;font-family:'Times New Roman',Times,serif;font-size:13px;color:#000;}
+  .pd .rc-head-t{text-align:center;margin-bottom:12px;}
+  .pd .rc-head-t img{width:70px;height:70px;object-fit:contain;}
+  .pd .rc-head-t .n{font-size:24px;font-weight:700;text-transform:uppercase;}
+  .pd .rc-head-t .t{display:inline-block;margin-top:8px;border:1.5px solid #000;padding:3px 22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+  .pd .rc-traditional th,.pd .rc-traditional td,.pd .rc-traditional .box{border-color:#000;}
+  .pd .rc-traditional th{background:#fff;color:#000;}
+  .pd .rc-traditional h2{color:#000;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;}
+  .pd .rc-traditional .total td{background:#eee;}`;
+}
+
+function rcContact(b) {
+  return [b.address, b.phone, b.email].filter(Boolean).map(pdEsc).join(' &middot; ');
+}
+
+function rcModernHeader(title, subtitle) {
+  const b = currentBranding || BRANDING_DEFAULTS;
+  return `<div class="rc-head-m">
+    ${b.logo_url ? `<img src="${pdEsc(b.logo_url)}" alt="" />` : ''}
+    <div><div class="n">${pdEsc(previewSchoolName(b))}</div><div class="s">${pdEsc(b.motto || '')}</div><div class="s">${rcContact(b)}</div></div>
+    <div class="t"><b>${pdEsc(title)}</b>${pdEsc(subtitle)}</div>
+  </div>`;
+}
+
+function rcTraditionalHeader(title, subtitle) {
+  const b = currentBranding || BRANDING_DEFAULTS;
+  return `<div class="rc-head-t">
+    ${b.logo_url ? `<img src="${pdEsc(b.logo_url)}" alt="" />` : ''}
+    <div class="n">${pdEsc(previewSchoolName(b))}</div>
+    ${b.motto ? `<div><em>${pdEsc(b.motto)}</em></div>` : ''}
+    <div>${rcContact(b)}</div>
+    <div class="t">${pdEsc(title)}</div><div>${pdEsc(subtitle)}</div>
+  </div>`;
 }
 
 // ══════════════════════════════════════════════════
@@ -737,7 +819,149 @@ function certSeal(initials, ink, accent) {
   </svg>`;
 }
 
+// The sentence under the name. A school's own wording may use
+// {name}, {class}, {year}, {title} and {school}.
+function certWording(t, student, cert, school, title) {
+  const values = { name: student.full_name, class: student.class, year: cert.academic_year, title, school };
+  const custom = String(t.body_text || '').trim();
+  if (custom) {
+    return pdEsc(custom)
+      .replace(/\{(name|class|year|title|school)\}/g, (_, k) => `<strong>${pdEsc(values[k] || '')}</strong>`)
+      .replace(/\n/g, '<br />');
+  }
+  const who = [student.class ? `of <strong>${pdEsc(student.class)}</strong>` : '', student.admission_no ? `(Admission No. ${pdEsc(student.admission_no)})` : ''].filter(Boolean).join(' ');
+  return `${who ? who + ', ' : ''}has been awarded this <strong>${pdEsc(title)}</strong>${cert.academic_year ? ` for the <strong>${pdEsc(cert.academic_year)}</strong> academic year` : ''}.`;
+}
+
 function renderCertificateFace(template, branding, student, cert, qrDataUrl) {
+  const t = { ...CERT_TEMPLATE_DEFAULTS, ...template };
+  const design = t.design === 'classic' ? certClassic : t.design === 'elegant' ? certElegant : certModern;
+  return design(template, branding, student, cert, qrDataUrl);
+}
+
+// Values every design needs.
+function certParts(template, branding, student, cert) {
+  const t = { ...CERT_TEMPLATE_DEFAULTS, ...template };
+  const b = branding || BRANDING_DEFAULTS;
+  const portrait = t.orientation === 'portrait';
+  const school = previewSchoolName(b);
+  const title = String(t.title || 'Certificate').trim();
+  const match = title.match(/^certificate of (.+)$/i) || title.match(/^(.+?) certificate$/i);
+  const image = (url, style) => url ? `<img src="${pdEsc(url)}" crossorigin="anonymous" alt="" style="${style}" />` : '';
+  return {
+    t, b, portrait, school, title, match, image,
+    W: portrait ? 620 : 900, H: portrait ? 900 : 620,
+    accent: pdColor(t.border_color, '#f97316'),
+    ink: pdColor(b.secondary_color, '#0f1f3d'),
+    sizes: CERT_FONT_SIZES[t.font_size] || CERT_FONT_SIZES.medium,
+    big: match ? 'Certificate' : title,
+    issued: cert.date_issued ? pdLongDate(cert.date_issued) : pdLongDate(),
+    wording: certWording(t, student, cert, school, title),
+    signature: url => image(url, 'max-height:36px;max-width:150px;object-fit:contain;'),
+    photo: (style) => (t.show_student_photo && student.photo_url)
+      ? `<img src="${pdEsc(student.photo_url)}" alt="" style="width:86px;height:86px;object-fit:cover;border-radius:${t.photo_shape === 'circle' ? '50%' : '4px'};${style}" />` : ''
+  };
+}
+
+function certSignLine(content, label, ink, width) {
+  return `<div style="width:${width}px;text-align:center;">
+    <div style="height:36px;display:flex;align-items:flex-end;justify-content:center;">${content}</div>
+    <div style="border-top:2px solid ${ink};padding-top:4px;font-size:12px;font-weight:700;color:${ink};">${label}</div>
+  </div>`;
+}
+
+// Bold corner blocks, ring arcs, a starburst behind the name and three signatures.
+function certModern(template, branding, student, cert, qrDataUrl) {
+  const p = certParts(template, branding, student, cert);
+  const { t, b, W, H, ink, accent, portrait, sizes, image } = p;
+  const font = "'Plus Jakarta Sans',Arial,sans-serif";
+
+  const burst = Array.from({ length: 40 }, (_, i) => {
+    const r = i % 2 ? 0.86 : 1, angle = i * Math.PI / 20;
+    return `${(W / 2 + r * 205 * Math.cos(angle)).toFixed(1)},${(H / 2 + 6 + r * 190 * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+  // Smaller on a narrow page, so the signatures stay clear of the lower block.
+  const scale = portrait ? 0.65 : 0.8;
+  const corner = `<path d="M${W - 300} 0H${W}V150L${W - 45} 188Q${W - 85} 196 ${W - 112} 168L${W - 262} 38Z" fill="${accent}"/>
+    <path d="M${W - 262} 0H${W}V128L${W - 50} 160Q${W - 80} 166 ${W - 102} 146L${W - 244} 24Q${W - 262} 8 ${W - 262} 0Z" fill="${ink}"/>`;
+  const art = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;">
+    <path d="M24 24H${W - 46}L${W - 24} 46V${H - 24}H46L24 ${H - 46}Z" fill="none" stroke="${accent}" stroke-width="2"/>
+    <polygon points="${burst}" fill="${ink}" opacity="0.08"/>
+    <circle cx="22" cy="22" r="92" fill="none" stroke="${ink}" stroke-width="34" opacity="0.18"/>
+    <circle cx="${W - 22}" cy="${H - 22}" r="92" fill="none" stroke="${ink}" stroke-width="34" opacity="0.18"/>
+    <g transform="translate(${W} 0) scale(${scale}) translate(${-W} 0)">${corner}</g>
+    <g transform="rotate(180 ${W / 2} ${H / 2}) translate(${W} 0) scale(${scale}) translate(${-W} 0)">${corner}</g>
+  </svg>`;
+
+  const width = portrait ? 150 : 170;
+  const footer = t.footer_layout === 'minimal' ? '' : `<div style="display:flex;justify-content:space-between;align-items:flex-end;width:${portrait ? 500 : 610}px;margin:0 0 0 ${portrait ? 12 : 180}px;">
+    ${certSignLine('', 'Class Teacher', ink, width)}
+    ${certSignLine(p.signature(b.assistant_signature_url), 'Assistant Head', ink, width)}
+    ${certSignLine(p.signature(b.signature_url), 'Head Teacher', ink, width)}
+  </div>`;
+
+  return `
+  <div style="width:${W}px;height:${H}px;background:#fff;position:relative;box-sizing:border-box;overflow:hidden;font-family:${font};color:#2b3044;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+    ${art}
+    ${t.watermark_text ? `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:70px;font-weight:800;color:${ink};opacity:${Number(t.watermark_opacity) || 0.08};white-space:nowrap;">${pdEsc(t.watermark_text)}</div>` : ''}
+    ${image(b.logo_url, `position:absolute;left:44px;top:42px;width:${portrait ? 70 : 84}px;height:${portrait ? 70 : 84}px;object-fit:contain;`)}
+    <div style="position:relative;height:100%;box-sizing:border-box;padding:${portrait ? '130px 48px 150px' : '46px 60px 48px'};display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="max-width:${portrait ? 520 : 500}px;margin:0 auto;font-size:${portrait ? 19 : 20}px;font-weight:800;color:${ink};text-transform:uppercase;line-height:1.3;">${pdEsc(p.school)}
+        ${b.motto ? `<div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:none;">${pdEsc(b.motto)}</div>` : ''}</div>
+      <div>
+        <div style="font-size:${p.match ? sizes.title + (portrait ? 30 : 40) : sizes.title + 10}px;font-weight:800;color:${ink};text-transform:uppercase;line-height:1.05;letter-spacing:1px;">${pdEsc(p.big)}</div>
+        ${p.match ? `<div style="font-size:${sizes.title + 2}px;font-weight:800;color:${ink};text-transform:uppercase;line-height:1.2;">of ${pdEsc(p.match[1])}</div>` : ''}
+        <div style="display:inline-block;background:${accent};color:#fff;font-size:${sizes.body + 8}px;font-weight:700;line-height:1;padding:7px 18px 12px;border-radius:10px;margin-top:10px;">Presented to</div>
+        <div style="font-size:${sizes.name - 8}px;font-weight:800;color:#1c2333;text-transform:uppercase;margin-top:14px;">${pdEsc(student.full_name || 'Student Name')}</div>
+        <div style="width:${portrait ? 440 : 560}px;height:2px;background:#1c2333;margin:4px auto 10px;"></div>
+        <div style="font-size:${sizes.body + 2}px;line-height:1.55;max-width:${portrait ? 470 : 620}px;margin:0 auto;">${p.wording}</div>
+        <div style="font-size:${sizes.body + 5}px;font-weight:800;color:#1c2333;text-transform:uppercase;margin-top:8px;">${p.issued}</div>
+      </div>
+      <div>${footer}</div>
+    </div>
+    ${p.photo(`position:absolute;left:52px;top:${portrait ? 300 : 190}px;border:3px solid ${accent};`)}
+    ${t.footer_layout === 'signatures-stamp' ? image(b.stamp_url, `position:absolute;right:52px;top:${portrait ? 640 : 340}px;width:84px;height:84px;object-fit:contain;`) : ''}
+    ${qrDataUrl ? `<img src="${qrDataUrl}" alt="" style="position:absolute;right:52px;top:${portrait ? 300 : 200}px;width:62px;height:62px;background:#fff;" />` : ''}
+    <div style="position:absolute;bottom:30px;left:0;width:100%;font-size:9px;color:#6b7280;">Certificate No. ${pdEsc(cert.certificate_number || 'PREVIEW')}</div>
+  </div>`;
+}
+
+// Quiet layout with a coloured side band and left-aligned text.
+function certElegant(template, branding, student, cert, qrDataUrl) {
+  const p = certParts(template, branding, student, cert);
+  const { t, b, W, H, ink, accent, portrait, sizes, image } = p;
+  const band = portrait ? 96 : 150;
+  const footer = t.footer_layout === 'minimal' ? '' : `<div style="display:flex;gap:${portrait ? 30 : 60}px;align-items:flex-end;">
+    ${certSignLine(p.signature(b.signature_url), 'Head Teacher', ink, portrait ? 160 : 210)}
+    ${b.assistant_signature_url ? certSignLine(p.signature(b.assistant_signature_url), 'Assistant Head', ink, portrait ? 160 : 210) : ''}
+    ${t.footer_layout === 'signatures-stamp' ? image(b.stamp_url, 'width:80px;height:80px;object-fit:contain;') : ''}
+  </div>`;
+
+  return `
+  <div style="width:${W}px;height:${H}px;background:#fffdf8;position:relative;box-sizing:border-box;overflow:hidden;font-family:${pdEsc(t.font_family)},serif;color:#2b3044;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+    <div style="position:absolute;left:0;top:0;width:${band}px;height:${H}px;background:${ink};"></div>
+    <div style="position:absolute;left:${band}px;top:0;width:10px;height:${H}px;background:${accent};"></div>
+    <div style="position:absolute;left:${band + 28}px;top:18px;width:${W - band - 46}px;height:${H - 36}px;border:1px solid ${CERT_GOLD};"></div>
+    ${image(b.logo_url, `position:absolute;left:${band / 2 - 36}px;top:44px;width:72px;height:72px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;box-sizing:border-box;`)}
+    <div style="position:relative;height:100%;box-sizing:border-box;margin-left:${band + 28}px;padding:${portrait ? '52px 40px 54px' : '48px 56px 46px'};display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="font-size:${portrait ? 17 : 19}px;font-weight:700;color:${ink};letter-spacing:2px;text-transform:uppercase;">${pdEsc(p.school)}
+        ${b.motto ? `<div style="font-size:11px;font-weight:400;font-style:italic;color:#7a6330;letter-spacing:0;text-transform:none;">${pdEsc(b.motto)}</div>` : ''}</div>
+      <div>
+        <div style="font-size:${sizes.title + (portrait ? 8 : 18)}px;color:${ink};line-height:1.15;">${pdEsc(p.title)}</div>
+        <div style="width:70px;height:4px;background:${accent};margin:12px 0 18px;"></div>
+        <div style="font-size:${sizes.body + 1}px;font-style:italic;">This certificate is proudly presented to</div>
+        <div style="font-family:${CERT_SCRIPT};font-size:${sizes.name + 18}px;color:${accent};line-height:1.35;">${pdEsc(student.full_name || 'Student Name')}</div>
+        <div style="font-size:${sizes.body + 1}px;line-height:1.7;max-width:520px;">${p.wording}</div>
+        <div style="font-size:${sizes.body}px;color:#6b7280;margin-top:8px;">${p.issued}</div>
+      </div>
+      <div>${footer}<div style="font-family:Arial,sans-serif;font-size:9px;color:#6b7280;margin-top:12px;">Certificate No. ${pdEsc(cert.certificate_number || 'PREVIEW')}</div></div>
+    </div>
+    ${p.photo(`position:absolute;right:48px;top:48px;border:3px solid ${CERT_GOLD};`)}
+    ${qrDataUrl ? `<img src="${qrDataUrl}" alt="" style="position:absolute;right:48px;bottom:48px;width:62px;height:62px;background:#fff;" />` : ''}
+  </div>`;
+}
+
+function certClassic(template, branding, student, cert, qrDataUrl) {
   const t = { ...CERT_TEMPLATE_DEFAULTS, ...template };
   const b = branding || BRANDING_DEFAULTS;
   const sizes = CERT_FONT_SIZES[t.font_size] || CERT_FONT_SIZES.medium;
@@ -781,8 +1005,7 @@ function renderCertificateFace(template, branding, student, cert, qrDataUrl) {
     : '';
 
   const issued = cert.date_issued ? pdLongDate(cert.date_issued) : pdLongDate();
-  const who = [student.class ? `of <strong>${pdEsc(student.class)}</strong>` : '', student.admission_no ? `(Admission No. ${pdEsc(student.admission_no)})` : ''].filter(Boolean).join(' ');
-  const statement = `${who ? who + ', ' : ''}has been awarded this <strong>${pdEsc(title)}</strong>${cert.academic_year ? ` for the <strong>${pdEsc(cert.academic_year)}</strong> academic year` : ''}.`
+  const statement = certWording(t, student, cert, school, title)
     // The date has its own line beside the seal unless that place is taken.
     + (t.footer_layout === 'minimal' || b.assistant_signature_url ? `<br />Given on ${issued}.` : '');
 

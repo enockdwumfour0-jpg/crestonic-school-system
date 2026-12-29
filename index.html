@@ -4157,6 +4157,18 @@
                     <label class="form-label-dark">Certificate Title</label>
                     <input class="modal-input" type="text" id="certTitleInput" placeholder="e.g. Certificate of Achievement" oninput="scheduleCertPreviewUpdate()" />
                   </div>
+                  <div style="grid-column:1/-1;">
+                    <label class="form-label-dark">Design</label>
+                    <select class="modal-input" id="certDesign" onchange="scheduleCertPreviewUpdate()">
+                      <option value="modern">Modern</option>
+                      <option value="classic">Classic</option>
+                      <option value="elegant">Elegant</option>
+                    </select>
+                  </div>
+                  <div style="grid-column:1/-1;">
+                    <label class="form-label-dark">Wording under the name (optional)</label>
+                    <textarea class="modal-input" id="certBodyText" rows="3" oninput="scheduleCertPreviewUpdate()" placeholder="e.g. has actively participated in the {year} Science Fair. You can use {name}, {class}, {year}, {title} and {school}."></textarea>
+                  </div>
                   <div>
                     <label class="form-label-dark">Orientation</label>
                     <select class="modal-input" id="certOrientation" onchange="scheduleCertPreviewUpdate()">
@@ -4181,7 +4193,7 @@
                     </select>
                   </div>
                   <div>
-                    <label class="form-label-dark">Border Style</label>
+                    <label class="form-label-dark">Border Style (Classic)</label>
                     <select class="modal-input" id="certBorderStyle" onchange="scheduleCertPreviewUpdate()">
                       <option value="classic">Classic</option>
                       <option value="double">Double Line</option>
@@ -4190,11 +4202,11 @@
                     </select>
                   </div>
                   <div>
-                    <label class="form-label-dark">Border Color</label>
+                    <label class="form-label-dark">Accent Color</label>
                     <input type="color" id="certBorderColor" value="#f97316" style="width:100%;height:38px;border:1px solid var(--border);border-radius:8px;cursor:pointer;" oninput="scheduleCertPreviewUpdate()" />
                   </div>
                   <div>
-                    <label class="form-label-dark">Background Design</label>
+                    <label class="form-label-dark">Background (Classic)</label>
                     <select class="modal-input" id="certBackgroundDesign" onchange="scheduleCertPreviewUpdate()">
                       <option value="plain">Plain</option>
                       <option value="subtle-pattern">Subtle Pattern</option>
@@ -4790,6 +4802,20 @@
                     <input type="file" id="brandAssistantSignatureInput" accept="image/*" style="display:none;" onchange="handleBrandingUpload(event, 'assistant_signature')" />
                     <button onclick="document.getElementById('brandAssistantSignatureInput').click()" style="width:100%;padding:6px;background:var(--off-white);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;">Upload (Optional)</button>
                   </div>
+                </div>
+              </div>
+
+              <!-- REPORT CARD DESIGN -->
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
+                <h3 style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:6px;">Report Card Design</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Used for every report card your school prints, including by parents. Save Changes to keep it.</div>
+                <select class="modal-input" id="brandReportDesign" onchange="scheduleLivePreviewUpdate()">
+                  <option value="classic">Classic</option>
+                  <option value="modern">Modern</option>
+                  <option value="traditional">Traditional</option>
+                </select>
+                <div style="margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:auto;background:#fff;height:420px;">
+                  <iframe id="reportDesignPreview" title="Report card sample" style="width:760px;height:1100px;border:0;zoom:0.55;"></iframe>
                 </div>
               </div>
 
@@ -7741,7 +7767,7 @@ const BRANDING_DEFAULTS = {
   primary_color: '#f97316', secondary_color: '#0f1f3d', accent_color: '#f97316',
   sidebar_color: '#0b1628', header_color: '#0f1f3d', button_color: '#f97316',
   login_welcome_message: '', login_bg_color: '#0f1f3d', login_bg_image_url: null,
-  login_card_style: 'glass',
+  login_card_style: 'glass', report_card_design: 'classic',
   stamp_url: null, signature_url: null, assistant_signature_url: null
 };
 
@@ -7884,6 +7910,8 @@ function populateBrandingForm(b) {
   document.getElementById('brandLoginWelcome').value = b.login_welcome_message || '';
   document.getElementById('brandLoginBgColor').value = b.login_bg_color || BRANDING_DEFAULTS.login_bg_color;
   document.getElementById('brandLoginCardStyle').value = b.login_card_style || 'glass';
+  document.getElementById('brandReportDesign').value = b.report_card_design || 'classic';
+  renderReportDesignPreview();
 
   setImagePreview('brandLogoPreview', 'brandLogoPlaceholder', b.logo_url);
   setImagePreview('brandStampPreview', 'brandStampPlaceholder', b.stamp_url);
@@ -7941,13 +7969,14 @@ function readBrandingFormIntoDraft() {
   brandingDraft.login_bg_color = document.getElementById('brandLoginBgColor').value;
   brandingDraft.login_card_style = document.getElementById('brandLoginCardStyle').value;
   return brandingDraft;
+  brandingDraft.report_card_design = document.getElementById('brandReportDesign').value;
 }
 
 function scheduleLivePreviewUpdate() {
   clearTimeout(brandingPreviewDebounce);
   brandingPreviewDebounce = setTimeout(() => {
     readBrandingFormIntoDraft();
-    renderBrandingPreview();
+    renderBrandingPreview(); renderReportDesignPreview();
   }, 150);
 }
 
@@ -8076,6 +8105,15 @@ async function saveBranding() {
   msgEl.textContent = 'Branding saved and applied.';
   msgEl.style.display = 'block';
   setTimeout(() => { msgEl.style.display = 'none'; }, 3000);
+}
+
+function renderReportDesignPreview() {
+  const frame = document.getElementById('reportDesignPreview');
+  if (!frame) return;
+  const saved = currentBranding;
+  currentBranding = brandingDraft || saved;   // show unsaved logo, colours and name
+  try { frame.srcdoc = reportCardPreviewHTML(document.getElementById('brandReportDesign').value); }
+  finally { currentBranding = saved; }
 }
 
 function cancelBrandingChanges() {
@@ -8271,7 +8309,7 @@ const DEFAULT_CERTIFICATE_TYPES = [
 ];
 
 const CERT_TEMPLATE_DEFAULTS = {
-  title: null, header_layout: 'centered', footer_layout: 'signatures',
+  design: 'modern', body_text: '', title: null, header_layout: 'centered', footer_layout: 'signatures',
   border_style: 'classic', border_color: '#f97316', background_design: 'plain',
   watermark_text: '', watermark_opacity: 0.08,
   font_family: 'Georgia', font_size: 'medium', text_align: 'center',
@@ -8407,6 +8445,8 @@ async function loadCertDesignerTemplate() {
 
 function populateCertDesignerForm(t) {
   document.getElementById('certTitleInput').value = t.title || '';
+  document.getElementById('certDesign').value = t.design || 'modern';
+  document.getElementById('certBodyText').value = t.body_text || '';
   document.getElementById('certOrientation').value = t.orientation || 'landscape';
   document.getElementById('certHeaderLayout').value = t.header_layout || 'centered';
   document.getElementById('certFooterLayout').value = t.footer_layout || 'signatures';
@@ -8424,6 +8464,8 @@ function populateCertDesignerForm(t) {
 
 function readCertDesignerForm() {
   certTemplateDraft.title = document.getElementById('certTitleInput').value.trim();
+  certTemplateDraft.design = document.getElementById('certDesign').value;
+  certTemplateDraft.body_text = document.getElementById('certBodyText').value.trim();
   certTemplateDraft.orientation = document.getElementById('certOrientation').value;
   certTemplateDraft.header_layout = document.getElementById('certHeaderLayout').value;
   certTemplateDraft.footer_layout = document.getElementById('certFooterLayout').value;
@@ -8661,7 +8703,7 @@ async function openCertificateDocument(cert, student, template, opts) {
   const w = window.open('', '_blank');
   if (!w) { alert('Please allow popups to view the certificate.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><title>${cert.certificate_number}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <style>body{margin:0;padding:24px;display:flex;align-items:center;justify-content:center;background:#e5e7eb;font-family:sans-serif;}
     .cert-wrap{background:white;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
     .actions{position:fixed;top:12px;right:12px;display:flex;gap:8px;}
