@@ -283,6 +283,14 @@ function rcStyles() {
   const accent = pdColor(b.primary_color, '#f97316');
   const ink = pdColor(b.secondary_color, '#0f1f3d');
   return `
+  .pd .rc th,.pd .rc td{padding:3px 8px;}
+  .pd .rc h2{margin:10px 0 5px;}
+  .pd .rc .info{gap:4px 18px;}
+  .pd .rc .signs{margin-top:20px;}
+  .pd .rc .foot{margin-top:10px;}
+  .pd .rc .box{min-height:0!important;padding:5px 10px;}
+  .pd .rc .info small{line-height:1.2;}
+  .pd .rc .note{margin-bottom:0;font-size:10px;}
   .pd .rc-head-m{display:flex;align-items:center;gap:14px;background:${ink};color:#fff;padding:16px 18px;border-bottom:7px solid ${accent};border-radius:0 28px 0 28px;margin-bottom:14px;}
   .pd .rc-head-m img{width:62px;height:62px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;}
   .pd .rc-head-m .n{font-size:21px;font-weight:800;text-transform:uppercase;line-height:1.2;}
@@ -294,11 +302,11 @@ function rcStyles() {
   .pd .rc-modern td{border-color:#dde1ea;}
   .pd .rc-modern tbody tr:nth-child(even) td{background:#f5f6fa;}
   .pd .rc-modern .box{border-radius:8px;border-color:#dde1ea;}
-  .pd .rc-traditional{border:3px double #111;padding:14px;font-family:'Times New Roman',Times,serif;font-size:13px;color:#000;}
-  .pd .rc-head-t{text-align:center;margin-bottom:12px;}
-  .pd .rc-head-t img{width:70px;height:70px;object-fit:contain;}
+  .pd .rc-traditional{border:3px double #111;padding:8px 14px;line-height:1.3;font-family:'Times New Roman',Times,serif;font-size:12px;color:#000;}
+  .pd .rc-head-t{text-align:center;margin-bottom:8px;line-height:1.3;}
+  .pd .rc-head-t img{width:52px;height:52px;object-fit:contain;}
   .pd .rc-head-t .n{font-size:24px;font-weight:700;text-transform:uppercase;}
-  .pd .rc-head-t .t{display:inline-block;margin-top:8px;border:1.5px solid #000;padding:3px 22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+  .pd .rc-head-t .t{display:inline-block;margin-top:4px;border:1.5px solid #000;padding:3px 22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
   .pd .rc-traditional th,.pd .rc-traditional td,.pd .rc-traditional .box{border-color:#000;}
   .pd .rc-traditional th{background:#fff;color:#000;}
   .pd .rc-traditional h2{color:#000;text-align:center;border-bottom:1px solid #000;padding-bottom:2px;}
