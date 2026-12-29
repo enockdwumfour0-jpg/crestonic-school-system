@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Crestonic School System</title>
 <link rel="icon" type="image/png" href="/crestonic-logo.png" />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
@@ -8661,6 +8661,7 @@ async function openCertificateDocument(cert, student, template, opts) {
   const w = window.open('', '_blank');
   if (!w) { alert('Please allow popups to view the certificate.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><title>${cert.certificate_number}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
     <style>body{margin:0;padding:24px;display:flex;align-items:center;justify-content:center;background:#e5e7eb;font-family:sans-serif;}
     .cert-wrap{background:white;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
     .actions{position:fixed;top:12px;right:12px;display:flex;gap:8px;}
@@ -8675,7 +8676,7 @@ async function openCertificateDocument(cert, student, template, opts) {
     </body></html>`);
   w.document.close();
   const photosReady = signStudentPhotos(w.document);
-  if (opts.andPrint) photosReady.then(() => setTimeout(() => w.print(), 400));
+  if (opts.andPrint) photosReady.then(() => w.document.fonts.ready).then(() => setTimeout(() => w.print(), 600));
 }
 
 async function downloadCertificatePDF(certificateNumber) {
@@ -8685,7 +8686,8 @@ async function downloadCertificatePDF(certificateNumber) {
     return;
   }
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const isPortrait = canvas.height > canvas.width;
@@ -10135,7 +10137,8 @@ async function downloadReceiptPDF(feeId) {
   const container = document.getElementById('certRenderContainer');
   container.innerHTML = buildReceiptHTML(fee);
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
@@ -10156,7 +10159,8 @@ async function downloadFeeStatementPDF() {
   const container = document.getElementById('certRenderContainer');
   container.innerHTML = html;
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });

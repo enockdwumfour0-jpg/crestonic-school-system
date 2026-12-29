@@ -693,74 +693,131 @@ function saViewInvoice(paymentId) {
 // ══════════════════════════════════════════════════
 // CERTIFICATE FACE (preview, print and PDF)
 // ══════════════════════════════════════════════════
+const CERT_GOLD = '#b8892d';
+const CERT_SCRIPT = "'Great Vibes', 'Brush Script MT', cursive";
+
+// The frame is one SVG so it stays sharp in print and in the PDF.
+function certFrame(style, w, h, ink, accent) {
+  if (style === 'none') return '';
+  const rect = (inset, color, width) =>
+    `<rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  const corners = art => [[0, 0, 1, 1], [w, 0, -1, 1], [0, h, 1, -1], [w, h, -1, -1]]
+    .map(([x, y, sx, sy]) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${art}</g>`).join('');
+
+  let lines;
+  if (style === 'double') {
+    lines = rect(12, ink, 4) + rect(19, ink, 1) + rect(27, accent, 1.5)
+      + corners(`<rect x="19" y="19" width="16" height="16" fill="#fff" stroke="${accent}" stroke-width="1.5"/><rect x="24" y="24" width="6" height="6" fill="${ink}"/>`);
+  } else if (style === 'ornate') {
+    lines = rect(10, ink, 14) + rect(21, CERT_GOLD, 2.5) + rect(29, CERT_GOLD, 0.8)
+      + corners(`<path d="M3 3H92C70 10 52 12 42 22C32 32 24 44 22 58C16 44 12 70 3 92Z" fill="${ink}"/>
+        <path d="M17 82C19 46 46 19 82 17M28 74C32 50 50 32 74 28M42 42C54 34 62 46 54 52C48 56 42 48 48 45" fill="none" stroke="${CERT_GOLD}" stroke-width="1.8"/>
+        <circle cx="21" cy="21" r="7" fill="${accent}" stroke="${CERT_GOLD}" stroke-width="2"/>`);
+  } else {
+    lines = rect(11, ink, 16) + rect(23, CERT_GOLD, 3) + rect(30, CERT_GOLD, 0.8)
+      + corners(`<path d="M3 3H74L3 74Z" fill="${ink}"/><path d="M3 3H52L3 52Z" fill="${accent}"/>
+        <path d="M80 3L3 80" stroke="${CERT_GOLD}" stroke-width="3" fill="none"/>`);
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:0;top:0;pointer-events:none;">${lines}</svg>`;
+}
+
+// Gold award seal with ribbons, carrying the school's initials.
+function certSeal(initials, ink, accent) {
+  const points = Array.from({ length: 64 }, (_, i) => {
+    const r = i % 2 ? 36 : 40, angle = i * Math.PI / 32;
+    return `${(50 + r * Math.cos(angle)).toFixed(1)},${(42 + r * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+  return `<svg width="94" height="108" viewBox="0 0 100 115">
+    <path d="M33 62L19 108L33 101L42 113L52 70Z" fill="${ink}"/>
+    <path d="M67 62L81 108L67 101L58 113L48 70Z" fill="${accent}"/>
+    <polygon points="${points}" fill="${CERT_GOLD}"/>
+    <circle cx="50" cy="42" r="30" fill="#fbf3dc" stroke="#8a6418" stroke-width="1.5"/>
+    <circle cx="50" cy="42" r="26" fill="none" stroke="${CERT_GOLD}" stroke-width="1"/>
+    <text x="50" y="49" text-anchor="middle" font-family="Georgia, serif" font-size="${initials.length > 3 ? 14 : 19}" font-weight="700" fill="${ink}">${pdEsc(initials)}</text>
+  </svg>`;
+}
+
 function renderCertificateFace(template, branding, student, cert, qrDataUrl) {
   const t = { ...CERT_TEMPLATE_DEFAULTS, ...template };
   const b = branding || BRANDING_DEFAULTS;
   const sizes = CERT_FONT_SIZES[t.font_size] || CERT_FONT_SIZES.medium;
   const portrait = t.orientation === 'portrait';
+  const W = portrait ? 620 : 900, H = portrait ? 900 : 620;
   const accent = pdColor(t.border_color, '#f97316');
   const ink = pdColor(b.secondary_color, '#0f1f3d');
   const align = t.text_align === 'left' ? 'left' : 'center';
   const justify = align === 'left' ? 'flex-start' : 'center';
-  const border = (CERT_BORDER_STYLES[t.border_style] || CERT_BORDER_STYLES.classic)(accent);
+  const school = previewSchoolName(b);
+  const initials = String(school).split(/\s+/).filter(x => /^[A-Za-z0-9]/.test(x)).map(x => x[0]).join('').slice(0, 4).toUpperCase();
   const background = t.background_design === 'gradient'
-    ? `background:linear-gradient(135deg,#ffffff 0%,${accent}14 100%);`
+    ? `background:linear-gradient(135deg,${accent}26 0%,#ffffff 35%,#ffffff 65%,${accent}26 100%);`
     : t.background_design === 'subtle-pattern'
-      ? `background-color:#fff;background-image:radial-gradient(${accent}18 1px,transparent 1px);background-size:14px 14px;`
-      : 'background:#fff;';
+      ? `background-color:#fffdf8;background-image:radial-gradient(${CERT_GOLD}30 1px,transparent 1px);background-size:14px 14px;`
+      : 'background:linear-gradient(135deg,#faf2dd 0%,#ffffff 35%,#ffffff 65%,#faf2dd 100%);';
 
-  const logo = b.logo_url ? `<img src="${pdEsc(b.logo_url)}" alt="" style="width:60px;height:60px;object-fit:contain;" />` : '';
-  const school = `<div style="font-size:${portrait ? 20 : 22}px;font-weight:700;color:${ink};">${pdEsc(previewSchoolName(b))}</div>
-    ${b.motto ? `<div style="font-size:11px;font-style:italic;color:#6b7280;">${pdEsc(b.motto)}</div>` : ''}`;
+  const watermark = t.watermark_text
+    ? `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:${portrait ? 60 : 80}px;font-weight:700;color:${accent};opacity:${Number(t.watermark_opacity) || 0.08};white-space:nowrap;">${pdEsc(t.watermark_text)}</div>`
+    : b.logo_url
+      ? `<img src="${pdEsc(b.logo_url)}" crossorigin="anonymous" alt="" style="position:absolute;left:${(W - 300) / 2}px;top:${(H - 300) / 2}px;width:300px;height:300px;object-fit:contain;opacity:.06;" />`
+      : '';
+
+  const logo = b.logo_url ? `<img src="${pdEsc(b.logo_url)}" crossorigin="anonymous" alt="" style="width:66px;height:66px;object-fit:contain;" />` : '';
+  const name = `<div style="font-size:${portrait ? 20 : 23}px;font-weight:700;color:${ink};letter-spacing:2px;text-transform:uppercase;line-height:1.25;">${pdEsc(school)}</div>
+    ${b.motto ? `<div style="font-size:12px;font-style:italic;color:#7a6330;margin-top:2px;">${pdEsc(b.motto)}</div>` : ''}`;
   const header = t.header_layout === 'logo-left'
-    ? `<div style="display:flex;align-items:center;gap:14px;justify-content:${justify};">${logo}<div style="text-align:left;">${school}</div></div>`
-    : `<div style="text-align:${align};">${logo ? `<div style="margin-bottom:6px;">${logo}</div>` : ''}${school}</div>`;
+    ? `<div style="display:flex;align-items:center;gap:14px;justify-content:${justify};">${logo}<div style="text-align:left;">${name}</div></div>`
+    : `<div style="text-align:${align};">${logo ? `<div style="margin-bottom:4px;">${logo}</div>` : ''}${name}</div>`;
+
+  // "Certificate of X" and "X Certificate" read as a large word over a subtitle.
+  const title = String(t.title || 'Certificate').trim();
+  const match = title.match(/^certificate of (.+)$/i) || title.match(/^(.+?) certificate$/i);
+  const big = match ? 'Certificate' : title;
+  const rule = `<span style="display:inline-block;width:60px;height:1px;background:${CERT_GOLD};vertical-align:middle;"></span>`;
+  const heading = `<div style="font-size:${match ? sizes.title + 18 : sizes.title + 6}px;font-weight:700;color:${ink};letter-spacing:${match ? 8 : 3}px;text-transform:uppercase;line-height:1.15;">${pdEsc(big)}</div>
+    ${match ? `<div style="font-size:${sizes.body + 2}px;font-weight:700;color:${accent};letter-spacing:5px;text-transform:uppercase;margin-top:4px;">${rule}&nbsp; of ${pdEsc(match[1])} &nbsp;${rule}</div>` : ''}`;
 
   const photo = (t.show_student_photo && student.photo_url)
-    ? `<img src="${pdEsc(student.photo_url)}" alt="" style="width:80px;height:80px;object-fit:cover;flex-shrink:0;border:2px solid ${accent};border-radius:${t.photo_shape === 'circle' ? '50%' : '4px'};" />`
+    ? `<img src="${pdEsc(student.photo_url)}" alt="" style="position:absolute;top:${portrait ? 62 : 58}px;${t.photo_position === 'right' ? 'right' : 'left'}:62px;width:88px;height:88px;object-fit:cover;border:3px solid ${CERT_GOLD};border-radius:${t.photo_shape === 'circle' ? '50%' : '4px'};" />`
     : '';
 
   const issued = cert.date_issued ? pdLongDate(cert.date_issued) : pdLongDate();
-  const details = [student.class, cert.academic_year ? cert.academic_year + ' academic year' : ''].filter(Boolean).map(pdEsc).join(', ');
-  const line = (content, label) => `<div style="flex:1;max-width:220px;text-align:center;">
-      <div style="height:30px;">${content}</div>
-      <div style="border-top:1px solid #4b5468;padding-top:4px;font-size:10px;color:#4b5468;font-family:Arial,sans-serif;">${label}</div>
+  const who = [student.class ? `of <strong>${pdEsc(student.class)}</strong>` : '', student.admission_no ? `(Admission No. ${pdEsc(student.admission_no)})` : ''].filter(Boolean).join(' ');
+  const statement = `${who ? who + ', ' : ''}has been awarded this <strong>${pdEsc(title)}</strong>${cert.academic_year ? ` for the <strong>${pdEsc(cert.academic_year)}</strong> academic year` : ''}.`
+    // The date has its own line beside the seal unless that place is taken.
+    + (t.footer_layout === 'minimal' || b.assistant_signature_url ? `<br />Given on ${issued}.` : '');
+
+  const line = (content, label) => `<div style="width:${portrait ? 170 : 220}px;text-align:center;">
+      <div style="height:36px;display:flex;align-items:flex-end;justify-content:center;">${content}</div>
+      <div style="border-top:1.5px solid ${ink};padding-top:5px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#4b5468;">${label}</div>
     </div>`;
-  const signature = url => url ? `<img src="${pdEsc(url)}" alt="" style="max-height:30px;max-width:150px;object-fit:contain;" />` : '';
+  const signature = url => url ? `<img src="${pdEsc(url)}" crossorigin="anonymous" alt="" style="max-height:36px;max-width:160px;object-fit:contain;" />` : '';
+  const seal = t.footer_layout === 'signatures-stamp' && b.stamp_url
+    ? `<img src="${pdEsc(b.stamp_url)}" crossorigin="anonymous" alt="" style="width:90px;height:90px;object-fit:contain;" />`
+    : certSeal(initials, ink, accent);
+  const second = b.assistant_signature_url
+    ? line(signature(b.assistant_signature_url), 'Assistant Head')
+    : line(`<span style="font-size:13px;padding-bottom:3px;">${issued}</span>`, 'Date of Issue');
   const footer = t.footer_layout === 'minimal'
-    ? `<div style="text-align:center;font-size:${sizes.body}px;color:#4b5468;">Issued ${issued}</div>`
-    : `<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;">
-        ${line(signature(b.signature_url), 'Head Teacher')}
-        ${t.footer_layout === 'signatures-stamp' && b.stamp_url
-          ? `<img src="${pdEsc(b.stamp_url)}" alt="" style="width:68px;height:68px;object-fit:contain;" />`
-          : line(`<div style="font-size:12px;line-height:30px;">${issued}</div>`, 'Date of Issue')}
-        ${line(signature(b.assistant_signature_url), 'Assistant Head')}
-      </div>`;
+    ? `<div style="display:flex;justify-content:center;">${seal}</div>`
+    : `<div style="display:flex;justify-content:space-between;align-items:flex-end;">${line(signature(b.signature_url), 'Head Teacher')}${seal}${second}</div>`;
 
   return `
-  <div style="width:${portrait ? 620 : 900}px;height:${portrait ? 900 : 620}px;${background}${border}position:relative;box-sizing:border-box;overflow:hidden;font-family:${pdEsc(t.font_family)},serif;color:#1c2333;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
-    <div style="position:absolute;inset:8px;border:1px solid ${accent}80;pointer-events:none;"></div>
-    ${t.watermark_text ? `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:${portrait ? 60 : 80}px;font-weight:700;color:${accent};opacity:${Number(t.watermark_opacity) || 0.08};white-space:nowrap;pointer-events:none;">${pdEsc(t.watermark_text)}</div>` : ''}
-    <div style="position:relative;height:100%;box-sizing:border-box;padding:${portrait ? '48px 44px 30px' : '34px 60px 24px'};display:flex;flex-direction:column;justify-content:space-between;">
+  <div style="width:${W}px;height:${H}px;${background}position:relative;box-sizing:border-box;overflow:hidden;font-family:${pdEsc(t.font_family)},serif;color:#1c2333;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+    ${watermark}
+    ${certFrame(t.border_style, W, H, ink, accent)}
+    <div style="position:relative;height:100%;box-sizing:border-box;padding:${portrait ? '64px 58px 56px' : '48px 76px 46px'};display:flex;flex-direction:column;justify-content:space-between;">
       ${header}
       <div style="text-align:${align};">
-        <div style="font-size:${sizes.title}px;font-weight:700;color:${ink};letter-spacing:1px;text-transform:uppercase;">${pdEsc(t.title || 'Certificate')}</div>
-        <div style="width:80px;height:3px;background:${accent};margin:8px ${align === 'left' ? '0' : 'auto'} 14px;"></div>
-        <div style="font-size:${sizes.body}px;color:#4b5468;">This certificate is presented to</div>
-        <div style="display:flex;align-items:center;gap:18px;justify-content:${justify};margin:10px 0;">
-          ${t.photo_position === 'right' ? '' : photo}
-          <div style="font-size:${sizes.name}px;font-weight:700;font-style:italic;color:${ink};border-bottom:1px solid ${accent};padding:0 18px 4px;">${pdEsc(student.full_name || 'Student Name')}</div>
-          ${t.photo_position === 'right' ? photo : ''}
-        </div>
-        <div style="font-size:${sizes.body}px;color:#4b5468;">${details}${student.admission_no ? `${details ? '<br />' : ''}Admission No. ${pdEsc(student.admission_no)}` : ''}</div>
+        ${heading}
+        <div style="font-size:${sizes.body + 1}px;font-style:italic;color:#4b5468;margin-top:${portrait ? 38 : 16}px;">This certificate is proudly presented to</div>
+        <div style="font-family:${CERT_SCRIPT};font-size:${sizes.name + 16}px;color:${accent};line-height:1.35;padding:0 10px;">${pdEsc(student.full_name || 'Student Name')}</div>
+        <div style="width:${portrait ? 360 : 460}px;height:1.5px;background:${CERT_GOLD};margin:0 ${align === 'left' ? '0' : 'auto'} 10px;"></div>
+        <div style="font-size:${sizes.body + 1}px;line-height:1.7;color:#333c52;max-width:${portrait ? 450 : 600}px;margin:0 ${align === 'left' ? '0' : 'auto'};">${statement}</div>
       </div>
-      <div>
-        ${footer}
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;font-family:Arial,sans-serif;">
-          <div style="font-size:9px;color:#6b7280;">Certificate No. ${pdEsc(cert.certificate_number || 'PREVIEW')}</div>
-          ${qrDataUrl ? `<img src="${qrDataUrl}" alt="" style="width:52px;height:52px;" />` : ''}
-        </div>
-      </div>
+      <div style="padding:0 ${portrait ? 4 : 26}px;">${footer}</div>
     </div>
+    ${photo}
+    <div style="position:absolute;bottom:36px;left:0;width:100%;text-align:center;font-family:Arial,sans-serif;font-size:9px;color:#6b7280;">Certificate No. ${pdEsc(cert.certificate_number || 'PREVIEW')}</div>
+    ${qrDataUrl ? `<img src="${qrDataUrl}" alt="" style="position:absolute;top:${portrait ? 62 : 58}px;${t.photo_position === 'right' ? 'left' : 'right'}:62px;width:60px;height:60px;background:#fff;" />` : ''}
   </div>`;
 }
