@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("GROQ_API_KEY");
     if (!key) return json({ error: "The assistant is not set up yet." }, 500);
 
-    const { data: rows } = await db.from("platform_settings").select("key, value").like("key", "ai_%");
+    const { data: rows } = await db.from("platform_settings").select("key, value").or("key.like.ai_%,key.eq.groq_model");
     const setting = Object.fromEntries((rows || []).map((r: any) => [r.key, r.value]));
     if (String(setting.ai_enabled) === "false") return json({ error: "The assistant is currently turned off." }, 403);
 
@@ -34,18 +34,26 @@ Deno.serve(async (req) => {
       .filter((m: any) => m && (m.role === "user" || m.role === "assistant"))
       .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
 
+    // The Super Admin's choice wins. Groq retired the old Llama default, so a saved copy of it is skipped.
+    const model = [setting.groq_model, Deno.env.get("GROQ_MODEL")]
+      .map((m) => String(m || "").trim()).find((m) => m && m !== "llama-3.3-70b-versatile") || "openai/gpt-oss-120b";
+    // gpt-oss spends part of the token budget thinking before it writes the reply.
+    const thinks = model.startsWith("openai/gpt-oss");
+    const budget = Math.min(Math.max(parseInt(max_tokens) || 400, 50), 1000);
+
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: Deno.env.get("GROQ_MODEL") || "llama-3.3-70b-versatile",
+        model,
+        ...(thinks ? { reasoning_effort: "low", include_reasoning: false } : {}),
         messages: [{ role: "system", content: String(system || "You are a helpful assistant.").slice(0, 20000) }, ...history],
-        max_tokens: Math.min(Math.max(parseInt(max_tokens) || 400, 50), 1000),
+        max_completion_tokens: thinks ? budget + 600 : budget,
         temperature: typeof temperature === "number" ? temperature : 0.4,
       }),
     });
     if (!res.ok) {
-      console.error("Groq error", res.status);
+      console.error("Groq error", res.status, model, (await res.text()).slice(0, 300));
       return json({ error: "The assistant could not answer. Please try again." }, 502);
     }
     const data = await res.json();
