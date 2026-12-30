@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Crestonic School System</title>
 <link rel="icon" type="image/png" href="/crestonic-logo.png" />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
@@ -3253,7 +3253,6 @@
         </div>
 
 
-
     <!-- RESULT COMMENT MODAL -->
     <div id="commentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
       <div class="modal-box" style="background:white;border-radius:16px;padding:32px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;margin:20px;animation:fadeUp 0.3s ease both;">
@@ -4158,6 +4157,18 @@
                     <label class="form-label-dark">Certificate Title</label>
                     <input class="modal-input" type="text" id="certTitleInput" placeholder="e.g. Certificate of Achievement" oninput="scheduleCertPreviewUpdate()" />
                   </div>
+                  <div style="grid-column:1/-1;">
+                    <label class="form-label-dark">Design</label>
+                    <select class="modal-input" id="certDesign" onchange="scheduleCertPreviewUpdate()">
+                      <option value="modern">Modern</option>
+                      <option value="classic">Classic</option>
+                      <option value="elegant">Elegant</option>
+                    </select>
+                  </div>
+                  <div style="grid-column:1/-1;">
+                    <label class="form-label-dark">Wording under the name (optional)</label>
+                    <textarea class="modal-input" id="certBodyText" rows="3" oninput="scheduleCertPreviewUpdate()" placeholder="e.g. has actively participated in the {year} Science Fair. You can use {name}, {class}, {year}, {title} and {school}."></textarea>
+                  </div>
                   <div>
                     <label class="form-label-dark">Orientation</label>
                     <select class="modal-input" id="certOrientation" onchange="scheduleCertPreviewUpdate()">
@@ -4182,7 +4193,7 @@
                     </select>
                   </div>
                   <div>
-                    <label class="form-label-dark">Border Style</label>
+                    <label class="form-label-dark">Border Style (Classic)</label>
                     <select class="modal-input" id="certBorderStyle" onchange="scheduleCertPreviewUpdate()">
                       <option value="classic">Classic</option>
                       <option value="double">Double Line</option>
@@ -4191,11 +4202,11 @@
                     </select>
                   </div>
                   <div>
-                    <label class="form-label-dark">Border Color</label>
+                    <label class="form-label-dark">Accent Color</label>
                     <input type="color" id="certBorderColor" value="#f97316" style="width:100%;height:38px;border:1px solid var(--border);border-radius:8px;cursor:pointer;" oninput="scheduleCertPreviewUpdate()" />
                   </div>
                   <div>
-                    <label class="form-label-dark">Background Design</label>
+                    <label class="form-label-dark">Background (Classic)</label>
                     <select class="modal-input" id="certBackgroundDesign" onchange="scheduleCertPreviewUpdate()">
                       <option value="plain">Plain</option>
                       <option value="subtle-pattern">Subtle Pattern</option>
@@ -4794,6 +4805,20 @@
                 </div>
               </div>
 
+              <!-- REPORT CARD DESIGN -->
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
+                <h3 style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:6px;">Report Card Design</h3>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">Used for every report card your school prints, including by parents. Save Changes to keep it.</div>
+                <select class="modal-input" id="brandReportDesign" onchange="scheduleLivePreviewUpdate()">
+                  <option value="classic">Classic</option>
+                  <option value="modern">Modern</option>
+                  <option value="traditional">Traditional</option>
+                </select>
+                <div style="margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:auto;background:#fff;height:420px;">
+                  <iframe id="reportDesignPreview" title="Report card sample" style="width:760px;height:1100px;border:0;zoom:0.55;"></iframe>
+                </div>
+              </div>
+
               <div id="brandingSaveMsg" style="display:none;font-size:13px;color:#10b981;font-weight:600;"></div>
               <div id="brandingErrorMsg" style="display:none;font-size:13px;color:#dc2626;font-weight:600;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:10px 14px;"></div>
 
@@ -4827,8 +4852,6 @@
 
       </div>
     </div>
-
-
 
 
     <!-- SUBSCRIPTION & BILLING PAGE (Admin only) -->
@@ -6929,56 +6952,6 @@ document.addEventListener('DOMContentLoaded', () => {
   labelStackedTables();
 });
 
-// ── PRINT & DOWNLOAD RESULTS ──
-function printResults() {
-  const rows = allResults;
-  if (!rows.length) { alert('No results to print.'); return; }
-  logReportGeneration('results_print');
-
-  const html = `
-    <html>
-    <head>
-      <title>Results Report</title>
-      <style>
-        body { font-family: Arial, sans-serif; padding: 32px; color: #0f1f3d; }
-        h1 { font-size: 22px; margin-bottom: 4px; }
-        p { font-size: 13px; color: #6b7a99; margin-bottom: 24px; }
-        table { width: 100%; border-collapse: collapse; }
-        th { background: #0f1f3d; color: white; padding: 10px 14px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
-        td { padding: 10px 14px; border-bottom: 1px solid #e4e8f0; font-size: 13px; }
-        tr:last-child td { border-bottom: none; }
-        .grade { font-weight: 700; }
-      </style>
-    </head>
-    <body>
-      <h1>Results Report</h1>
-      <p>Generated on ${new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}</p>
-      <table>
-        <thead>
-          <tr><th>Student</th><th>Class</th><th>Subject</th><th>Score</th><th>Grade</th><th>Term</th></tr>
-        </thead>
-        <tbody>
-          ${rows.map(r => `
-            <tr>
-              <td>${r.students?.full_name || '--'}</td>
-              <td>${r.students?.class || '--'}</td>
-              <td>${r.subject || '--'}</td>
-              <td>${r.score ?? '--'}</td>
-              <td class="grade">${r.grade || '--'}</td>
-              <td>${r.term || '--'}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </body>
-    </html>
-  `;
-
-  const win = window.open('', '_blank');
-  win.document.write(html);
-  win.document.close();
-  win.print();
-}
 
 function downloadResultsCSV() {
   const rows = allResults;
@@ -7794,7 +7767,7 @@ const BRANDING_DEFAULTS = {
   primary_color: '#f97316', secondary_color: '#0f1f3d', accent_color: '#f97316',
   sidebar_color: '#0b1628', header_color: '#0f1f3d', button_color: '#f97316',
   login_welcome_message: '', login_bg_color: '#0f1f3d', login_bg_image_url: null,
-  login_card_style: 'glass',
+  login_card_style: 'glass', report_card_design: 'classic',
   stamp_url: null, signature_url: null, assistant_signature_url: null
 };
 
@@ -7937,6 +7910,8 @@ function populateBrandingForm(b) {
   document.getElementById('brandLoginWelcome').value = b.login_welcome_message || '';
   document.getElementById('brandLoginBgColor').value = b.login_bg_color || BRANDING_DEFAULTS.login_bg_color;
   document.getElementById('brandLoginCardStyle').value = b.login_card_style || 'glass';
+  document.getElementById('brandReportDesign').value = b.report_card_design || 'classic';
+  renderReportDesignPreview();
 
   setImagePreview('brandLogoPreview', 'brandLogoPlaceholder', b.logo_url);
   setImagePreview('brandStampPreview', 'brandStampPlaceholder', b.stamp_url);
@@ -7994,13 +7969,14 @@ function readBrandingFormIntoDraft() {
   brandingDraft.login_bg_color = document.getElementById('brandLoginBgColor').value;
   brandingDraft.login_card_style = document.getElementById('brandLoginCardStyle').value;
   return brandingDraft;
+  brandingDraft.report_card_design = document.getElementById('brandReportDesign').value;
 }
 
 function scheduleLivePreviewUpdate() {
   clearTimeout(brandingPreviewDebounce);
   brandingPreviewDebounce = setTimeout(() => {
     readBrandingFormIntoDraft();
-    renderBrandingPreview();
+    renderBrandingPreview(); renderReportDesignPreview();
   }, 150);
 }
 
@@ -8129,6 +8105,15 @@ async function saveBranding() {
   msgEl.textContent = 'Branding saved and applied.';
   msgEl.style.display = 'block';
   setTimeout(() => { msgEl.style.display = 'none'; }, 3000);
+}
+
+function renderReportDesignPreview() {
+  const frame = document.getElementById('reportDesignPreview');
+  if (!frame) return;
+  const saved = currentBranding;
+  currentBranding = brandingDraft || saved;   // show unsaved logo, colours and name
+  try { frame.srcdoc = reportCardPreviewHTML(document.getElementById('brandReportDesign').value); }
+  finally { currentBranding = saved; }
 }
 
 function cancelBrandingChanges() {
@@ -8310,47 +8295,6 @@ function previewProfile(b) {
 // the header markup exists in exactly one place instead of being
 // hand-duplicated in every print function.
 // ══════════════════════════════════════════════════
-function getBrandedPrintHeader(docTitle, docSubtitle) {
-  const b = currentBranding || BRANDING_DEFAULTS;
-  const schoolName = previewSchoolName(b);
-  const contactLine = [b.address, b.phone, b.email].filter(Boolean).join(' &nbsp;·&nbsp; ');
-  return `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${b.primary_color || '#f97316'};padding-bottom:16px;margin-bottom:20px;">
-      <div style="display:flex;gap:12px;align-items:center;">
-        ${b.logo_url ? `<img src="${b.logo_url}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;" />` : ''}
-        <div>
-          <div style="font-size:19px;font-weight:800;color:${b.secondary_color || '#0f1f3d'};">${schoolName}</div>
-          ${b.motto ? `<div style="font-size:12px;color:#6b7a99;font-style:italic;margin-top:2px;">${b.motto}</div>` : ''}
-          ${contactLine ? `<div style="font-size:11px;color:#9aa3b8;margin-top:3px;">${contactLine}</div>` : ''}
-        </div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-size:13px;font-weight:700;color:${b.primary_color || '#f97316'};text-transform:uppercase;letter-spacing:0.5px;">${docTitle}</div>
-        ${docSubtitle ? `<div style="font-size:11px;color:#6b7a99;margin-top:3px;">${docSubtitle}</div>` : ''}
-      </div>
-    </div>`;
-}
-
-// Stamp + signature block for the bottom of printed documents — reused
-// wherever a document needs official sign-off (report cards, certificates
-// once that module exists, receipts).
-function getBrandedSignatureBlock(labels) {
-  const b = currentBranding || BRANDING_DEFAULTS;
-  labels = labels || ['Class Teacher', 'Head Teacher', 'Date'];
-  return `
-    <div style="display:flex;gap:16px;align-items:flex-end;margin-top:32px;">
-      ${b.stamp_url ? `<img src="${b.stamp_url}" style="width:56px;height:56px;object-fit:contain;opacity:0.9;" />` : ''}
-      <div style="display:flex;gap:48px;flex:1;">
-        ${labels.map((l, i) => `
-          <div style="flex:1;text-align:center;">
-            ${i === 0 && b.signature_url ? `<img src="${b.signature_url}" style="height:28px;object-fit:contain;margin-bottom:4px;" />` : ''}
-            ${i === 1 && b.assistant_signature_url ? `<img src="${b.assistant_signature_url}" style="height:28px;object-fit:contain;margin-bottom:4px;" />` : ''}
-            <div style="border-top:1px solid #0f1f3d;padding-top:6px;font-size:11px;color:#6b7a99;">${l}</div>
-          </div>`).join('')}
-      </div>
-    </div>`;
-}
-
 // ══════════════════════════════════════════════════
 // CERTIFICATE MANAGEMENT
 // ══════════════════════════════════════════════════
@@ -8365,7 +8309,7 @@ const DEFAULT_CERTIFICATE_TYPES = [
 ];
 
 const CERT_TEMPLATE_DEFAULTS = {
-  title: null, header_layout: 'centered', footer_layout: 'signatures',
+  design: 'modern', body_text: '', title: null, header_layout: 'centered', footer_layout: 'signatures',
   border_style: 'classic', border_color: '#f97316', background_design: 'plain',
   watermark_text: '', watermark_opacity: 0.08,
   font_family: 'Georgia', font_size: 'medium', text_align: 'center',
@@ -8501,6 +8445,8 @@ async function loadCertDesignerTemplate() {
 
 function populateCertDesignerForm(t) {
   document.getElementById('certTitleInput').value = t.title || '';
+  document.getElementById('certDesign').value = t.design || 'modern';
+  document.getElementById('certBodyText').value = t.body_text || '';
   document.getElementById('certOrientation').value = t.orientation || 'landscape';
   document.getElementById('certHeaderLayout').value = t.header_layout || 'centered';
   document.getElementById('certFooterLayout').value = t.footer_layout || 'signatures';
@@ -8518,6 +8464,8 @@ function populateCertDesignerForm(t) {
 
 function readCertDesignerForm() {
   certTemplateDraft.title = document.getElementById('certTitleInput').value.trim();
+  certTemplateDraft.design = document.getElementById('certDesign').value;
+  certTemplateDraft.body_text = document.getElementById('certBodyText').value.trim();
   certTemplateDraft.orientation = document.getElementById('certOrientation').value;
   certTemplateDraft.header_layout = document.getElementById('certHeaderLayout').value;
   certTemplateDraft.footer_layout = document.getElementById('certFooterLayout').value;
@@ -8581,84 +8529,6 @@ const CERT_BORDER_STYLES = {
   none:    (c) => `border: none;`
 };
 
-function renderCertificateFace(template, branding, student, cert, qrDataUrl) {
-  const t = { ...CERT_TEMPLATE_DEFAULTS, ...template };
-  const b = branding || BRANDING_DEFAULTS;
-  const sizes = CERT_FONT_SIZES[t.font_size] || CERT_FONT_SIZES.medium;
-  const isPortrait = t.orientation === 'portrait';
-  const width = isPortrait ? 620 : 900;
-  const height = isPortrait ? 900 : 620;
-  const schoolName = previewSchoolName(b);
-  const borderCSS = (CERT_BORDER_STYLES[t.border_style] || CERT_BORDER_STYLES.classic)(t.border_color || '#f97316');
-
-  const bg = t.background_design === 'gradient'
-    ? `background: linear-gradient(135deg, white 0%, ${t.border_color}08 100%);`
-    : t.background_design === 'subtle-pattern'
-      ? `background-image: radial-gradient(${t.border_color}12 1px, transparent 1px); background-size: 14px 14px;`
-      : 'background: white;';
-
-  const headerHTML = t.header_layout === 'logo-left'
-    ? `<div style="display:flex;align-items:center;gap:14px;justify-content:${t.text_align === 'left' ? 'flex-start' : 'center'};margin-bottom:6px;">
-        ${b.logo_url ? `<img src="${b.logo_url}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" />` : ''}
-        <div style="font-size:15px;font-weight:700;color:${b.secondary_color || '#0f1f3d'};">${schoolName}</div>
-       </div>`
-    : `<div style="text-align:${t.text_align === 'left' ? 'left' : 'center'};margin-bottom:6px;">
-        ${b.logo_url ? `<img src="${b.logo_url}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;margin-bottom:6px;" />` : ''}
-        <div style="font-size:15px;font-weight:700;color:${b.secondary_color || '#0f1f3d'};">${schoolName}</div>
-        ${b.motto ? `<div style="font-size:11px;font-style:italic;color:#6b7a99;">${b.motto}</div>` : ''}
-       </div>`;
-
-  const photoHTML = (t.show_student_photo && student.photo_url) ? `
-    <div style="width:64px;height:64px;${t.photo_shape === 'circle' ? 'border-radius:50%;' : 'border-radius:8px;'}overflow:hidden;flex-shrink:0;border:2px solid ${t.border_color};">
-      <img src="${student.photo_url}" style="width:100%;height:100%;object-fit:cover;" />
-    </div>` : '';
-
-  const footerHTML = t.footer_layout === 'minimal'
-    ? `<div style="text-align:center;font-size:${sizes.body - 1}px;color:#9aa3b8;margin-top:20px;">${cert.date_issued ? new Date(cert.date_issued).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) : ''}</div>`
-    : `<div style="display:flex;justify-content:space-around;align-items:flex-end;margin-top:${isPortrait ? '32px' : '20px'};gap:16px;">
-        <div style="text-align:center;flex:1;">
-          ${b.signature_url ? `<img src="${b.signature_url}" style="height:26px;object-fit:contain;margin-bottom:4px;" />` : ''}
-          <div style="border-top:1px solid #999;padding-top:4px;font-size:10px;color:#6b7a99;">Head Teacher</div>
-        </div>
-        ${t.footer_layout === 'signatures-stamp' && b.stamp_url ? `<img src="${b.stamp_url}" style="width:50px;height:50px;object-fit:contain;opacity:0.9;" />` : ''}
-        <div style="text-align:center;flex:1;">
-          ${b.assistant_signature_url ? `<img src="${b.assistant_signature_url}" style="height:26px;object-fit:contain;margin-bottom:4px;" />` : ''}
-          <div style="border-top:1px solid #999;padding-top:4px;font-size:10px;color:#6b7a99;">Assistant Head</div>
-        </div>
-      </div>`;
-
-  return `
-  <div style="width:${width}px;height:${height}px;${bg}${borderCSS}position:relative;padding:${isPortrait ? '36px 32px' : '28px 44px'};box-sizing:border-box;font-family:${t.font_family};display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
-    ${t.watermark_text ? `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:${isPortrait ? 60 : 80}px;font-weight:800;color:${t.border_color};opacity:${t.watermark_opacity ?? 0.08};white-space:nowrap;pointer-events:none;">${t.watermark_text}</div>` : ''}
-
-    <div>
-      ${headerHTML}
-      <div style="text-align:${t.text_align === 'left' ? 'left' : 'center'};margin-top:${isPortrait ? '20px' : '10px'};">
-        <div style="font-size:11px;letter-spacing:2px;color:#9aa3b8;text-transform:uppercase;">This certificate is proudly presented to</div>
-        <div style="font-size:${sizes.title}px;font-weight:800;color:${b.secondary_color || '#0f1f3d'};margin:8px 0 4px;">${t.title || 'Certificate'}</div>
-      </div>
-    </div>
-
-    <div style="display:flex;align-items:center;gap:16px;justify-content:${t.text_align === 'left' ? 'flex-start' : 'center'};">
-      ${t.photo_position === 'left' ? photoHTML : ''}
-      <div style="text-align:${t.text_align === 'left' ? 'left' : 'center'};">
-        <div style="font-size:${sizes.name}px;font-weight:800;color:${t.border_color};font-family:Georgia,serif;">${student.full_name || 'Student Name'}</div>
-        <div style="font-size:${sizes.body}px;color:#6b7a99;margin-top:6px;">
-          ${student.admission_no ? `ID: ${student.admission_no} &nbsp;·&nbsp; ` : ''}${student.class ? student.class + ' &nbsp;·&nbsp; ' : ''}${cert.academic_year || ''}
-        </div>
-      </div>
-      ${t.photo_position === 'right' ? photoHTML : ''}
-    </div>
-
-    <div>
-      ${footerHTML}
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;">
-        <div style="font-size:9px;color:#c0c7d4;">Certificate No: ${cert.certificate_number || 'PREVIEW'}</div>
-        ${qrDataUrl ? `<img src="${qrDataUrl}" style="width:44px;height:44px;" />` : ''}
-      </div>
-    </div>
-  </div>`;
-}
 
 function renderCertPreview() {
   const frame = document.getElementById('certPreviewFrame');
@@ -8833,11 +8703,13 @@ async function openCertificateDocument(cert, student, template, opts) {
   const w = window.open('', '_blank');
   if (!w) { alert('Please allow popups to view the certificate.'); return; }
   w.document.write(`<!DOCTYPE html><html><head><title>${cert.certificate_number}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <style>body{margin:0;padding:24px;display:flex;align-items:center;justify-content:center;background:#e5e7eb;font-family:sans-serif;}
     .cert-wrap{background:white;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
     .actions{position:fixed;top:12px;right:12px;display:flex;gap:8px;}
     .actions button{padding:8px 16px;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;font-family:sans-serif;}
-    @media print{.actions{display:none;}body{background:white;padding:0;}}
+    @page{size:A4 ${template?.orientation === 'portrait' ? 'portrait' : 'landscape'};margin:0;}
+    @media print{.actions{display:none;}body{background:white;padding:0;min-height:100vh;box-sizing:border-box;}.cert-wrap{box-shadow:none;}}
     </style></head><body>
     <div class="actions">
       <button style="background:#f97316;color:white;" onclick="window.print()">Print</button>
@@ -8846,7 +8718,7 @@ async function openCertificateDocument(cert, student, template, opts) {
     </body></html>`);
   w.document.close();
   const photosReady = signStudentPhotos(w.document);
-  if (opts.andPrint) photosReady.then(() => setTimeout(() => w.print(), 400));
+  if (opts.andPrint) photosReady.then(() => w.document.fonts.ready).then(() => setTimeout(() => w.print(), 600));
 }
 
 async function downloadCertificatePDF(certificateNumber) {
@@ -8856,7 +8728,8 @@ async function downloadCertificatePDF(certificateNumber) {
     return;
   }
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const isPortrait = canvas.height > canvas.width;
@@ -10282,43 +10155,6 @@ async function onFeeCategoryOrTermChange() {
 // ══════════════════════════════════════════════════
 // RECEIPTS — PDF download + reprint tracking
 // ══════════════════════════════════════════════════
-function buildReceiptHTML(fee) {
-  // Parent Portal fee rows come from a query with no students(...) join
-  // (the parent already knows which child they're looking at) — fall back
-  // to the profile-in-view student so the receipt still renders correctly.
-  const studentInfo = fee.students || (typeof currentProfileStudent !== 'undefined' && currentProfileStudent) || {};
-  const studentName = studentInfo.full_name || 'Student';
-  const studentClass = studentInfo.class || '';
-  const admissionNo = studentInfo.admission_no || '--';
-  const receiptNo = fee.transaction_id || ('RCP-' + fee.id.slice(0, 8).toUpperCase());
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  // What is still owed, when it is known for this record.
-  const balance = fee._balance ?? Math.max(0, (parseFloat(fee.total_amount) || 0) - (parseFloat(fee.amount) || 0));
-  return `
-  <div style="width:480px;font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;background:white;">
-    <div style="text-align:center;border-bottom:3px solid ${brandColor};padding-bottom:16px;margin-bottom:20px;">
-      ${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;margin-bottom:8px;" />` : ''}
-      <div style="font-size:19px;font-weight:800;">${schoolName}</div>
-      <div style="font-size:12px;color:#6b7a99;margin-top:2px;">Official Payment Receipt</div>
-      ${fee.paid === true ? '<div style="display:inline-block;background:#10b981;color:white;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;margin-top:10px;">PAID</div>' : '<div style="display:inline-block;background:#f59e0b;color:white;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;margin-top:10px;">PARTIAL</div>'}
-    </div>
-    <div style="font-size:26px;font-weight:800;color:#10b981;text-align:center;padding:16px 0;">₵${parseFloat(fee.amount || 0).toLocaleString()}</div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Receipt No.</span><strong>${receiptNo}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Student</span><strong>${studentName}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Student ID</span><strong>${admissionNo}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Class</span><strong>${studentClass}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Fee Category</span><strong>${fee.category || 'Tuition'}</strong></div>
-    ${[['Academic Year', fee.academic_year], ['Term', fee.term], ['Parent', studentInfo.parent_name]].filter(r => r[1]).map(r => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">${r[0]}</span><strong>${escapeHtml(r[1])}</strong></div>`).join('')}
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Outstanding Balance</span><strong style="color:${balance > 0 ? '#ef4444' : '#10b981'};">₵${balance.toLocaleString()}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Payment Method</span><strong>${fee.payment_method || 'Cash'}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Date</span><strong>${fee.payment_date ? new Date(fee.payment_date).toLocaleDateString('en-GB') : '--'}</strong></div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e4e8f0;font-size:13px;"><span style="color:#6b7a99;">Cashier</span><strong>${fee.cashier_name || currentUserData?.full_name || '--'}</strong></div>
-    ${currentBranding?.stamp_url ? `<div style="text-align:center;margin-top:16px;"><img src="${currentBranding.stamp_url}" style="width:56px;height:56px;object-fit:contain;opacity:0.9;" /></div>` : ''}
-    <div style="text-align:center;font-size:11px;color:#9aa3b8;margin-top:20px;">Generated on ${new Date().toLocaleDateString('en-GB')} · ${schoolName}</div>
-  </div>`;
-}
 
 // Looks up a fee record from whichever list is currently populated — the
 // admin/accountant Fees page (allFees) or the Parent Portal's per-child
@@ -10330,18 +10166,6 @@ function findFeeRecordById(feeId) {
     || null;
 }
 
-function printReceipt(feeId) {
-  if (!requirePermission('print_receipts')) return;
-  const fee = findFeeRecordById(feeId);
-  if (!fee) return;
-  logReportGeneration('receipt');
-  const isReprint = (fee.reprint_count || 0) > 0;
-  logAudit(isReprint ? 'Receipt Reprinted' : 'Receipt Printed', `${fee.students?.full_name || currentProfileStudent?.full_name || '--'} — ₵${fee.amount}`);
-  sb.from('fees').update({ reprint_count: (fee.reprint_count || 0) + 1 }).eq('id', feeId).then(() => {});
-
-  const html = `<html><head><title>Payment Receipt</title></head><body style="margin:0;padding:24px;display:flex;justify-content:center;background:#e5e7eb;">${buildReceiptHTML(fee)}</body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 async function downloadReceiptPDF(feeId) {
   if (!requirePermission('print_receipts')) return;
@@ -10355,7 +10179,8 @@ async function downloadReceiptPDF(feeId) {
   const container = document.getElementById('certRenderContainer');
   container.innerHTML = buildReceiptHTML(fee);
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
@@ -10376,7 +10201,8 @@ async function downloadFeeStatementPDF() {
   const container = document.getElementById('certRenderContainer');
   container.innerHTML = html;
   try {
-    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff' });
+    await document.fonts.ready;
+    const canvas = await html2canvas(container.firstElementChild, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
@@ -10387,39 +10213,6 @@ async function downloadFeeStatementPDF() {
   }
 }
 
-// Shared by the print window (printStudentFees) and the PDF download path,
-// so the two never drift out of sync with each other.
-function buildFeeStatementHTML(s, fees) {
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const totalPaid = fees.filter(f => f.paid === true).reduce((sum, f) => sum + (parseFloat(f.amount) || 0), 0);
-  const totalBalance = fees.filter(f => f.paid !== true).reduce((sum, f) => sum + (parseFloat(f.amount) || 0), 0);
-
-  return `<div style="width:640px;font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;background:white;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${brandColor};padding-bottom:16px;margin-bottom:20px;">
-      <div style="display:flex;gap:10px;align-items:center;">
-        ${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />` : ''}
-        <div><div style="font-size:19px;font-weight:800;">${schoolName}</div><div style="font-size:11px;color:#6b7a99;">Fee Statement</div></div>
-      </div>
-      <div style="text-align:right;"><div style="font-size:13px;font-weight:700;color:${brandColor};">STUDENT FEE STATEMENT</div><div style="font-size:11px;color:#6b7a99;">${today}</div></div>
-    </div>
-    <div style="background:#f8f9fc;border-radius:8px;padding:14px 18px;margin-bottom:18px;display:flex;gap:32px;font-size:12px;">
-      <div><div style="color:#6b7a99;">Student</div><strong style="font-size:14px;">${s.full_name}</strong></div>
-      <div><div style="color:#6b7a99;">Class</div><strong style="font-size:14px;">${s.class || '--'}</strong></div>
-    </div>
-    <div style="display:flex;gap:12px;margin-bottom:18px;">
-      <div style="flex:1;background:#d1fae5;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:17px;font-weight:800;color:#065f46;">₵${totalPaid.toLocaleString()}</div><div style="font-size:11px;color:#065f46;">Total Paid</div></div>
-      <div style="flex:1;background:#fee2e2;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:17px;font-weight:800;color:#991b1b;">₵${totalBalance.toLocaleString()}</div><div style="font-size:11px;color:#991b1b;">Balance Owed</div></div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <thead><tr style="background:#0f1f3d;color:white;"><th style="padding:8px;text-align:left;">Category</th><th style="padding:8px;text-align:left;">Amount</th><th style="padding:8px;text-align:left;">Status</th><th style="padding:8px;text-align:left;">Date</th></tr></thead>
-      <tbody>${fees.map(f => `<tr><td style="padding:8px;border-bottom:1px solid #e4e8f0;">${f.category || 'Tuition'}</td><td style="padding:8px;border-bottom:1px solid #e4e8f0;">₵${parseFloat(f.amount || 0).toLocaleString()}</td><td style="padding:8px;border-bottom:1px solid #e4e8f0;text-transform:capitalize;">${f.paid === true ? 'Paid' : f.paid === 'partial' ? 'Partial' : 'Unpaid'}</td><td style="padding:8px;border-bottom:1px solid #e4e8f0;">${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td></tr>`).join('')}</tbody>
-    </table>
-    <div style="text-align:center;font-size:10px;color:#9aa3b8;margin-top:20px;">${schoolName} · Confidential — for school use only</div>
-  </div>`;
-}
 
 // ══════════════════════════════════════════════════
 // EXCEL EXPORT (SheetJS)
@@ -10435,79 +10228,7 @@ function exportRowsToExcel(rows, filename) {
 // ══════════════════════════════════════════════════
 // FEE COLLECTION / OUTSTANDING / CLASS REPORTS
 // ══════════════════════════════════════════════════
-function generateFeeCollectionReport(period) {
-  if (!allFees.length) { alert('No fee records to report on.'); return; }
-  const now = new Date();
-  let from, label;
-  if (period === 'daily') { from = new Date(now); from.setHours(0, 0, 0, 0); label = 'Daily Collection Report — ' + now.toLocaleDateString('en-GB'); }
-  else if (period === 'weekly') { from = new Date(now.getTime() - 7 * 86400000); label = 'Weekly Collection Report — Last 7 Days'; }
-  else if (period === 'monthly') { from = new Date(now.getFullYear(), now.getMonth(), 1); label = 'Monthly Collection Report — ' + now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
-  else { from = new Date(now.getFullYear(), 0, 1); label = 'Annual Collection Report — ' + now.getFullYear(); }
 
-  const rows = allFees.filter(f => (f.paid === true || f.paid === 'partial') && f.payment_date && new Date(f.payment_date) >= from);
-  logReportGeneration('financial_report');
-  const total = rows.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-
-  const html = `<!DOCTYPE html><html><head><title>${label}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}h1{font-size:20px;margin-bottom:4px;}.sub{font-size:13px;color:#6b7a99;margin-bottom:20px;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  .total{background:#f8f9fc;font-weight:800;}</style></head><body>
-  ${getBrandedPrintHeader(label, 'Generated ' + now.toLocaleDateString('en-GB'))}
-  <p class="sub">${rows.length} payment(s) · Total collected: ₵${total.toLocaleString()}</p>
-  <table><thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Category</th><th>Amount</th><th>Method</th></tr></thead>
-  <tbody>${rows.map(f => `<tr><td>${new Date(f.payment_date).toLocaleDateString('en-GB')}</td><td>${f.students?.full_name || '--'}</td><td>${f.students?.class || '--'}</td><td>${f.category || 'Tuition'}</td><td>₵${parseFloat(f.amount || 0).toLocaleString()}</td><td>${f.payment_method || 'Cash'}</td></tr>`).join('')}
-  <tr class="total"><td colspan="4">TOTAL</td><td>₵${total.toLocaleString()}</td><td></td></tr></tbody></table>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-function generateOutstandingFeesReport(mode) {
-  const rows = allFees.filter(f => f.paid !== true && parseFloat(f.amount || 0) >= 0 && (f.total_amount ? parseFloat(f.total_amount) > parseFloat(f.amount || 0) : f.paid === false));
-  if (!rows.length) { alert('No outstanding balances found.'); return; }
-  logReportGeneration('financial_report');
-
-  if (mode === 'excel') {
-    const excelRows = rows.map(f => ({
-      Student: f.students?.full_name || '--', Class: f.students?.class || '--', Category: f.category || 'Tuition',
-      'Amount Paid': parseFloat(f.amount || 0), 'Total Fee': parseFloat(f.total_amount || 0),
-      Balance: Math.max(0, (parseFloat(f.total_amount) || 0) - (parseFloat(f.amount) || 0)), Status: f.paid === 'partial' ? 'Partial' : 'Unpaid'
-    }));
-    exportRowsToExcel(excelRows, 'outstanding-fees-' + new Date().toISOString().split('T')[0] + '.xlsx');
-    return;
-  }
-
-  const total = rows.reduce((s, f) => s + Math.max(0, (parseFloat(f.total_amount) || 0) - (parseFloat(f.amount) || 0)), 0);
-  const html = `<!DOCTYPE html><html><head><title>Outstanding Fees Report</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}.sub{font-size:13px;color:#6b7a99;margin-bottom:20px;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}</style></head><body>
-  ${getBrandedPrintHeader('Outstanding Fees Report', 'Generated ' + new Date().toLocaleDateString('en-GB'))}
-  <p class="sub">${rows.length} record(s) · Total outstanding: ₵${total.toLocaleString()}</p>
-  <table><thead><tr><th>Student</th><th>Class</th><th>Category</th><th>Balance</th><th>Status</th></tr></thead>
-  <tbody>${rows.map(f => `<tr><td>${f.students?.full_name || '--'}</td><td>${f.students?.class || '--'}</td><td>${f.category || 'Tuition'}</td><td style="color:#ef4444;font-weight:700;">₵${Math.max(0, (parseFloat(f.total_amount) || 0) - (parseFloat(f.amount) || 0)).toLocaleString()}</td><td style="text-transform:capitalize;">${f.paid === 'partial' ? 'Partial' : 'Unpaid'}</td></tr>`).join('')}</tbody></table>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-function generateClassFeeReport() {
-  const cls = document.getElementById('classFeeReportSelect').value;
-  if (!cls) { alert('Please select a class.'); return; }
-  const rows = allFees.filter(f => f.students?.class === cls);
-  if (!rows.length) { alert('No fee records found for ' + cls + '.'); return; }
-  logReportGeneration('financial_report');
-
-  const collected = rows.filter(f => f.paid === true || f.paid === 'partial').reduce((s, f) => s + (parseFloat(f.amount) || 0), 0);
-  const outstanding = rows.reduce((s, f) => s + (f.paid === true ? 0 : Math.max(0, (parseFloat(f.total_amount) || parseFloat(f.amount) || 0) - (f.paid === 'partial' ? parseFloat(f.amount) || 0 : 0))), 0);
-
-  const html = `<!DOCTYPE html><html><head><title>Class Fee Report — ${cls}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}.sub{font-size:13px;color:#6b7a99;margin-bottom:20px;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}</style></head><body>
-  ${getBrandedPrintHeader('Class Fee Report', cls)}
-  <p class="sub">Collected: ₵${collected.toLocaleString()} · Outstanding: ₵${outstanding.toLocaleString()}</p>
-  <table><thead><tr><th>Student</th><th>Category</th><th>Amount Paid</th><th>Status</th><th>Date</th></tr></thead>
-  <tbody>${rows.map(f => `<tr><td>${f.students?.full_name || '--'}</td><td>${f.category || 'Tuition'}</td><td>₵${parseFloat(f.amount || 0).toLocaleString()}</td><td style="text-transform:capitalize;">${f.paid === true ? 'Paid' : f.paid === 'partial' ? 'Partial' : 'Unpaid'}</td><td>${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td></tr>`).join('')}</tbody></table>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ══════════════════════════════════════════════════
 // OUTSTANDING BALANCE REMINDERS (bulk, to parents)
@@ -12930,210 +12651,10 @@ async function printStudentIDCard() {
   w.focus(); w.print();
 }
 
-function printStudentProfileSheet() {
-  if (!currentProfileStudent) return;
-  logReportGeneration('student_information_sheet');
-  logAudit('Student Profile Printed', currentProfileStudent.full_name + ' — Full Profile Sheet', { recordId: currentProfileStudent.id });
-  const s = currentProfileStudent;
-  const totalDays = currentProfileAttendance.length;
-  const presentDays = currentProfileAttendance.filter(a => a.status === 'present').length;
-  const attPct = totalDays ? Math.round((presentDays / totalDays) * 100) : null;
-  const scores = currentProfileResults.map(r => r.score).filter(v => v !== null && v !== undefined);
-  const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0) / scores.length) : null;
-  const totalOwed = currentProfileFees.filter(f => f.paid !== true).reduce((sum,f) => sum + (parseFloat(f.amount)||0), 0);
-
-  const row = (label, value) => `<div style="padding:9px 0;border-bottom:1px solid #e4e8f0;display:flex;justify-content:space-between;font-size:12px;"><span style="color:#6b7a99;">${label}</span><strong>${value || '--'}</strong></div>`;
-
-  const html = `<!DOCTYPE html><html><head><title>${s.full_name} — Student Information Sheet</title>
-  <style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;padding:36px;color:#0f1f3d;}
-  h2{font-size:13px;font-weight:800;color:var(--navy);margin:20px 0 4px;text-transform:uppercase;letter-spacing:0.5px;}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;}
-  @media print{@page{margin:14mm;}}</style></head><body>
-  ${getBrandedPrintHeader('Student Information Sheet', s.class || '')}
-  <div style="display:flex;gap:20px;align-items:center;margin-bottom:8px;">
-    ${s.photo_url ? `<img src="${s.photo_url}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;" />` : ''}
-    <div>
-      <div style="font-size:20px;font-weight:800;">${s.full_name}</div>
-      <div style="font-size:12px;color:#6b7a99;margin-top:2px;">${s.class || '--'} · Status: ${(s.status || 'active').charAt(0).toUpperCase() + (s.status || 'active').slice(1)}</div>
-    </div>
-  </div>
-
-  <h2>Personal Information</h2>
-  <div class="grid">
-    ${row('Gender', s.gender)}${row('Date of Birth', s.dob ? new Date(s.dob).toLocaleDateString('en-GB') : null)}
-    ${row('Place of Birth', s.place_of_birth)}${row('Nationality', s.nationality)}
-    ${row('Religion', s.religion)}${row('Blood Group', s.blood_group)}
-    ${row('Medical Conditions', s.medical_conditions)}${row('Allergies', s.allergies)}
-  </div>
-
-  <h2>Contact Information</h2>
-  <div class="grid">
-    ${row('Address', s.address)}${row('GPS Address', s.gps_address)}
-    ${row('Student Phone', s.student_phone)}${row('Student Email', s.student_email)}
-  </div>
-
-  <h2>Guardian Information</h2>
-  <div class="grid">
-    ${row('Guardian Name', s.parent_name)}${row('Relationship', s.guardian_relationship)}
-    ${row('Phone', s.parent_contact)}${row('Email', s.parent_email)}
-    ${row('Occupation', s.guardian_occupation)}${row('Emergency Contact', s.guardian_emergency_contact)}
-  </div>
-
-  <h2>Academic Information</h2>
-  <div class="grid">
-    ${row('Admission Number', s.admission_no)}${row('Admission Date', s.admission_date ? new Date(s.admission_date).toLocaleDateString('en-GB') : null)}
-    ${row('House', s.house)}${row('Current Average', avgScore !== null ? avgScore + '%' : null)}
-    ${row('Attendance Rate', attPct !== null ? attPct + '%' : null)}${row('Outstanding Fees', '₵' + totalOwed.toLocaleString())}
-  </div>
-
-  ${getBrandedSignatureBlock(['Class Teacher', 'Head Teacher', 'Date'])}
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
-  signStudentPhotos(w.document).then(() => w.print());
-}
-
-function printStudentFees() {
-  if (!currentProfileStudent) return;
-  logReportGeneration('fee_statement');
-  logAudit('Statement Generated', currentProfileStudent.full_name);
-  const s = currentProfileStudent;
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
-  const totalPaid = currentProfileFees.filter(f => f.paid === true).reduce((sum, f) => sum + (parseFloat(f.amount)||0), 0);
-  const totalBalance = currentProfileFees.filter(f => f.paid !== true).reduce((sum, f) => sum + (parseFloat(f.amount)||0), 0);
-  const grandTotal = totalPaid + totalBalance;
-
-  const html = `<!DOCTYPE html><html><head><title>${s.full_name} - Fee Statement</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;}
-    body{font-family:Arial,sans-serif;padding:40px;color:#0f1f3d;font-size:13px;}
-    .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${brandColor};padding-bottom:16px;margin-bottom:24px;}
-    .school-name{font-size:20px;font-weight:800;color:#0f1f3d;}
-    .school-sub{font-size:12px;color:#6b7a99;margin-top:3px;}
-    .doc-title{font-size:13px;font-weight:700;color:${brandColor};text-align:right;}
-    .doc-date{font-size:11px;color:#6b7a99;text-align:right;margin-top:3px;}
-    .student-box{background:#f8f9fc;border-radius:8px;padding:16px 20px;margin-bottom:20px;display:flex;gap:32px;}
-    .info-item{font-size:12px;color:#6b7a99;margin-bottom:2px;}
-    .info-val{font-size:14px;font-weight:700;color:#0f1f3d;}
-    .summary-row{display:flex;gap:16px;margin-bottom:24px;}
-    .summary-card{flex:1;text-align:center;padding:14px;border-radius:8px;}
-    .summary-val{font-size:20px;font-weight:800;}
-    .summary-lbl{font-size:11px;margin-top:2px;}
-    table{width:100%;border-collapse:collapse;margin-bottom:24px;}
-    thead tr{background:#0f1f3d;}
-    th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:white;text-transform:uppercase;letter-spacing:0.5px;}
-    td{padding:10px 14px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-    tr:last-child td{border-bottom:none;}
-    .total-row td{font-weight:700;border-top:2px solid #0f1f3d;border-bottom:none;}
-    .status-paid{background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
-    .status-partial{background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
-    .status-unpaid{background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700;}
-    .footer{margin-top:32px;padding-top:12px;border-top:1px solid #e4e8f0;display:flex;justify-content:space-between;font-size:11px;color:#9aa3b8;}
-    .signature-line{margin-top:32px;display:flex;gap:48px;}
-    .sig{flex:1;border-top:1px solid #0f1f3d;padding-top:6px;font-size:11px;color:#6b7a99;}
-    @media print{body{padding:20px;}}
-  </style></head><body>
-  <div class="header">
-    <div style="display:flex;gap:10px;align-items:center;">
-      ${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" />` : ''}
-      <div><div class="school-name">${schoolName}</div><div class="school-sub">Fee Statement</div></div>
-    </div>
-    <div><div class="doc-title">STUDENT FEE STATEMENT</div><div class="doc-date">Generated: ${today}</div></div>
-  </div>
-  <div class="student-box">
-    <div><div class="info-item">Student Name</div><div class="info-val">${s.full_name}</div></div>
-    <div><div class="info-item">Class</div><div class="info-val">${s.class||'--'}</div></div>
-    <div><div class="info-item">Parent Contact</div><div class="info-val">${s.parent_contact||'--'}</div></div>
-  </div>
-  <div class="summary-row">
-    <div class="summary-card" style="background:#d1fae5;border:1px solid #6ee7b7;">
-      <div class="summary-val" style="color:#065f46;">&#8373;${totalPaid.toLocaleString()}</div>
-      <div class="summary-lbl" style="color:#065f46;">Total Paid</div>
-    </div>
-    <div class="summary-card" style="background:#fee2e2;border:1px solid #fca5a5;">
-      <div class="summary-val" style="color:#991b1b;">&#8373;${totalBalance.toLocaleString()}</div>
-      <div class="summary-lbl" style="color:#991b1b;">Balance Owed</div>
-    </div>
-    <div class="summary-card" style="background:#f8f9fc;border:1px solid #e4e8f0;">
-      <div class="summary-val" style="color:#0f1f3d;">&#8373;${grandTotal.toLocaleString()}</div>
-      <div class="summary-lbl" style="color:#6b7a99;">Total Billed</div>
-    </div>
-  </div>
-  <table>
-    <thead><tr><th>#</th><th>Category</th><th>Amount Paid</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr></thead>
-    <tbody>
-    ${currentProfileFees.map((f, i) => {
-      const paid = f.paid === true; const partial = f.paid === 'partial';
-      const statusClass = paid ? 'status-paid' : partial ? 'status-partial' : 'status-unpaid';
-      const statusLabel = paid ? 'Paid' : partial ? 'Partial' : 'Unpaid';
-      return `<tr>
-        <td>${i+1}</td>
-        <td>${f.category||'Tuition'}</td>
-        <td style="font-weight:700;">&#8373;${parseFloat(f.amount||0).toLocaleString()}</td>
-        <td>${f.payment_method||'Cash'}</td>
-        <td style="font-size:11px;color:#6b7a99;">${f.transaction_id||'--'}</td>
-        <td><span class="${statusClass}">${statusLabel}</span></td>
-        <td>${f.payment_date ? new Date(f.payment_date).toLocaleDateString('en-GB') : '--'}</td>
-      </tr>`;
-    }).join('')}
-    <tr class="total-row">
-      <td colspan="2">TOTAL</td>
-      <td>&#8373;${totalPaid.toLocaleString()}</td>
-      <td colspan="3"></td>
-      <td></td>
-    </tr>
-    </tbody>
-  </table>
-  ${getBrandedSignatureBlock(['Accountant\'s Signature', 'Head Teacher\'s Signature', 'Date'])}
-  <div class="footer"><span>${schoolName}</span><span>Confidential — For school use only</span></div>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ══════════════════════════════════════════════════
 // FEES — financial reporting
 // ══════════════════════════════════════════════════
-
-function printFinancialReport() {
-  const fees = allFees;
-  if (!fees.length) { alert('No fee records to report.'); return; }
-  logReportGeneration('financial_report');
-  const totalCollected = fees.filter(f => f.paid === true).reduce((s,f) => s + (parseFloat(f.amount)||0), 0);
-  const totalOutstanding = fees.filter(f => f.paid !== true).reduce((s,f) => s + (parseFloat(f.amount)||0), 0);
-  const byCategory = {};
-  fees.forEach(f => {
-    const cat = f.category || 'Tuition';
-    if (!byCategory[cat]) byCategory[cat] = { collected: 0, outstanding: 0 };
-    if (f.paid === true) byCategory[cat].collected += parseFloat(f.amount)||0;
-    else byCategory[cat].outstanding += parseFloat(f.amount)||0;
-  });
-
-  const html = `<html><head><title>Financial Report</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}h1{font-size:22px;margin:0 0 4px;}
-  .sub{font-size:13px;color:#6b7a99;margin-bottom:24px;}.summary{display:flex;gap:24px;margin-bottom:32px;}
-  .scard{padding:20px 24px;border-radius:8px;text-align:center;min-width:140px;}
-  .sv{font-size:22px;font-weight:800;}.sl{font-size:12px;margin-top:4px;opacity:0.8;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:10px 14px;text-align:left;font-size:12px;}
-  td{padding:10px 14px;border-bottom:1px solid #e4e8f0;font-size:13px;}tr:last-child td{border:none;}
-  h2{font-size:16px;margin:24px 0 12px;}</style></head><body>
-  ${getBrandedPrintHeader('Financial Report', new Date().toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'}))}
-  <div class="summary">
-    <div class="scard" style="background:#10b981;color:white;"><div class="sv">₵${totalCollected.toLocaleString()}</div><div class="sl">Total Collected</div></div>
-    <div class="scard" style="background:#ef4444;color:white;"><div class="sv">₵${totalOutstanding.toLocaleString()}</div><div class="sl">Outstanding</div></div>
-    <div class="scard" style="background:#0f1f3d;color:white;"><div class="sv">${fees.length}</div><div class="sl">Total Records</div></div>
-  </div>
-  <h2>By Category</h2>
-  <table><thead><tr><th>Category</th><th>Collected (₵)</th><th>Outstanding (₵)</th></tr></thead><tbody>
-  ${Object.entries(byCategory).map(([cat, v]) => `<tr><td>${cat}</td><td style="color:#10b981;font-weight:700;">${v.collected.toLocaleString()}</td><td style="color:#ef4444;font-weight:700;">${v.outstanding.toLocaleString()}</td></tr>`).join('')}
-  </tbody></table>
-  <h2>All Payments</h2>
-  <table><thead><tr><th>Student</th><th>Category</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody>
-  ${fees.map(f => `<tr><td>${f.students?.full_name||'--'}</td><td>${f.category||'Tuition'}</td><td>₵${parseFloat(f.amount||0).toLocaleString()}</td><td>${f.payment_method||'Cash'}</td><td style="text-transform:capitalize;">${f.paid===true?'Paid':f.paid==='partial'?'Partial':'Unpaid'}</td><td>${f.payment_date?new Date(f.payment_date).toLocaleDateString('en-GB'):'--'}</td></tr>`).join('')}
-  </tbody></table></body></html>`;
-  const w = window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 
 // ── DELETE SETTINGS USER ──
@@ -13638,14 +13159,10 @@ function exportAuditLogs(format) {
     }));
     exportRowsToExcel(excelRows, 'audit-logs-' + new Date().toISOString().split('T')[0] + '.xlsx');
   } else if (format === 'pdf') {
-    const html = `<!DOCTYPE html><html><head><title>Audit Log Export</title>
-    <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}.sub{font-size:13px;color:#6b7a99;margin-bottom:20px;}
-    table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:8px 10px;text-align:left;font-size:11px;}td{padding:8px 10px;border-bottom:1px solid #e4e8f0;font-size:11px;}</style></head><body>
-    ${getBrandedPrintHeader('Audit Log Export', rows.length + ' record(s)')}
-    <table><thead><tr><th>Date</th><th>User</th><th>Role</th><th>Module</th><th>Action</th><th>Details</th><th>Status</th></tr></thead>
-    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${escapeHtml(l.user_name || '--')}</td><td>${escapeHtml(l.user_role || '--')}</td><td>${escapeHtml(l.module || '--')}</td><td>${escapeHtml(l.action || '--')}</td><td>${escapeHtml(l.details || '--')}</td><td>${l.status === 'failed' ? 'Failed' : 'Success'}</td></tr>`).join('')}</tbody></table>
-    </body></html>`;
-    const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
+    pdPrint(pdPage('Audit Log Export', pdHeader('Audit Log Export', rows.length + ' record(s)')
+      + pdTable([['Date'], ['User'], ['Role'], ['Module'], ['Action'], ['Details'], ['Status']],
+        rows.map(l => [new Date(l.created_at).toLocaleString('en-GB'), pdText(l.user_name), pdText(l.user_role), pdText(l.module), pdText(l.action), pdText(l.details), l.status === 'failed' ? 'Failed' : 'Success']))
+      + pdFooter(), { landscape: true }));
   }
   logAudit('Exported Audit Log', `${rows.length} record(s), format: ${format.toUpperCase()}`);
 }
@@ -14451,7 +13968,7 @@ async function calculatePositions() {
   // Fetch all results for this class + term
   const { data: results, error } = await sb
     .from('results')
-    .select('student_id, score, subject, students(full_name, class)')
+    .select('id, student_id, score, subject, students(full_name, class)')
     .eq('school_id', currentUserData.school_id)
     .eq('term', term);
 
@@ -14883,323 +14400,6 @@ function getComment(studentId, term) {
 // ══════════════════════════════════════════════════
 // PRINT REPORT CARD — Full Professional Layout
 // ══════════════════════════════════════════════════
-async function printReportCard() {
-  if (!currentProfileStudent) return;
-  if (currentUserData?.role === 'teacher' && !hasPermission('print_report_cards')) {
-    alert('You do not have permission to print report cards. Contact your administrator.');
-    return;
-  }
-  logReportGeneration('report_card');
-  const s = currentProfileStudent;
-  const selectedTerm = document.getElementById('reportCardTerm')?.value || '';
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandMotto = currentBranding?.motto || '';
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const brandContactLine = [currentBranding?.address, currentBranding?.phone].filter(Boolean).join(' · ');
-  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
-
-  // Filter results by term if selected
-  const results = selectedTerm
-    ? currentProfileResults.filter(r => r.term === selectedTerm)
-    : currentProfileResults;
-
-  if (!results.length) {
-    alert('No results found' + (selectedTerm ? ' for ' + selectedTerm : '') + '. Please add results first.');
-    return;
-  }
-
-  // Attendance stats
-  const attAll   = currentProfileAttendance;
-  const attTerm  = selectedTerm
-    ? attAll // attendance isn't term-filtered in current schema, show all
-    : attAll;
-  const totalDays   = attTerm.length;
-  const presentDays = attTerm.filter(a => a.status === 'present').length;
-  const absentDays  = attTerm.filter(a => a.status === 'absent').length;
-  const lateDays    = attTerm.filter(a => a.status === 'late').length;
-  const attPct      = totalDays ? Math.round((presentDays / totalDays) * 100) : null;
-
-  // Fees
-  const totalPaid  = currentProfileFees.filter(f => f.paid === true).reduce((s,f) => s + (parseFloat(f.amount)||0), 0);
-  const totalOwed  = currentProfileFees.filter(f => f.paid !== true && f.paid !== 'partial').reduce((s,f) => s + (parseFloat(f.amount)||0), 0);
-
-  // Position
-  // Get position — check both with selected term and without (all terms fallback)
-  const posKey = s.id + '|' + selectedTerm;
-  const posKeyNoTerm = selectedTerm ? null : null; // only use term-specific key
-  let positionNum = allPositions && allPositions[posKey];
-  // If no term selected, try to find any position for this student
-  if (!positionNum && !selectedTerm) {
-    const anyKey = Object.keys(allPositions || {}).find(k => k.startsWith(s.id + '|'));
-    if (anyKey) positionNum = allPositions[anyKey];
-  }
-  const position = positionNum ? ordinal(positionNum) : '--';
-
-  // Comments
-  const comment = getComment(s.id, selectedTerm) || {};
-
-  // Stats
-  const scores  = results.map(r => parseFloat(r.score)).filter(v => !isNaN(v));
-  const avgScore = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
-  const total   = scores.reduce((a,b)=>a+b,0);
-
-  // Grading key for footer
-  const grades = getActiveGrades().sort((a,b) => b.min_score - a.min_score);
-  const gradeKeyHtml = grades.map(g =>
-    `<span style="margin-right:12px;"><strong>${g.grade}</strong>: ${g.min_score}–${g.max_score} (${g.remark})</span>`
-  ).join('');
-
-  // Terms to show
-  const terms = selectedTerm ? [selectedTerm] : [...new Set(results.map(r => r.term).filter(Boolean))].sort();
-
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>${s.full_name} — Report Card${selectedTerm ? ' · ' + selectedTerm : ''}</title>
-  <style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body { font-family: Arial, sans-serif; color: #0f1f3d; font-size: 13px; background: white; }
-    .page { max-width: 760px; margin: 0 auto; padding: 32px 36px; }
-
-    /* HEADER */
-    .rc-header { display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom: 3px solid ${brandColor}; margin-bottom:20px; }
-    .rc-school-name { font-size:22px; font-weight:900; color:#0f1f3d; }
-    .rc-school-sub  { font-size:12px; color:#6b7a99; margin-top:3px; }
-    .rc-doc-title   { font-size:13px; font-weight:800; color:${brandColor}; text-transform:uppercase; letter-spacing:0.5px; text-align:right; }
-    .rc-doc-date    { font-size:11px; color:#6b7a99; text-align:right; margin-top:3px; }
-
-    /* STUDENT INFO */
-    .rc-student { display:flex; gap:20px; background:#f8f9fc; border-radius:10px; padding:16px 20px; margin-bottom:20px; align-items:flex-start; }
-    .rc-avatar  { width:60px; height:60px; border-radius:50%; background:linear-gradient(135deg,#f97316,#ea6c0a); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:white; flex-shrink:0; }
-    .rc-info    { flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px 20px; }
-    .rc-info-item .label { font-size:10px; font-weight:700; color:#9aa3b8; text-transform:uppercase; letter-spacing:0.5px; }
-    .rc-info-item .value { font-size:13px; font-weight:700; color:#0f1f3d; margin-top:2px; }
-
-    /* SUMMARY CARDS */
-    .rc-summary { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:20px; }
-    .rc-sum-card { text-align:center; padding:12px 8px; border:1px solid #e4e8f0; border-radius:8px; }
-    .rc-sum-val  { font-size:18px; font-weight:900; color:#0f1f3d; }
-    .rc-sum-lbl  { font-size:10px; color:#9aa3b8; margin-top:3px; text-transform:uppercase; letter-spacing:0.4px; }
-
-    /* RESULTS TABLE */
-    .rc-section-title { font-size:12px; font-weight:800; color:#0f1f3d; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:8px; margin-top:16px; padding-bottom:5px; border-bottom:2px solid #0f1f3d; }
-    table { width:100%; border-collapse:collapse; margin-bottom:16px; }
-    thead tr { background:#0f1f3d; }
-    th { padding:9px 12px; text-align:left; font-size:11px; font-weight:700; color:white; text-transform:uppercase; letter-spacing:0.4px; }
-    td { padding:9px 12px; border-bottom:1px solid #e4e8f0; font-size:13px; }
-    tr:last-child td { border-bottom:none; }
-    .td-total { background:#f8f9fc; font-weight:800; }
-    .grade-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:800; }
-
-    /* ATTENDANCE + FEES */
-    .rc-two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
-    .rc-box { border:1px solid #e4e8f0; border-radius:8px; padding:14px 16px; }
-    .rc-box-title { font-size:11px; font-weight:800; color:#0f1f3d; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px; }
-    .rc-box-row { display:flex; justify-content:space-between; font-size:12px; padding:4px 0; border-bottom:1px solid #f0f0f4; }
-    .rc-box-row:last-child { border:none; font-weight:700; }
-
-    /* COMMENTS */
-    .rc-comment-box { border:1px solid #e4e8f0; border-radius:8px; padding:14px 16px; margin-bottom:12px; }
-    .rc-comment-label { font-size:11px; font-weight:800; color:#9aa3b8; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
-    .rc-comment-text  { font-size:13px; color:#0f1f3d; line-height:1.6; min-height:32px; font-style:italic; }
-
-    /* GRADING KEY */
-    .rc-grade-key { background:#f8f9fc; border-radius:8px; padding:10px 14px; font-size:11px; color:#6b7a99; margin-bottom:16px; }
-
-    /* SIGNATURES */
-    .rc-signatures { display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-top:24px; padding-top:16px; border-top:1px solid #e4e8f0; }
-    .rc-sig-line { border-top:1px solid #0f1f3d; padding-top:6px; font-size:11px; color:#6b7a99; text-align:center; }
-
-    /* FOOTER */
-    .rc-footer { text-align:center; font-size:10px; color:#c0c7d4; margin-top:20px; padding-top:12px; border-top:1px solid #f0f0f4; }
-
-    @media print {
-      body { margin:0; }
-      .page { padding:20px 24px; }
-      @page { margin:12mm; }
-    }
-  </style>
-</head>
-<body>
-<div class="page">
-
-  <!-- HEADER -->
-  <div class="rc-header">
-    <div style="display:flex;gap:12px;align-items:center;">
-      ${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;" />` : ''}
-      <div>
-        <div class="rc-school-name">${schoolName}</div>
-        ${brandMotto ? `<div style="font-size:11px;color:#6b7a99;font-style:italic;margin-top:1px;">${brandMotto}</div>` : ''}
-        <div class="rc-school-sub">Student Report Card${selectedTerm ? ' · ' + selectedTerm : ''}${brandContactLine ? ' · ' + brandContactLine : ''}</div>
-      </div>
-    </div>
-    <div>
-      <div class="rc-doc-title">Report Card</div>
-      <div class="rc-doc-date">Date: ${today}</div>
-    </div>
-  </div>
-
-  <!-- STUDENT INFO -->
-  <div class="rc-student">
-    ${s.photo_url ? `<img src="${s.photo_url}" class="rc-avatar" style="object-fit:cover;" />` : ''}
-    <div class="rc-info">
-      <div class="rc-info-item"><div class="label">Full Name</div><div class="value">${s.full_name}</div></div>
-      <div class="rc-info-item"><div class="label">Class</div><div class="value">${s.class || '--'}</div></div>
-      <div class="rc-info-item"><div class="label">Gender</div><div class="value">${s.gender || '--'}</div></div>
-      <div class="rc-info-item"><div class="label">Date of Birth</div><div class="value">${s.dob ? new Date(s.dob).toLocaleDateString('en-GB') : '--'}</div></div>
-      <div class="rc-info-item"><div class="label">Parent Contact</div><div class="value">${s.parent_contact || '--'}</div></div>
-      <div class="rc-info-item"><div class="label">Term</div><div class="value">${selectedTerm || 'All Terms'}</div></div>
-    </div>
-  </div>
-
-  <!-- SUMMARY CARDS -->
-  <div class="rc-summary">
-    <div class="rc-sum-card">
-      <div class="rc-sum-val">${results.length}</div>
-      <div class="rc-sum-lbl">Subjects</div>
-    </div>
-    <div class="rc-sum-card">
-      <div class="rc-sum-val" style="color:${avgScore>=80?'#10b981':avgScore>=60?'#f59e0b':'#ef4444'}">${avgScore ?? '--'}</div>
-      <div class="rc-sum-lbl">Avg Score</div>
-    </div>
-    <div class="rc-sum-card">
-      <div class="rc-sum-val">${avgScore !== null ? calcGrade(avgScore) : '--'}</div>
-      <div class="rc-sum-lbl">Overall Grade</div>
-    </div>
-    <div class="rc-sum-card">
-      <div class="rc-sum-val" style="color:${positionNum?'#f59e0b':'#6b7a99'}">${position}</div>
-      <div class="rc-sum-lbl">Class Position${positionNum ? ' (' + s.class + ')' : ''}</div>
-    </div>
-    <div class="rc-sum-card">
-      <div class="rc-sum-val" style="color:${attPct>=80?'#10b981':attPct>=60?'#f59e0b':'#ef4444'}">${attPct !== null ? attPct+'%' : '--'}</div>
-      <div class="rc-sum-lbl">Attendance</div>
-    </div>
-  </div>
-
-  <!-- RESULTS BY TERM -->
-  ${terms.map(term => {
-    const termResults = results.filter(r => !term || r.term === term);
-    if (!termResults.length) return '';
-    const termScores = termResults.map(r => parseFloat(r.score)).filter(v => !isNaN(v));
-    const termTotal  = termScores.reduce((a,b)=>a+b,0);
-    const termAvg    = termScores.length ? Math.round(termTotal/termScores.length) : null;
-    return `
-    <div class="rc-section-title">${term || 'Results'}</div>
-    <table>
-      <thead>
-        <tr>
-          <th>Subject</th>
-          <th style="text-align:center;">Score</th>
-          <th style="text-align:center;">Grade</th>
-          <th style="text-align:center;">Position</th>
-          <th>Remark</th>
-          ${schoolAssessmentConfig && schoolAssessmentConfig.length > 1
-            ? schoolAssessmentConfig.map(c=>`<th style="text-align:center;font-size:10px;">${c.name}<br/>(${c.weight}%)</th>`).join('')
-            : ''}
-        </tr>
-      </thead>
-      <tbody>
-        ${termResults.map(r => {
-          const grade = r.grade || calcGrade(parseFloat(r.score)||0);
-          const gc = grade.startsWith('A') ? '#10b981' : grade.startsWith('B') ? '#3b82f6' : grade.startsWith('C') ? '#f59e0b' : grade==='F' ? '#ef4444' : '#6b7a99';
-          const remark = r.remark || calcRemark(parseFloat(r.score)||0);
-          // Parse component scores if present
-          let compCells = '';
-          if (schoolAssessmentConfig && schoolAssessmentConfig.length > 1 && r.component_scores) {
-            const parts = r.component_scores.split('|');
-            compCells = parts.map(p => {
-              const val = p.split(':')[1] || '--';
-              return '<td style="text-align:center;">' + val + '</td>';
-            }).join('');
-          }
-          return '<tr>'
-            + '<td style="font-weight:600;">' + (r.subject||'--') + '</td>'
-            + '<td style="text-align:center;font-weight:800;font-size:15px;">' + (r.score??'--') + '</td>'
-            + '<td style="text-align:center;"><span class="grade-badge" style="background:' + gc + '20;color:' + gc + ';">' + grade + '</span></td>'
-            + '<td style="text-align:center;color:#6b7a99;">' + (r.subject_position ? ordinal(r.subject_position) : '--') + '</td>'
-            + '<td>' + remark + '</td>'
-            + compCells
-            + '</tr>';
-        }).join('')}
-        <tr class="td-total">
-          <td>TOTAL / AVERAGE</td>
-          <td style="text-align:center;font-size:15px;">${termTotal.toFixed(1)} / ${termAvg ?? '--'}</td>
-          <td style="text-align:center;">
-            ${termAvg !== null ? '<span class="grade-badge" style="background:#0f1f3d20;color:#0f1f3d;">' + calcGrade(termAvg) + '</span>' : '--'}
-          </td>
-          <td></td>
-          <td>${termAvg !== null ? calcRemark(termAvg) : '--'}</td>
-          ${schoolAssessmentConfig && schoolAssessmentConfig.length > 1 ? '<td colspan="' + schoolAssessmentConfig.length + '"></td>' : ''}
-        </tr>
-      </tbody>
-    </table>`;
-  }).join('')}
-
-  <!-- ATTENDANCE + FEES -->
-  <div class="rc-two-col">
-    <div class="rc-box">
-      <div class="rc-box-title">Attendance Summary</div>
-      <div class="rc-box-row"><span>Days Present</span><span>${presentDays}</span></div>
-      <div class="rc-box-row"><span>Days Absent</span><span>${absentDays}</span></div>
-      <div class="rc-box-row"><span>Days Late</span><span>${lateDays}</span></div>
-      <div class="rc-box-row"><span>Total Days</span><span>${totalDays}</span></div>
-      <div class="rc-box-row"><span>Attendance Rate</span><span>${attPct !== null ? attPct + '%' : '--'}</span></div>
-    </div>
-    <div class="rc-box">
-      <div class="rc-box-title">Fee Account</div>
-      ${currentProfileFees.filter(f=>f.category).reduce((acc, f) => {
-        const cat = f.category || 'Tuition';
-        acc[cat] = (acc[cat]||0) + (parseFloat(f.amount)||0);
-        return acc;
-      }, {}) && Object.entries(currentProfileFees.filter(f=>f.paid===true).reduce((acc,f)=>{
-        acc[f.category||'Tuition']=(acc[f.category||'Tuition']||0)+(parseFloat(f.amount)||0); return acc;
-      },{})).map(([cat,amt])=>`<div class="rc-box-row"><span>${cat}</span><span>&#8373;${amt.toLocaleString()}</span></div>`).join('')}
-      <div class="rc-box-row"><span>Total Paid</span><span style="color:#10b981;">&#8373;${totalPaid.toLocaleString()}</span></div>
-      <div class="rc-box-row"><span>Balance Owed</span><span style="color:${totalOwed>0?'#ef4444':'#10b981'};">&#8373;${totalOwed.toLocaleString()}</span></div>
-    </div>
-  </div>
-
-  <!-- TEACHER COMMENT -->
-  <div class="rc-comment-box">
-    <div class="rc-comment-label">Class Teacher's Comment</div>
-    <div class="rc-comment-text">${comment.teacher_comment || '&nbsp;'}</div>
-  </div>
-
-  <!-- HEADMASTER COMMENT -->
-  <div class="rc-comment-box">
-    <div class="rc-comment-label">Headmaster's Comment</div>
-    <div class="rc-comment-text">${comment.head_comment || '&nbsp;'}</div>
-  </div>
-
-  <!-- GRADING KEY -->
-  <div class="rc-grade-key">
-    <strong>Grading Key: </strong> ${gradeKeyHtml}
-  </div>
-
-  <!-- SIGNATURES -->
-  <div class="rc-signatures">
-    <div>${currentBranding?.signature_url ? `<img src="${currentBranding.signature_url}" style="height:30px;object-fit:contain;margin-bottom:4px;" />` : ''}<div class="rc-sig-line">Class Teacher's Signature</div></div>
-    <div>${currentBranding?.assistant_signature_url ? `<img src="${currentBranding.assistant_signature_url}" style="height:30px;object-fit:contain;margin-bottom:4px;" />` : ''}<div class="rc-sig-line">Headmaster's Signature</div></div>
-    <div>${currentBranding?.stamp_url ? `<img src="${currentBranding.stamp_url}" style="height:40px;width:40px;object-fit:contain;margin-bottom:4px;opacity:0.9;" />` : ''}<div class="rc-sig-line">Date / School Stamp</div></div>
-  </div>
-
-  <!-- FOOTER -->
-  <div class="rc-footer">
-    ${schoolName} &nbsp;·&nbsp; Generated ${today} &nbsp;·&nbsp; Confidential — For school use only
-  </div>
-
-</div>
-</body>
-</html>`;
-
-  const w = window.open('', '_blank');
-  if (!w) { alert('Please allow popups to print the report card.'); return; }
-  w.document.write(html);
-  w.document.close();
-  signStudentPhotos(w.document).then(() => setTimeout(() => w.print(), 500));
-}
 
 
 // ══════════════════════════════════════════════════
@@ -16006,92 +15206,6 @@ function jumpToAttDate(date, cls) {
 // ══════════════════════════════════════════════════
 // ATTENDANCE PRINT
 // ══════════════════════════════════════════════════
-function printAttendanceSheet() {
-  const cls  = document.getElementById('attClassFilter')?.value;
-  const date = document.getElementById('attDate')?.value;
-  if (!cls || !date) { alert('Please select a class and date first.'); return; }
-  if (!attStudents.length) { alert('No students loaded. Please select a class and date.'); return; }
-  logReportGeneration('attendance_sheet');
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const dateStr = new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
-
-  const rows = attStudents.map((s, i) => {
-    const checked = document.querySelector(`input[name="att-${s.id}"]:checked`);
-    const status = checked ? checked.value : '--';
-    const sc = {present:'#10b981',absent:'#ef4444',late:'#f59e0b',excused:'#6366f1'}[status] || '#ccc';
-    return `<tr><td>${i+1}</td><td>${s.full_name}</td>
-      <td style="text-align:center;">${status==='present'?'✓':''}</td>
-      <td style="text-align:center;">${status==='absent'?'✓':''}</td>
-      <td style="text-align:center;">${status==='late'?'✓':''}</td>
-      <td style="text-align:center;">${status==='excused'?'✓':''}</td>
-    </tr>`;
-  }).join('');
-
-  const html = `<!DOCTYPE html><html><head><title>Attendance Sheet</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}
-  td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  .summary{display:flex;gap:20px;background:#f8f9fc;padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px;}
-  .sig{margin-top:32px;display:flex;gap:48px;}.sig-line{flex:1;border-top:1px solid #0f1f3d;padding-top:6px;font-size:11px;color:#6b7a99;}
-  @media print{body{padding:16px;}}</style></head><body>
-  <div class="header"><div style="display:flex;gap:10px;align-items:center;">${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" />` : ''}<div><div class="school">${schoolName}</div><div class="meta">Attendance Sheet</div></div></div>
-  <div style="text-align:right"><div style="font-weight:700;">${cls}</div><div class="meta">${dateStr}</div></div></div>
-  <div class="summary">
-    <span>Present: <strong>${document.getElementById('attPresentCount').textContent}</strong></span>
-    <span>Absent: <strong>${document.getElementById('attAbsentCount').textContent}</strong></span>
-    <span>Late: <strong>${document.getElementById('attLateCount').textContent}</strong></span>
-    <span>Excused: <strong>${document.getElementById('attExcusedCount').textContent}</strong></span>
-    <span>Total: <strong>${document.getElementById('attTotalCount').textContent}</strong></span>
-  </div>
-  <table><thead><tr><th>#</th><th>Student Name</th><th style="text-align:center;">Present</th><th style="text-align:center;">Absent</th><th style="text-align:center;">Late</th><th style="text-align:center;">Excused</th></tr></thead>
-  <tbody>${rows}</tbody></table>
-  <div class="sig"><div class="sig-line">Class Teacher</div><div class="sig-line">Head Teacher</div><div class="sig-line">Date</div></div>
-  </body></html>`;
-  const w = window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-function printAttHistory() {
-  const d = window._attHistoryData;
-  if (!d) return;
-  logReportGeneration('attendance_history');
-  const schoolName = previewSchoolName(currentBranding || {});
-  const statusColors = { present:'#10b981', absent:'#ef4444', late:'#f59e0b', excused:'#6366f1' };
-
-  const html = `<!DOCTYPE html><html><head><title>Attendance History</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid #f97316;padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  .summary{display:flex;gap:20px;background:#f8f9fc;padding:12px 16px;border-radius:8px;margin-bottom:20px;font-size:13px;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}
-  td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  @media print{body{padding:16px;}}</style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">Attendance History Report</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${d.cls||'All Classes'}</div><div class="meta">${d.from} to ${d.to}</div></div>
-  </div>
-  <div class="summary">
-    <span>Rate: <strong>${d.pct}%</strong></span>
-    <span>Present: <strong>${d.present}</strong></span>
-    <span>Absent: <strong>${d.absent}</strong></span>
-    <span>Late: <strong>${d.late}</strong></span>
-    <span>Excused: <strong>${d.excused}</strong></span>
-    <span>Total: <strong>${d.total}</strong></span>
-  </div>
-  <table><thead><tr><th>Date</th><th>Student</th><th>Class</th><th>Status</th></tr></thead><tbody>
-  ${d.records.map(r => `<tr>
-    <td>${new Date(r.date+'T00:00:00').toLocaleDateString('en-GB')}</td>
-    <td>${r.students?.full_name||'--'}</td>
-    <td>${r.students?.class||'--'}</td>
-    <td style="color:${statusColors[r.status]||'#ccc'};font-weight:600;text-transform:capitalize;">${r.status}</td>
-  </tr>`).join('')}
-  </tbody></table></body></html>`;
-  const w = window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 
 // ══════════════════════════════════════════════════
@@ -16327,54 +15441,6 @@ function renderPromotionHistory(history) {
 // ══════════════════════════════════════════════════
 // PROMOTION REPORTS
 // ══════════════════════════════════════════════════
-async function printPromotionReport(type) {
-  // type: 'promoted' | 'repeated' | 'graduated'
-  const acadYear = prompt('Enter academic year for the report (e.g. 2024/2025):');
-  if (!acadYear) return;
-
-  let query = sb.from('promotion_history')
-    .select('*')
-    .eq('school_id', currentUserData.school_id)
-    .eq('academic_year', acadYear)
-    .order('from_class').order('student_name');
-
-  if (type !== 'all') query = query.eq('status', type);
-
-  const { data } = await query;
-  const records = data || [];
-
-  if (!records.length) {
-    alert('No records found for ' + acadYear + (type !== 'all' ? ' (' + type + ')' : '') + '.');
-    return;
-  }
-  logReportGeneration('promotion_report');
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const titles = { promoted: 'Promotion List', repeated: 'Repeating Students', graduated: 'Graduating Students', all: 'Class Transition Report' };
-
-  const html = `<!DOCTYPE html><html><head><title>${titles[type]} ${acadYear}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}
-  td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  </style></head><body>
-  <div class="header">
-    <div style="display:flex;gap:10px;align-items:center;">${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" />` : ''}<div><div class="school">${schoolName}</div><div class="meta">${titles[type]}</div></div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${acadYear}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')}</div></div>
-  </div>
-  <p style="font-size:13px;color:#6b7a99;margin-bottom:16px;">Total: <strong>${records.length}</strong> students</p>
-  <table><thead><tr><th>#</th><th>Student Name</th><th>From Class</th><th>To Class</th><th>Date</th><th>Status</th></tr></thead>
-  <tbody>${records.map((r,i) => `<tr>
-    <td>${i+1}</td><td>${r.student_name}</td><td>${r.from_class}</td><td>${r.to_class}</td>
-    <td>${r.promotion_date ? new Date(r.promotion_date).toLocaleDateString('en-GB') : '--'}</td>
-    <td style="text-transform:capitalize;">${r.status}</td>
-  </tr>`).join('')}</tbody></table>
-  </body></html>`;
-  const w = window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 
 // ══════════════════════════════════════════════════
@@ -16818,33 +15884,6 @@ async function loadTeacherTimetable() {
   gridEl.innerHTML = html;
 }
 
-function printTeacherTimetable() {
-  const subjects = window.teacherSubjects || [];
-  const classes  = window.teacherClasses  || [];
-  const name = currentUserData?.full_name || 'Teacher';
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandColor = currentBranding?.primary_color || '#f97316';
-
-  const html = `<!DOCTYPE html><html><head><title>Timetable - ${name}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  .info{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#f8f9fc;padding:16px;border-radius:8px;margin-bottom:24px;}
-  .info-item .label{font-size:11px;color:#6b7a99;text-transform:uppercase;letter-spacing:0.5px;}
-  .info-item .value{font-size:14px;font-weight:700;margin-top:2px;}
-  </style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">Teacher Timetable</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${name}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')}</div></div>
-  </div>
-  <div class="info">
-    <div class="info-item"><div class="label">Assigned Classes</div><div class="value">${classes.join(', ') || 'None'}</div></div>
-    <div class="info-item"><div class="label">Assigned Subjects</div><div class="value">${subjects.join(', ') || 'None'}</div></div>
-  </div>
-  <p style="color:#6b7a99;font-size:13px;">Please contact administration for detailed period times.</p>
-  </body></html>`;
-  const w = window.open('','_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ══════════════════════════════════════════════════
 // TEACHER PROFILE (My Profile page)
@@ -18116,38 +17155,6 @@ function renderSubPaymentsTable() {
   }).join('');
 }
 
-function printSubInvoice(paymentId) {
-  const p = currentSubPayments.find(x => x.id === paymentId);
-  if (!p) return;
-  logReportGeneration('invoice');
-  const plan = SUBSCRIPTION_PLANS[p.plan] || { name: p.plan };
-  const schoolName = currentUserData?.schools?.name || 'Crestonic School';
-  const html = `<!DOCTYPE html><html><head><title>Invoice</title>
-  <style>body{font-family:Arial,sans-serif;padding:40px;color:#0f1f3d;max-width:520px;margin:0 auto;}
-  .header{text-align:center;border-bottom:3px solid #f97316;padding-bottom:18px;margin-bottom:22px;}
-  .school{font-size:19px;font-weight:800;}.sub{font-size:12px;color:#6b7a99;margin-top:3px;}
-  .badge{display:inline-block;background:${p.status === 'success' ? '#10b981' : '#ef4444'};color:white;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;margin-top:10px;text-transform:uppercase;}
-  .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  .label{color:#6b7a99;}.value{font-weight:700;}
-  .amount{font-size:26px;font-weight:800;color:#f97316;text-align:center;padding:18px 0;}
-  .footer{text-align:center;font-size:11px;color:#9aa3b8;margin-top:22px;}
-  </style></head><body>
-  <div class="header">
-    <div class="school">${schoolName}</div>
-    <div class="sub">Crestonic School Management System — Subscription Invoice</div>
-    <div class="badge">${p.status}</div>
-  </div>
-  <div class="amount">₵${parseFloat(p.amount).toLocaleString()}</div>
-  <div class="row"><span class="label">Invoice Number</span><span class="value">${p.invoice_number || 'INV-' + p.id.slice(0,8).toUpperCase()}</span></div>
-  <div class="row"><span class="label">Payment Reference</span><span class="value" style="font-size:11px;">${p.reference || '--'}</span></div>
-  <div class="row"><span class="label">Plan</span><span class="value">${plan.name}</span></div>
-  <div class="row"><span class="label">Billing Cycle</span><span class="value" style="text-transform:capitalize;">${p.billing_cycle}</span></div>
-  <div class="row"><span class="label">Payment Method</span><span class="value">${p.payment_method}</span></div>
-  <div class="row"><span class="label">Date Paid</span><span class="value">${new Date(p.paid_at).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})}</span></div>
-  <div class="footer">Generated on ${new Date().toLocaleDateString('en-GB')} · Crestonic Solutions · Your Growth, Our Mission</div>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ── Update navigate to handle teacher-dashboard specially (no nav highlight needed) ──
 // ══════════════════════════════════════════════════
@@ -18511,44 +17518,6 @@ async function confirmDeleteAdmission() {
   }
 }
 
-function printAdmissionApplication() {
-  const a = allAdmissions.find(x => x.id === currentAdmissionId);
-  if (!a) return;
-  logReportGeneration('admission_application');
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandLogoUrl = currentBranding?.logo_url || null;
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const html = `<!DOCTYPE html><html><head><title>Admission Application — ${a.full_name}</title>
-  <style>
-    body{font-family:Arial,sans-serif;padding:40px;color:#0f1f3d;max-width:640px;margin:0 auto;}
-    .header{border-bottom:3px solid ${brandColor};padding-bottom:16px;margin-bottom:24px;display:flex;justify-content:space-between;}
-    .school{font-size:19px;font-weight:800;}.sub{font-size:12px;color:#6b7a99;margin-top:3px;}
-    .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e4e8f0;font-size:13px;}
-    .label{color:#6b7a99;}.value{font-weight:700;}
-    .badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;}
-  </style></head><body>
-  <div class="header">
-    <div style="display:flex;gap:10px;align-items:center;">${brandLogoUrl ? `<img src="${brandLogoUrl}" style="width:38px;height:38px;border-radius:8px;object-fit:cover;" />` : ''}<div><div class="school">${schoolName}</div><div class="sub">Admission Application</div></div></div>
-    <div style="text-align:right;"><div class="sub">Generated: ${today}</div></div>
-  </div>
-  <div class="row"><span class="label">Applicant Name</span><span class="value">${a.full_name}</span></div>
-  <div class="row"><span class="label">Gender</span><span class="value">${a.gender || '--'}</span></div>
-  <div class="row"><span class="label">Date of Birth</span><span class="value">${a.dob ? new Date(a.dob).toLocaleDateString('en-GB') : '--'}</span></div>
-  <div class="row"><span class="label">Desired Class</span><span class="value">${a.desired_class}</span></div>
-  <div class="row"><span class="label">Application Date</span><span class="value">${a.application_date ? new Date(a.application_date).toLocaleDateString('en-GB') : '--'}</span></div>
-  <div class="row"><span class="label">Parent / Guardian</span><span class="value">${a.parent_name || '--'}</span></div>
-  <div class="row"><span class="label">Parent Contact</span><span class="value">${a.parent_contact}</span></div>
-  <div class="row"><span class="label">Address</span><span class="value">${a.address || '--'}</span></div>
-  <div class="row"><span class="label">Admission Fee</span><span class="value">₵${parseFloat(a.admission_fee_amount || 0).toLocaleString()} (${a.admission_fee_paid ? 'Paid' : 'Unpaid'})</span></div>
-  <div class="row"><span class="label">Status</span><span class="value" style="text-transform:capitalize;">${a.status}</span></div>
-  <div style="margin-top:32px;display:flex;gap:48px;">
-    <div style="flex:1;border-top:1px solid #0f1f3d;padding-top:6px;font-size:11px;color:#6b7a99;">Reviewed By</div>
-    <div style="flex:1;border-top:1px solid #0f1f3d;padding-top:6px;font-size:11px;color:#6b7a99;">Date</div>
-  </div>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ══════════════════════════════════════════════════
 // REPORTS HUB — self-contained report generators
@@ -18571,207 +17540,6 @@ async function generateAllResultsCSVReport() {
   downloadResultsCSV();
 }
 
-// ── Class Result Sheet: every student in a class × every subject for one
-// term, one printable grid. Approved results only (matches what parents
-// would see) — draft/rejected entries are intentionally excluded so an
-// admin never hands out a grid containing unreviewed scores.
-async function generateClassResultSheetReport() {
-  const cls = prompt('Class for the result sheet (e.g. Class 4, JHS 2):');
-  if (!cls) return;
-  const term = prompt('Term (e.g. Term 1):');
-  if (!term) return;
-
-  const { data, error } = await sb.from('results')
-    .select('*, students(full_name, class)')
-    .eq('school_id', currentUserData.school_id)
-    .eq('term', term)
-    .eq('status', 'approved')
-    .eq('students.class', cls);
-
-  if (error) { alert('Error loading results: ' + error.message); return; }
-  const records = (data || []).filter(r => r.students?.class === cls);
-  if (!records.length) { alert('No approved results found for ' + cls + ' · ' + term + '.'); return; }
-  logReportGeneration('class_result_sheet');
-
-  // Pivot into student × subject grid
-  const subjects = [...new Set(records.map(r => r.subject).filter(Boolean))].sort();
-  const byStudent = {};
-  records.forEach(r => {
-    const key = r.student_id;
-    if (!byStudent[key]) byStudent[key] = { name: r.students?.full_name || '--', scores: {}, total: 0, count: 0 };
-    const score = parseFloat(r.score) || 0;
-    byStudent[key].scores[r.subject] = { score, grade: r.grade || calcGrade(score) };
-    byStudent[key].total += score;
-    byStudent[key].count++;
-  });
-  const rows = Object.values(byStudent).map(s => ({ ...s, average: s.count ? Math.round((s.total / s.count) * 10) / 10 : 0 }))
-    .sort((a, b) => b.total - a.total);
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const html = `<!DOCTYPE html><html><head><title>Class Result Sheet — ${cls} ${term}</title>
-  <style>body{font-family:Arial,sans-serif;padding:28px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:18px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:12px;color:#6b7a99;}
-  table{width:100%;border-collapse:collapse;font-size:11px;}
-  th{background:#0f1f3d;color:white;padding:7px 8px;text-align:center;white-space:nowrap;}
-  th:first-child,td:first-child{text-align:left;}
-  td{padding:6px 8px;border-bottom:1px solid #e4e8f0;text-align:center;}
-  .total-col{font-weight:800;background:#f8f9fc;}
-  @media print{@page{size:landscape;}}
-  </style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">Class Result Sheet</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${cls} · ${term}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')} · ${rows.length} students</div></div>
-  </div>
-  <table>
-    <thead><tr><th>Student</th>${subjects.map(s => `<th>${s}</th>`).join('')}<th class="total-col">Total</th><th class="total-col">Average</th></tr></thead>
-    <tbody>
-      ${rows.map(r => `<tr><td style="font-weight:600;">${r.name}</td>${subjects.map(s => `<td>${r.scores[s] ? r.scores[s].score + ' (' + r.scores[s].grade + ')' : '--'}</td>`).join('')}<td class="total-col">${r.total.toFixed(1)}</td><td class="total-col">${r.average}</td></tr>`).join('')}
-    </tbody>
-  </table>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-// ── Subject Result Sheet: all students in a class, ranked, for one
-// subject + term.
-async function generateSubjectResultSheetReport() {
-  const cls = prompt('Class (e.g. Class 4, JHS 2):');
-  if (!cls) return;
-  const subject = prompt('Subject (e.g. Mathematics):');
-  if (!subject) return;
-  const term = prompt('Term (e.g. Term 1):');
-  if (!term) return;
-
-  const { data, error } = await sb.from('results')
-    .select('*, students(full_name, class)')
-    .eq('school_id', currentUserData.school_id)
-    .eq('term', term)
-    .eq('subject', subject)
-    .eq('status', 'approved')
-    .eq('students.class', cls);
-
-  if (error) { alert('Error loading results: ' + error.message); return; }
-  const records = (data || []).filter(r => r.students?.class === cls);
-  if (!records.length) { alert('No approved ' + subject + ' results found for ' + cls + ' · ' + term + '.'); return; }
-  logReportGeneration('subject_result_sheet');
-
-  const ranked = [...records].sort((a, b) => (parseFloat(b.score) || 0) - (parseFloat(a.score) || 0));
-  let pos = 1;
-  ranked.forEach((r, i) => {
-    if (i > 0 && parseFloat(ranked[i-1].score) === parseFloat(r.score)) r._rank = ranked[i-1]._rank;
-    else r._rank = pos;
-    pos = r._rank + 1;
-  });
-  const scores = ranked.map(r => parseFloat(r.score) || 0);
-  const avg = Math.round((scores.reduce((a,b)=>a+b,0) / scores.length) * 10) / 10;
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const html = `<!DOCTYPE html><html><head><title>${subject} Result Sheet — ${cls} ${term}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}
-  td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  </style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">${subject} — Subject Result Sheet</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${cls} · ${term}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')}</div></div>
-  </div>
-  <p style="font-size:13px;color:#6b7a99;margin-bottom:16px;">${ranked.length} students · Subject Average: <strong>${avg}</strong></p>
-  <table><thead><tr><th>Rank</th><th>Student Name</th><th>Score</th><th>Grade</th></tr></thead>
-  <tbody>${ranked.map(r => `<tr><td style="font-weight:700;">${ordinal(r._rank)}</td><td>${r.students?.full_name || '--'}</td><td style="font-weight:700;">${r.score ?? '--'}</td><td>${r.grade || calcGrade(parseFloat(r.score)||0)}</td></tr>`).join('')}</tbody>
-  </table></body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-// ── Position / Ranking Report: prints the last SAVED position calculation
-// for a class + term (from student_positions), rather than recomputing —
-// keeps the printed ranking in sync with whatever was officially saved via
-// the Positions panel in Results.
-async function generatePositionRankingReport() {
-  const cls = prompt('Class (e.g. Class 4, JHS 2):');
-  if (!cls) return;
-  const term = prompt('Term (e.g. Term 1):');
-  if (!term) return;
-
-  const { data, error } = await sb.from('student_positions')
-    .select('*, students(full_name)')
-    .eq('school_id', currentUserData.school_id)
-    .eq('class', cls)
-    .eq('term', term)
-    .order('position');
-
-  if (error) { alert('Error loading positions: ' + error.message); return; }
-  if (!data || !data.length) { alert('No saved positions found for ' + cls + ' · ' + term + '. Go to Results → Positions, calculate, then Save Positions first.'); return; }
-  logReportGeneration('position_ranking_report');
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const medalColors = { 1: '#f59e0b', 2: '#94a3b8', 3: '#cd7f32' };
-  const html = `<!DOCTYPE html><html><head><title>Position Report — ${cls} ${term}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:9px 12px;text-align:left;font-size:12px;}
-  td{padding:9px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  </style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">Class Position / Ranking Report</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${cls} · ${term}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')}</div></div>
-  </div>
-  <table><thead><tr><th>Position</th><th>Student Name</th><th>Subjects</th><th>Total Score</th><th>Average</th></tr></thead>
-  <tbody>${data.map(p => `<tr><td style="font-weight:900;color:${medalColors[p.position]||'#0f1f3d'};">${ordinal(p.position)}</td><td style="font-weight:600;">${p.students?.full_name || '--'}</td><td>${p.subject_count ?? '--'}</td><td style="font-weight:700;">${parseFloat(p.total_score||0).toFixed(1)}</td><td>${p.average_score ?? '--'}%</td></tr>`).join('')}</tbody>
-  </table></body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
-
-// ── Top & Lowest Performers: top 5 / bottom 5 by average score, drawn from
-// the same saved position calculation used above.
-async function generateTopLowestPerformersReport() {
-  const cls = prompt('Class (e.g. Class 4, JHS 2):');
-  if (!cls) return;
-  const term = prompt('Term (e.g. Term 1):');
-  if (!term) return;
-
-  const { data, error } = await sb.from('student_positions')
-    .select('*, students(full_name)')
-    .eq('school_id', currentUserData.school_id)
-    .eq('class', cls)
-    .eq('term', term)
-    .order('position');
-
-  if (error) { alert('Error loading positions: ' + error.message); return; }
-  if (!data || !data.length) { alert('No saved positions found for ' + cls + ' · ' + term + '. Go to Results → Positions, calculate, then Save Positions first.'); return; }
-  logReportGeneration('top_lowest_performers_report');
-
-  const top5 = data.slice(0, 5);
-  const bottom5 = [...data].reverse().slice(0, 5).filter(p => !top5.includes(p));
-
-  const schoolName = previewSchoolName(currentBranding || {});
-  const brandColor = currentBranding?.primary_color || '#f97316';
-  const rowsHtml = (list, color) => list.map(p => `<tr><td style="font-weight:800;color:${color};">${ordinal(p.position)}</td><td style="font-weight:600;">${p.students?.full_name || '--'}</td><td>${parseFloat(p.total_score||0).toFixed(1)}</td><td>${p.average_score ?? '--'}%</td></tr>`).join('');
-  const html = `<!DOCTYPE html><html><head><title>Top &amp; Lowest Performers — ${cls} ${term}</title>
-  <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}
-  .header{display:flex;justify-content:space-between;border-bottom:3px solid ${brandColor};padding-bottom:12px;margin-bottom:20px;}
-  .school{font-size:18px;font-weight:800;}.meta{font-size:13px;color:#6b7a99;}
-  h2{font-size:14px;margin:22px 0 10px;}
-  table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:8px 12px;text-align:left;font-size:12px;}
-  td{padding:8px 12px;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  </style></head><body>
-  <div class="header">
-    <div><div class="school">${schoolName}</div><div class="meta">Top &amp; Lowest Performers</div></div>
-    <div style="text-align:right"><div style="font-weight:700;">${cls} · ${term}</div><div class="meta">Generated ${new Date().toLocaleDateString('en-GB')}</div></div>
-  </div>
-  <h2 style="color:#10b981;">Top Performers</h2>
-  <table><thead><tr><th>Position</th><th>Student Name</th><th>Total Score</th><th>Average</th></tr></thead><tbody>${rowsHtml(top5, '#10b981')}</tbody></table>
-  <h2 style="color:#ef4444;">Needs Support (Lowest Performers)</h2>
-  <table><thead><tr><th>Position</th><th>Student Name</th><th>Total Score</th><th>Average</th></tr></thead><tbody>${rowsHtml(bottom5, '#ef4444')}</tbody></table>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 async function generateAdmissionsCSVReport() {
   if (!currentUserData) return;
@@ -19403,29 +18171,6 @@ async function saVerifyPayment(paymentId) {
   loadSaPayments();
 }
 
-function saViewInvoice(paymentId) {
-  const p = saAllPayments.find(x => x.id === paymentId) || saRevenuePaymentsCache.find(x => x.id === paymentId);
-  if (!p) return;
-  const html = `<!DOCTYPE html><html><head><title>Invoice</title>
-  <style>body{font-family:Arial,sans-serif;padding:40px;color:#0f1f3d;max-width:520px;margin:0 auto;}
-  .header{text-align:center;border-bottom:3px solid #f97316;padding-bottom:18px;margin-bottom:22px;}
-  .school{font-size:19px;font-weight:800;}.sub{font-size:12px;color:#6b7a99;margin-top:3px;}
-  .badge{display:inline-block;background:${p.status === 'success' ? '#10b981' : '#ef4444'};color:white;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;margin-top:10px;text-transform:uppercase;}
-  .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #e4e8f0;font-size:13px;}
-  .label{color:#6b7a99;}.value{font-weight:700;}
-  .amount{font-size:26px;font-weight:800;color:#f97316;text-align:center;padding:18px 0;}
-  </style></head><body>
-  <div class="header"><div class="school">${p.schools?.name || 'Crestonic School'}</div><div class="sub">Crestonic School Management System — Platform Invoice</div><div class="badge">${p.status}</div></div>
-  <div class="amount">${saFmtMoney(p.amount)}</div>
-  <div class="row"><span class="label">Invoice Number</span><span class="value">${p.invoice_number || 'INV-' + p.id.slice(0, 8).toUpperCase()}</span></div>
-  <div class="row"><span class="label">Reference</span><span class="value" style="font-size:11px;">${p.reference || '--'}</span></div>
-  <div class="row"><span class="label">Plan</span><span class="value">${saPlanLabel(p.plan)}</span></div>
-  <div class="row"><span class="label">Billing Cycle</span><span class="value" style="text-transform:capitalize;">${p.billing_cycle}</span></div>
-  <div class="row"><span class="label">Method</span><span class="value">${p.payment_method || '--'}</span></div>
-  <div class="row"><span class="label">Date</span><span class="value">${new Date(p.paid_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-  </body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
-}
 
 // ══════════════════════════════════════════════════
 // PLATFORM ANALYTICS
@@ -19807,13 +18552,10 @@ function exportSaAuditLogs(format) {
     const excelRows = rows.map(l => ({ Date: new Date(l.created_at).toLocaleString('en-GB'), School: l.schools?.name || schoolName(l.school_id), User: l.user_name || '', Role: l.user_role || '', Action: l.action || '', Details: l.details || '' }));
     exportRowsToExcel(excelRows, 'platform-audit-' + new Date().toISOString().split('T')[0] + '.xlsx');
   } else if (format === 'pdf') {
-    const html = `<!DOCTYPE html><html><head><title>Platform Audit Export</title>
-    <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1f3d;}table{width:100%;border-collapse:collapse;}th{background:#0f1f3d;color:white;padding:8px 10px;text-align:left;font-size:11px;}td{padding:8px 10px;border-bottom:1px solid #e4e8f0;font-size:11px;}</style></head><body>
-    <h2>Platform Audit Export</h2><p style="color:#6b7a99;font-size:12px;">${rows.length} record(s) · Generated ${new Date().toLocaleDateString('en-GB')}</p>
-    <table><thead><tr><th>Date</th><th>School</th><th>User</th><th>Role</th><th>Action</th><th>Details</th></tr></thead>
-    <tbody>${rows.map(l => `<tr><td>${new Date(l.created_at).toLocaleString('en-GB')}</td><td>${escapeHtml(l.schools?.name || schoolName(l.school_id))}</td><td>${escapeHtml(l.user_name || '--')}</td><td>${escapeHtml(l.user_role || '--')}</td><td>${escapeHtml(l.action || '--')}</td><td>${escapeHtml(l.details || '--')}</td></tr>`).join('')}</tbody></table>
-    </body></html>`;
-    const w = window.open('', '_blank'); w.document.write(html); w.document.close(); w.print();
+    pdPrint(pdPage('Platform Audit Export', `<div class="pd-title"><h1>Crestonic Platform Audit Log</h1><span>${rows.length} record(s)</span></div>`
+      + pdTable([['Date'], ['School'], ['User'], ['Role'], ['Action'], ['Details']],
+        rows.map(l => [new Date(l.created_at).toLocaleString('en-GB'), pdText(l.schools?.name || schoolName(l.school_id)), pdText(l.user_name), pdText(l.user_role), pdText(l.action), pdText(l.details)])),
+      { landscape: true }));
   }
   saAuditPlatform('Exported Platform Audit Log', null, `${rows.length} record(s), format: ${format.toUpperCase()}`);
 }
@@ -20059,6 +18801,7 @@ async function logout() {
   location.reload();
 }
 </script>
+<script src="/print.js"></script>
 <script src="/payments.js"></script>
 </body>
 </html>
