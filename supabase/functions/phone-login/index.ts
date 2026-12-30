@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     const sender = Deno.env.get("HUBTEL_SENDER_ID");
     if (!id || !secret || !sender) return fail("Phone sign-in is not switched on yet. Please use your email.");
 
-    const { action, phone: input, code } = await req.json();
+    const { action, phone: input, code, token } = await req.json();
     const phone = normalize(input);
     if (!phone) return fail("Please enter a valid phone number.");
 
@@ -47,6 +47,14 @@ Deno.serve(async (req) => {
 
     if (action === "send") {
       const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+      // Bot check before any SMS is paid for. Off until the secret is set.
+      const botSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
+      if (botSecret) {
+        const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST", body: new URLSearchParams({ secret: botSecret, response: String(token || ""), remoteip: ip }),
+        });
+        if (!(await check.json()).success) return fail("The security check did not complete. Please try again.");
+      }
       const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
       const { data, error } = await db.rpc("crs_phone_otp_start", {
         p_phone: phone, p_ip: ip, p_code_hash: await hash(serviceKey, `${phone}:${otp}`),

@@ -6403,6 +6403,29 @@ function showForgotPassword() {
   document.getElementById('lgForgotEmail').focus();
 }
 
+// Bot check (Cloudflare Turnstile). The site key is public; the check is off while it is empty.
+const TURNSTILE_SITE_KEY = '';
+const BOT_CHECK_FAILED = 'The security check did not complete. Please try again.';
+let turnstileLoading;
+
+// Resolves with a one-time token. The box only appears if Cloudflare needs a click.
+async function botToken() {
+  if (!TURNSTILE_SITE_KEY) return undefined;
+  try {
+    turnstileLoading = turnstileLoading || new Promise((onload, onerror) => document.head.appendChild(Object.assign(
+      document.createElement('script'), { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit', onload, onerror })));
+    await turnstileLoading;
+  } catch (e) { turnstileLoading = null; return undefined; }
+  return new Promise(resolve => {
+    const box = document.body.appendChild(document.createElement('div'));
+    box.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000';
+    let id;
+    const done = token => { if (!box.isConnected) return; turnstile.remove(id); box.remove(); resolve(token); };
+    id = turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, appearance: 'interaction-only',
+      callback: done, 'error-callback': () => done(), 'timeout-callback': () => done() });
+  });
+}
+
 // The one way any password email is sent: first time, forgotten password,
 // invitations, registration and Super Admin resets.
 async function sendPasswordLink(email) {
@@ -6410,9 +6433,11 @@ async function sendPasswordLink(email) {
   if (error || !data) return { ok: false, message: 'We could not send the email. Please try again.' };
   if (!data.ok) return data;
   const { error: mailError } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + data.path
+    redirectTo: window.location.origin + data.path,
+    captchaToken: await botToken()
   });
   if (mailError) {
+    if (/captcha/i.test(mailError.message)) return { ok: false, message: BOT_CHECK_FAILED };
     return { ok: false, message: /rate limit|security purposes/i.test(mailError.message)
       ? 'Too many attempts. Please wait a minute and try again.'
       : 'We could not send the email. Please try again.' };
@@ -6505,7 +6530,7 @@ async function sendPhoneCode() {
   if (!phone) { msg.textContent = 'Please enter a valid phone number.'; return; }
 
   btn.disabled = true; btn.textContent = 'Verifying…'; msg.textContent = '';
-  const res = await callPhoneLogin({ action: 'send', phone });
+  const res = await callPhoneLogin({ action: 'send', phone, token: await botToken() });
   btn.disabled = false; btn.textContent = 'Verify';
   if (!res.ok) { msg.textContent = res.message; return; }
 
@@ -6580,12 +6605,14 @@ async function login() {
   }
 
   // A successful sign-in fires SIGNED_IN, which loads the dashboard.
-  const { error } = await sb.auth.signInWithPassword({ email, password });
+  const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken: await botToken() } });
   btn.disabled = false;
   btn.textContent = 'Sign in';
 
   if (error) {
-    if (/rate limit|security purposes/i.test(error.message)) {
+    if (/captcha/i.test(error.message)) {
+      msg.textContent = BOT_CHECK_FAILED;
+    } else if (/rate limit|security purposes/i.test(error.message)) {
       msg.textContent = 'Too many attempts. Please wait a minute and try again.';
     } else if (/invalid login|not confirmed/i.test(error.message)) {
       msg.textContent = 'Wrong password. If you have not set one yet, use the link below.';
