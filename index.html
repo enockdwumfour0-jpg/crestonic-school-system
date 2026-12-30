@@ -8154,8 +8154,8 @@ function readBrandingFormIntoDraft() {
   brandingDraft.login_welcome_message = document.getElementById('brandLoginWelcome').value.trim();
   brandingDraft.login_bg_color = document.getElementById('brandLoginBgColor').value;
   brandingDraft.login_card_style = document.getElementById('brandLoginCardStyle').value;
-  return brandingDraft;
   brandingDraft.report_card_design = document.getElementById('brandReportDesign').value;
+  return brandingDraft;
 }
 
 function scheduleLivePreviewUpdate() {
@@ -8180,10 +8180,39 @@ function safeStoragePath(path) {
   return path.split('/').map(part => part.normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-120)).join('/');
 }
 
+// Phone photos are several megabytes; schools only need about 1200 pixels.
+async function shrinkImage(file) {
+  if (file.size < 300 * 1024 && file.type !== 'image/gif') return file;
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/webp', 0.85));
+    return blob && (blob.size < file.size || file.type === 'image/gif') ? blob : file;
+  } catch (e) {
+    return file; // unreadable here: the size check still applies
+  }
+}
+
+// Storage refuses a full school with a permissions error; say what happened.
+async function storageUploadError(error) {
+  if (!/row-level security|unauthorized/i.test(error.message || '') || !currentUserData?.school_id) return error;
+  const [used, sub] = await Promise.all([
+    calculateStorageEstimate(currentUserData.school_id),
+    sb.from('subscriptions').select('storage_limit_mb').eq('school_id', currentUserData.school_id).maybeSingle()
+  ]);
+  const limit = sub.data?.storage_limit_mb || 500;
+  return used + 8 >= limit ? new Error(`Your school's storage is full (${used} MB of ${limit} MB). Delete unused files or upgrade your plan.`) : error;
+}
+
 async function uploadImageToStorage(bucket, path, file, maxMb) {
   // SVG is deliberately excluded: it can carry script.
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) throw new Error('Please choose a JPG, PNG, WebP or GIF image.');
   path = safeStoragePath(path);
+  file = await shrinkImage(file);
   if (file.size > (maxMb || 2) * 1024 * 1024) throw new Error(`Image must be under ${maxMb || 2}MB.`);
 
   const { error: uploadError } = await sb.storage.from(bucket).upload(path, file, { upsert: true });
@@ -8191,7 +8220,7 @@ async function uploadImageToStorage(bucket, path, file, maxMb) {
     if (uploadError.message?.toLowerCase().includes('not found')) {
       throw new Error(`Upload failed — the "${bucket}" Storage bucket doesn't exist yet. Run the matching migration SQL.`);
     }
-    throw uploadError;
+    throw await storageUploadError(uploadError);
   }
   const { data } = sb.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
@@ -8219,7 +8248,7 @@ async function uploadDocumentToStorage(bucket, path, file, maxMb) {
     if (uploadError.message?.toLowerCase().includes('not found')) {
       throw new Error(`Upload failed — the "${bucket}" Storage bucket doesn't exist yet. Run the matching migration SQL.`);
     }
-    throw uploadError;
+    throw await storageUploadError(uploadError);
   }
   return path;
 }
@@ -16870,7 +16899,7 @@ function renderSubStatsCards(sub, state, studentCount) {
     ? (state.blocked ? 'Payment overdue' : 'Up to date')
     : 'No payments yet';
   const storageUsed = parseFloat(sub.storage_used_mb || 0);
-  const storageLimit = plan.storageLimitMb || 500;
+  const storageLimit = sub.storage_limit_mb || plan.storageLimitMb || 500;
   const storageRemaining = Math.max(0, storageLimit - storageUsed);
 
   const cards = [
@@ -16939,31 +16968,13 @@ function renderSubUsageBox(sub, studentCount) {
     ${pct >= 85 && pct < 100 ? '<div style="margin-top:10px;font-size:12px;color:#f59e0b;font-weight:600;">You are approaching your student limit.</div>' : ''}`;
 }
 
-// ── Storage estimate ──
-// This app has no file-upload feature (no student photos, no document
-// attachments), so there is no byte-accurate storage to meter yet. This
-// computes a reasonable stand-in estimate from record counts, weighted by
-// an approximate row size, so the Storage Usage card shows real, moving
-// numbers instead of a fake static value. Once uploads are added, replace
-// this with actual Supabase Storage bucket usage.
-const STORAGE_ESTIMATE_KB_PER_ROW = {
-  students: 2, teachers: 1.5, results: 0.5, attendance: 0.2, fees: 0.5, admissions: 1.5
-};
-
+// ── Storage used: the real size of the school's uploaded files ──
 async function calculateStorageEstimate(schoolId) {
-  const tables = Object.keys(STORAGE_ESTIMATE_KB_PER_ROW);
-  const counts = await Promise.all(tables.map(t =>
-    sb.from(t).select('*', { count: 'exact', head: true }).eq('school_id', schoolId).then(r => r.count || 0).catch(() => 0)
-  ));
-  let totalKb = 0;
-  tables.forEach((t, i) => { totalKb += counts[i] * STORAGE_ESTIMATE_KB_PER_ROW[t]; });
-  const mb = Math.round((totalKb / 1024) * 100) / 100;
-
-  // Persist so it's available instantly on next page load without recomputing.
-  try {
-    await sb.from('subscriptions').update({ storage_used_mb: mb, storage_last_calculated_at: new Date().toISOString() }).eq('school_id', schoolId);
-  } catch (e) { /* storage columns not migrated yet — ignore */ }
-
+  const { data, error } = await sb.rpc('get_school_storage_usage', { p_school_id: schoolId });
+  if (error) return 0;
+  const bytes = (data || []).reduce((sum, row) => sum + Number(row.total_bytes || 0), 0);
+  const mb = Math.round((bytes / 1048576) * 100) / 100;
+  await sb.from('subscriptions').update({ storage_used_mb: mb, storage_last_calculated_at: new Date().toISOString() }).eq('school_id', schoolId);
   return mb;
 }
 
@@ -16971,7 +16982,7 @@ function renderSubStorageBox(sub, storageUsedMb) {
   const box = document.getElementById('subStorageBox');
   if (!box) return;
   const plan = SUBSCRIPTION_PLANS[sub?.plan] || SUBSCRIPTION_PLANS.bronze;
-  const limit = plan.storageLimitMb || 500;
+  const limit = sub?.storage_limit_mb || plan.storageLimitMb || 500;
   const pct = limit ? Math.min(100, Math.round((storageUsedMb / limit) * 100)) : 0;
   const color = pct >= 100 ? '#ef4444' : pct >= 85 ? '#f59e0b' : '#10b981';
   box.innerHTML = `
