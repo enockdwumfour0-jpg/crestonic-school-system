@@ -5901,6 +5901,8 @@
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Storage Management</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Storage usage per school across the branding, profile-photos and student-photos buckets.</p>
         </div>
+        <p style="margin-bottom:16px;"><button type="button" class="action-btn" onclick="crsMoveFiles(this)">Move existing files to Cloudflare</button>
+          <span id="saMoveFilesNote" role="status" style="font-size:13px;color:var(--text-muted);margin-left:8px;"></span></p>
         <div class="stats-grid" id="saStorageStats" style="margin-bottom:24px;"></div>
         <div class="table-card" style="overflow-x:auto;">
           <table>
@@ -12748,7 +12750,7 @@ function restoreIdCardPhotoChoice() {
 // Stored photo links are "public" URLs, which stop working if the bucket is
 // private. Ask for a short-lived signed URL; keep the original if refused.
 async function resolveStorageImageUrl(url) {
-  const m = String(url || '').match(/\/storage\/v1\/object\/public\/([^/]+)\/([^?]+)/);
+  const m = String(url || '').match(/\/(?:storage\/v1\/object\/public|functions\/v1\/files)\/([^/]+)\/([^?]+)/);
   if (!m) return url || null;
   try {
     const { data } = await sb.storage.from(m[1]).createSignedUrl(decodeURIComponent(m[2]), 300);
@@ -12758,8 +12760,8 @@ async function resolveStorageImageUrl(url) {
 
 // Student photos are private: swap each stored link for a short-lived signed one.
 async function signStudentPhotos(root) {
-  const stored = '/object/public/student-photos/';
-  const images = [...root.querySelectorAll('img')].filter(img => (img.getAttribute('src') || '').includes(stored));
+  const stored = /\/(object\/public|functions\/v1\/files)\/student-photos\/[^?]+$/;
+  const images = [...root.querySelectorAll('img')].filter(img => stored.test(img.getAttribute('src') || ''));
   await Promise.all(images.map(async img => {
     const url = img.getAttribute('src');
     const signed = await resolveStorageImageUrl(url);
@@ -18976,6 +18978,7 @@ async function logout() {
 </script>
 <script src="/print.js"></script>
 <script src="/payments.js"></script>
+<script src="/files.js"></script>
 <script src="/ai-import.js"></script>
 </body>
 </html>
