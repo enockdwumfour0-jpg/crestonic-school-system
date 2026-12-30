@@ -76,6 +76,15 @@
   .lg-register { margin-top: 28px; text-align: center; font-size: 13px; color: #6b7280; }
   .lg-register a { color: var(--navy); font-weight: 700; }
   .lg-footer { font-size: 12px; color: #9aa1ad; margin-top: 24px; }
+  .lg-center { text-align: center; }
+  .lg-input + .lg-label { margin-top: 16px; }
+  .lg-mark { object-fit: contain; }
+  .lg-mark[hidden] { display: none; }
+  .lg-welcome { font-size: 14px; color: #4b5563; text-align: center; margin: -22px 0 26px; }
+  #loginCard.lg-school { background-size: cover; background-position: center; }
+  #loginCard.lg-school .lg { background: #fff; border-radius: 12px; padding: 28px 22px; max-width: 384px; }
+  #loginCard.lg-school.lg-glass .lg { background: rgba(255,255,255,0.93); backdrop-filter: blur(8px); }
+  #loginCard.lg-school .lg-footer { background: rgba(255,255,255,0.93); color: #4b5563; padding: 4px 10px; border-radius: 6px; }
 
   /* SCHOOL REGISTRATION — shares the sign-in page's controls (.lg-*) */
   #registerSchoolCard { min-height: 100vh; min-height: 100dvh; background: var(--white); flex-direction: column; align-items: center; padding: 32px 20px 24px; }
@@ -1203,8 +1212,9 @@
 <!-- LOGIN -->
 <div id="loginCard">
   <main class="lg">
-    <img class="lg-mark" src="/crestonic-logo.png" alt="" width="72" height="72" />
-    <h1 class="lg-title">Crestonic School System</h1>
+    <img class="lg-mark" id="lgMark" src="/crestonic-logo.png" alt="" width="72" height="72" />
+    <h1 class="lg-title" id="lgTitle">Crestonic School System</h1>
+    <p class="lg-welcome" id="lgWelcome" hidden></p>
 
     <div id="lgForm">
       <div class="lg-tabs" role="tablist" aria-label="Sign in with">
@@ -1215,14 +1225,40 @@
       <form novalidate onsubmit="event.preventDefault(); login();">
         <div id="lgEmailField">
           <label class="lg-label" for="email">Enter your email</label>
-          <input class="lg-input" type="email" id="email" autocomplete="email" inputmode="email" />
+          <input class="lg-input" type="email" id="email" autocomplete="username" inputmode="email" />
+          <label class="lg-label" for="loginPassword">Password</label>
+          <input class="lg-input" type="password" id="loginPassword" autocomplete="current-password" />
         </div>
         <div id="lgPhoneField" hidden>
           <label class="lg-label" for="loginPhone">Enter your phone number</label>
           <input class="lg-input" type="tel" id="loginPhone" autocomplete="tel" inputmode="tel" placeholder="024 123 4567" />
         </div>
         <p id="msg" class="lg-msg" role="status" aria-live="polite"></p>
-        <button type="submit" class="lg-btn" id="loginBtn">Verify</button>
+        <button type="submit" class="lg-btn" id="loginBtn">Sign in</button>
+      </form>
+      <p class="lg-center"><button type="button" class="lg-link" id="lgForgotLink" onclick="showForgotPassword()">First time here, or forgot your password?</button></p>
+    </div>
+
+    <div id="lgForgot" hidden>
+      <form novalidate onsubmit="event.preventDefault(); submitPasswordLink();">
+        <p class="lg-sent-text">Enter your registered email and we will send you a link to set your password.</p>
+        <label class="lg-label" for="lgForgotEmail">Email</label>
+        <input class="lg-input" type="email" id="lgForgotEmail" autocomplete="username" inputmode="email" />
+        <p id="lgForgotMsg" class="lg-msg" role="status" aria-live="polite"></p>
+        <button type="submit" class="lg-btn" id="lgForgotBtn">Send link</button>
+      </form>
+      <p class="lg-center"><button type="button" class="lg-link" onclick="resetLoginForm()">Back to sign in</button></p>
+    </div>
+
+    <div id="lgNewPw" hidden>
+      <form novalidate onsubmit="event.preventDefault(); saveNewPassword();">
+        <p class="lg-sent-text">Choose a password of at least 8 characters.</p>
+        <label class="lg-label" for="lgNewPw1">New password</label>
+        <input class="lg-input" type="password" id="lgNewPw1" autocomplete="new-password" />
+        <label class="lg-label" for="lgNewPw2">Repeat password</label>
+        <input class="lg-input" type="password" id="lgNewPw2" autocomplete="new-password" />
+        <p id="lgNewPwMsg" class="lg-msg" role="status" aria-live="polite"></p>
+        <button type="submit" class="lg-btn" id="lgNewPwBtn">Save password</button>
       </form>
     </div>
 
@@ -1239,13 +1275,13 @@
 
     <div id="lgSent" hidden>
       <h2 class="lg-sent-title">Check your email</h2>
-      <p class="lg-sent-text">We sent a sign-in link to <strong id="lgSentTo"></strong>. The link expires in 10 minutes.</p>
-      <button type="button" class="lg-link" onclick="resetLoginForm()">Use a different email</button>
+      <p class="lg-sent-text">We sent a link to <strong id="lgSentTo"></strong>. Open it to set your password. Check the spam folder too.</p>
+      <button type="button" class="lg-link" onclick="resetLoginForm()">Back to sign in</button>
     </div>
 
-    <p class="lg-register">New school? <a href="/register">Register your school</a></p>
+    <p class="lg-register" id="lgRegister">New school? <a href="/register">Register your school</a></p>
   </main>
-  <p class="lg-footer">Crestonic Solutions</p>
+  <p class="lg-footer" id="lgFooter">Crestonic Solutions</p>
 </div>
 
 <!-- SCHOOL SELF-REGISTRATION — a fully independent page/route, reachable
@@ -1355,12 +1391,13 @@
       <dl class="rg-summary">
         <dt>School</dt><dd id="regSuccessSchool"></dd>
         <dt>Sign-in email</dt><dd id="regSuccessEmail"></dd>
+        <dt id="regSuccessLinkLabel" hidden>Your school's login page</dt><dd id="regSuccessLink" hidden></dd>
       </dl>
       <p class="lg-msg" id="regEmailStatus" role="status" aria-live="polite"></p>
       <h2 class="rg-next">What to do next</h2>
       <ol class="rg-steps">
         <li>Open the email we sent to the address above. Check the spam folder too.</li>
-        <li>Select the sign-in link in that email. No password is needed.</li>
+        <li>Select the link in that email and choose your password.</li>
         <li>Add your classes, staff and students from your dashboard.</li>
       </ol>
       <button type="button" class="lg-btn" onclick="goToLoginPage()">Go to sign in</button>
@@ -4747,6 +4784,14 @@
               <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);">
                 <h3 style="font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;">Login Page Branding</h3>
                 <div style="display:grid;gap:14px;">
+                  <div id="brandLoginLinkBox" hidden>
+                    <label class="form-label-dark" for="brandLoginLink">Your school's login link</label>
+                    <div style="display:flex;gap:8px;">
+                      <input class="modal-input" type="text" id="brandLoginLink" readonly style="flex:1;min-width:0;" />
+                      <button type="button" id="brandLoginLinkCopy" onclick="copySchoolLoginLink()" style="padding:8px 16px;background:var(--off-white);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--text-main);">Copy</button>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Share this with your staff and parents. It shows your school's name, logo and colours.</div>
+                  </div>
                   <div>
                     <label class="form-label-dark">Welcome Message</label>
                     <input class="modal-input" type="text" id="brandLoginWelcome" placeholder="e.g. Welcome back to Achimota Academy" oninput="scheduleLivePreviewUpdate()" />
@@ -5998,6 +6043,14 @@ const SUPABASE_KEY = 'sb_publishable_VlduWVQ_BQHPpBttTyIeEw_sdqYD-XI';
 // Get it from: Paystack Dashboard → Settings → API Keys & Webhooks.
 const PAYSTACK_PUBLIC_KEY = 'pk_test_5e21cb0323dbf9194dd739f1de85aad5b70a2cdb';
 const { createClient } = supabase;
+// A "set your password" link arrives with type=recovery in the address. Read it
+// before the Supabase client consumes it.
+const authLinkParams = new URLSearchParams(window.location.hash.slice(1));
+let passwordRecovery = authLinkParams.get('type') === 'recovery';
+try {
+  if (passwordRecovery) sessionStorage.setItem('crs_recovery', '1');
+  else passwordRecovery = sessionStorage.getItem('crs_recovery') === '1';
+} catch (e) { /* storage unavailable */ }
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: true,
@@ -6014,6 +6067,11 @@ document.getElementById('topbarDate').textContent = now.toLocaleDateString('en-G
 
 // Auth state listener
 sb.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    setRecovery(true);
+    showSetPassword();
+    return;
+  }
   if (event === 'SIGNED_IN' && session) {
     window._pendingFreshSignInLog = true;
     checkUser();
@@ -6027,6 +6085,9 @@ sb.auth.onAuthStateChange((event, session) => {
     // already gone, so RLS would reject the insert — logging "Session
     // Expired" reliably would need a server-side session watchdog, which
     // is outside what this client-only app can do.
+    setRecovery(false);
+    // Reload on the neutral page so no school's colours or data stay on screen.
+    if (currentUserData && !window._manualLogout) { window.location.replace('/'); return; }
     window._manualLogout = false;
     showLogin();
   }
@@ -6052,6 +6113,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (verifyToken) {
     await runCertificateVerification(verifyToken);
     return; // never falls through to the normal login/session flow
+  }
+  const schoolPage = path.match(/^\/s\/([a-z0-9-]+)$/i);
+  if (schoolPage) loadSchoolLoginPage(schoolPage[1]);
+  if (authLinkParams.get('error_code') || authLinkParams.get('error')) {
+    document.getElementById('msg').textContent = 'That link has expired or was already used. Request a new one below.';
+    history.replaceState(null, '', window.location.pathname);
   }
   await sb.auth.getSession();
   checkUser();
@@ -6166,14 +6233,17 @@ function regFail(message, fieldId) {
 let regAdminEmailSent = '';
 
 async function sendRegistrationLink(email) {
-  const { error } = await sb.auth.signInWithOtp({
-    email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin }
-  });
-  const status = document.getElementById('regEmailStatus');
-  status.textContent = !error ? ''
-    : /rate limit|security purposes/i.test(error.message) ? 'Please wait a minute, then send the email again.'
-    : 'We could not send the email. Send it again, or request a link from the sign-in page.';
-  return error;
+  const res = await sendPasswordLink(email);
+  document.getElementById('regEmailStatus').textContent = res.ok ? ''
+    : /too many/i.test(res.message) ? 'Please wait a minute, then send the email again.'
+    : 'We could not send the email. Send it again, or use "forgot your password" on the sign-in page.';
+  if (res.ok && res.path.startsWith('/s/')) {
+    const link = document.getElementById('regSuccessLink');
+    link.textContent = window.location.origin + res.path;
+    link.hidden = false;
+    document.getElementById('regSuccessLinkLabel').hidden = false;
+  }
+  return res.ok ? null : { message: res.message };
 }
 
 async function resendRegistrationLink() {
@@ -6255,7 +6325,7 @@ async function submitSchoolRegistration() {
 
     if (error) throw error;
 
-    // Registration succeeded: send the sign-in link. No password is ever sent.
+    // Registration succeeded: email a set-password link. No password is ever sent.
     regAdminEmailSent = adminEmail;
     document.getElementById('regSuccessSchool').textContent = schoolName;
     document.getElementById('regSuccessEmail').textContent = adminEmail;
@@ -6299,6 +6369,8 @@ function setLoginMethod(method) {
   document.getElementById('lgEmailField').hidden = !isEmail;
   document.getElementById('lgPhoneField').hidden = isEmail;
   document.getElementById('msg').textContent = '';
+  document.getElementById('loginBtn').textContent = isEmail ? 'Sign in' : 'Verify';
+  document.getElementById('lgForgotLink').hidden = !isEmail;
   document.getElementById(isEmail ? 'email' : 'loginPhone').focus();
 }
 
@@ -6311,13 +6383,109 @@ function normalizePhone(value) {
   return /^\+[1-9]\d{7,14}$/.test(raw) ? raw : null;
 }
 
+const LOGIN_PANELS = ['lgForm', 'lgForgot', 'lgSent', 'lgCode', 'lgNewPw'];
+
+function showLoginPanel(id) {
+  LOGIN_PANELS.forEach(p => { document.getElementById(p).hidden = p !== id; });
+}
+
 function resetLoginForm() {
-  document.getElementById('lgSent').hidden = true;
-  document.getElementById('lgCode').hidden = true;
-  document.getElementById('lgForm').hidden = false;
+  showLoginPanel('lgForm');
   document.getElementById('msg').textContent = '';
-  if (loginMethod === 'email') document.getElementById('email').value = '';
+  document.getElementById('loginPassword').value = '';
   document.getElementById(loginMethod === 'email' ? 'email' : 'loginPhone').focus();
+}
+
+function showForgotPassword() {
+  showLoginPanel('lgForgot');
+  document.getElementById('lgForgotEmail').value = document.getElementById('email').value.trim();
+  document.getElementById('lgForgotMsg').textContent = '';
+  document.getElementById('lgForgotEmail').focus();
+}
+
+// The one way any password email is sent: first time, forgotten password,
+// invitations, registration and Super Admin resets.
+async function sendPasswordLink(email) {
+  const { data, error } = await sb.functions.invoke('password-link', { body: { email } });
+  if (error || !data) return { ok: false, message: 'We could not send the email. Please try again.' };
+  if (!data.ok) return data;
+  const { error: mailError } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + data.path
+  });
+  if (mailError) {
+    return { ok: false, message: /rate limit|security purposes/i.test(mailError.message)
+      ? 'Too many attempts. Please wait a minute and try again.'
+      : 'We could not send the email. Please try again.' };
+  }
+  return { ok: true, path: data.path };
+}
+
+async function submitPasswordLink() {
+  const email = document.getElementById('lgForgotEmail').value.trim().toLowerCase();
+  const msg = document.getElementById('lgForgotMsg');
+  const btn = document.getElementById('lgForgotBtn');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';
+  const res = await sendPasswordLink(email);
+  btn.disabled = false; btn.textContent = 'Send link';
+  if (!res.ok) { msg.textContent = res.message; return; }
+  document.getElementById('lgSentTo').textContent = email;
+  showLoginPanel('lgSent');
+}
+
+function setRecovery(on) {
+  passwordRecovery = on;
+  try { on ? sessionStorage.setItem('crs_recovery', '1') : sessionStorage.removeItem('crs_recovery'); } catch (e) { /* storage unavailable */ }
+}
+
+function showSetPassword() {
+  showLogin();
+  showLoginPanel('lgNewPw');
+}
+
+async function saveNewPassword() {
+  const first = document.getElementById('lgNewPw1').value;
+  const msg = document.getElementById('lgNewPwMsg');
+  const btn = document.getElementById('lgNewPwBtn');
+  if (first.length < 8) { msg.textContent = 'Use at least 8 characters.'; return; }
+  if (first !== document.getElementById('lgNewPw2').value) { msg.textContent = 'The two passwords do not match.'; return; }
+
+  btn.disabled = true; btn.textContent = 'Saving…'; msg.textContent = '';
+  const { error } = await sb.auth.updateUser({ password: first });
+  btn.disabled = false; btn.textContent = 'Save password';
+  if (error) { msg.textContent = error.message; return; }
+
+  setRecovery(false);
+  window._pendingFreshSignInLog = true;
+  checkUser();
+}
+
+// A school's own login page (/s/<slug>). If the link is unknown, or the school
+// is not active, the neutral page stays.
+async function loadSchoolLoginPage(slug) {
+  const { data } = await sb.rpc('get_school_login_page', { p_slug: slug });
+  const school = data && data[0];
+  if (!school || currentUserData) return;
+
+  const card = document.getElementById('loginCard');
+  document.getElementById('lgTitle').textContent = school.name;
+  document.title = school.name + ' - Sign in';
+  const mark = document.getElementById('lgMark');
+  if (school.logo_url) mark.src = school.logo_url;
+  else mark.hidden = true;
+  if (school.welcome_message) {
+    const welcome = document.getElementById('lgWelcome');
+    welcome.textContent = school.welcome_message;
+    welcome.hidden = false;
+  }
+  card.classList.add('lg-school');
+  card.classList.toggle('lg-glass', school.card_style !== 'solid');
+  if (school.bg_color) card.style.backgroundColor = school.bg_color;
+  if (school.bg_image_url) card.style.backgroundImage = 'url(' + JSON.stringify(school.bg_image_url) + ')';
+  if (school.button_color) card.querySelectorAll('.lg-btn').forEach(b => { b.style.background = school.button_color; });
+  document.getElementById('lgRegister').hidden = true;
+  document.getElementById('lgFooter').textContent = 'Powered by Crestonic Solutions';
 }
 
 // Phone sign-in: the phone-login function checks the number, texts a code and,
@@ -6345,8 +6513,7 @@ async function sendPhoneCode() {
   document.getElementById('lgCodeTo').textContent = phone;
   document.getElementById('lgCodeInput').value = '';
   document.getElementById('lgCodeMsg').textContent = '';
-  document.getElementById('lgForm').hidden = true;
-  document.getElementById('lgCode').hidden = false;
+  showLoginPanel('lgCode');
   document.getElementById('lgCodeInput').focus();
 }
 
@@ -6372,8 +6539,11 @@ async function login() {
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; return; }
 
+  const password = document.getElementById('loginPassword').value;
+  if (!password) { msg.textContent = 'Please enter your password.'; return; }
+
   btn.disabled = true;
-  btn.textContent = 'Verifying…';
+  btn.textContent = 'Signing in…';
   msg.textContent = '';
 
   // Check email is registered — via get_login_lookup(), a SECURITY DEFINER
@@ -6386,13 +6556,13 @@ async function login() {
 
   if (userError) {
     msg.textContent = 'We could not check your email. Check your connection and try again.';
-    btn.disabled = false; btn.textContent = 'Verify'; return;
+    btn.disabled = false; btn.textContent = 'Sign in'; return;
   }
 
   if (!userData) {
     msg.textContent = 'This email is not registered. Please contact your school administrator.';
     logFailedLoginAttempt(email, null, 'Email not registered');
-    btn.disabled = false; btn.textContent = 'Verify'; return;
+    btn.disabled = false; btn.textContent = 'Sign in'; return;
   }
   // Pending users (haven't accepted their invitation yet) are allowed
   // through — this IS how invitation acceptance happens, on their first
@@ -6406,45 +6576,43 @@ async function login() {
     const reason = userData.status === 'suspended' ? 'suspended' : 'disabled';
     msg.textContent = `Your account has been ${reason}. Please contact your school administrator.`;
     logFailedLoginAttempt(email, userData.school_id, `Account is ${reason}`);
-    btn.disabled = false; btn.textContent = 'Verify'; return;
+    btn.disabled = false; btn.textContent = 'Sign in'; return;
   }
 
-  btn.textContent = 'Sending link…';
-
-  // shouldCreateUser:true — creates Supabase Auth record if it doesn't exist yet
-  // This is safe because we already confirmed the email is in our users table above
-  const { error } = await sb.auth.signInWithOtp({
-    email: email,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: window.location.origin
-    }
-  });
-
+  // A successful sign-in fires SIGNED_IN, which loads the dashboard.
+  const { error } = await sb.auth.signInWithPassword({ email, password });
   btn.disabled = false;
-  btn.textContent = 'Verify';
+  btn.textContent = 'Sign in';
 
   if (error) {
-    msg.textContent = /rate limit|security purposes/i.test(error.message)
-      ? 'Too many attempts. Please wait a minute and try again.'
-      : 'We could not send the sign-in link. Please try again.';
-  } else {
-    document.getElementById('lgSentTo').textContent = email;
-    document.getElementById('lgForm').hidden = true;
-    document.getElementById('lgSent').hidden = false;
+    if (/rate limit|security purposes/i.test(error.message)) {
+      msg.textContent = 'Too many attempts. Please wait a minute and try again.';
+    } else if (/invalid login|not confirmed/i.test(error.message)) {
+      msg.textContent = 'Wrong password. If you have not set one yet, use the link below.';
+      logFailedLoginAttempt(email, userData.school_id, 'Wrong password');
+    } else {
+      msg.textContent = 'We could not sign you in. Check your connection and try again.';
+    }
+    return;
   }
+  document.getElementById('loginPassword').value = '';
 }
 
 async function checkUser() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return;
+  if (!session) {
+    if (passwordRecovery) setRecovery(false);
+    return;
+  }
+  // Signed in from a password link: choose the password before anything else.
+  if (passwordRecovery) { showSetPassword(); return; }
 
   const { data: userData } = await sb.from('users').select('*, schools(name)').eq('email', session.user.email).single();
 
   if (!userData) { await sb.auth.signOut(); return; }
 
   // Defense-in-depth: an admin may have suspended/disabled this account
-  // after a magic link was already issued but before it was clicked. The
+  // after a session or password link was already issued. The
   // login() gate already checked this before sending the link — check again
   // here since that's the real enforcement point (this runs on every
   // session restore too, not just fresh logins).
@@ -6468,12 +6636,15 @@ async function checkUser() {
   // Store the real Supabase Auth UID for audit logging
   currentUserData = { ...userData, auth_uid: session.user.id };
 
+  // Leave the school's login address, so signing out returns to the neutral page.
+  if (window.location.pathname.startsWith('/s/')) history.replaceState(null, '', '/');
+
   if (isFirstLogin) {
     logAudit('Invitation Accepted', `${currentUserData.full_name || currentUserData.email} accepted their invitation and logged in for the first time.`);
     logAudit('First Login', `${currentUserData.full_name || currentUserData.email} (${currentUserData.role})`);
     notify({ role: 'admin', type: 'invitation_accepted', title: 'Invitation accepted', message: `${currentUserData.full_name || currentUserData.email} (${currentUserData.role}) has activated their account.`, linkPage: 'settings' });
   } else if (window._pendingFreshSignInLog) {
-    // Only log "User Login" for an actual fresh sign-in (magic-link click),
+    // Only log "User Login" for an actual fresh sign-in,
     // never for the session-restore that runs on every page refresh —
     // window._pendingFreshSignInLog is only set by the SIGNED_IN listener.
     logAudit('User Login', `${currentUserData.full_name || currentUserData.email} (${currentUserData.role})`);
@@ -7891,6 +8062,21 @@ function loadBrandingSettingsForm() {
   populateBrandingForm(brandingDraft);
   renderBrandingSummaryCard(b);
   switchPreviewType(brandingPreviewType);
+  showSchoolLoginLink();
+}
+
+async function showSchoolLoginLink() {
+  const { data } = await sb.from('schools').select('slug').eq('id', currentUserData.school_id).maybeSingle();
+  document.getElementById('brandLoginLinkBox').hidden = !data?.slug;
+  if (data?.slug) document.getElementById('brandLoginLink').value = window.location.origin + '/s/' + data.slug;
+}
+
+async function copySchoolLoginLink() {
+  const input = document.getElementById('brandLoginLink');
+  try { await navigator.clipboard.writeText(input.value); } catch (e) { input.select(); document.execCommand('copy'); }
+  const btn = document.getElementById('brandLoginLinkCopy');
+  btn.textContent = 'Copied';
+  setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
 }
 
 function populateBrandingForm(b) {
@@ -7968,8 +8154,8 @@ function readBrandingFormIntoDraft() {
   brandingDraft.login_welcome_message = document.getElementById('brandLoginWelcome').value.trim();
   brandingDraft.login_bg_color = document.getElementById('brandLoginBgColor').value;
   brandingDraft.login_card_style = document.getElementById('brandLoginCardStyle').value;
-  return brandingDraft;
   brandingDraft.report_card_design = document.getElementById('brandReportDesign').value;
+  return brandingDraft;
 }
 
 function scheduleLivePreviewUpdate() {
@@ -7994,10 +8180,39 @@ function safeStoragePath(path) {
   return path.split('/').map(part => part.normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '-').slice(-120)).join('/');
 }
 
+// Phone photos are several megabytes; schools only need about 1200 pixels.
+async function shrinkImage(file) {
+  if (file.size < 300 * 1024 && file.type !== 'image/gif') return file;
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(done => canvas.toBlob(done, 'image/webp', 0.85));
+    return blob && (blob.size < file.size || file.type === 'image/gif') ? blob : file;
+  } catch (e) {
+    return file; // unreadable here: the size check still applies
+  }
+}
+
+// Storage refuses a full school with a permissions error; say what happened.
+async function storageUploadError(error) {
+  if (!/row-level security|unauthorized/i.test(error.message || '') || !currentUserData?.school_id) return error;
+  const [used, sub] = await Promise.all([
+    calculateStorageEstimate(currentUserData.school_id),
+    sb.from('subscriptions').select('storage_limit_mb').eq('school_id', currentUserData.school_id).maybeSingle()
+  ]);
+  const limit = sub.data?.storage_limit_mb || 500;
+  return used + 8 >= limit ? new Error(`Your school's storage is full (${used} MB of ${limit} MB). Delete unused files or upgrade your plan.`) : error;
+}
+
 async function uploadImageToStorage(bucket, path, file, maxMb) {
   // SVG is deliberately excluded: it can carry script.
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) throw new Error('Please choose a JPG, PNG, WebP or GIF image.');
   path = safeStoragePath(path);
+  file = await shrinkImage(file);
   if (file.size > (maxMb || 2) * 1024 * 1024) throw new Error(`Image must be under ${maxMb || 2}MB.`);
 
   const { error: uploadError } = await sb.storage.from(bucket).upload(path, file, { upsert: true });
@@ -8005,7 +8220,7 @@ async function uploadImageToStorage(bucket, path, file, maxMb) {
     if (uploadError.message?.toLowerCase().includes('not found')) {
       throw new Error(`Upload failed — the "${bucket}" Storage bucket doesn't exist yet. Run the matching migration SQL.`);
     }
-    throw uploadError;
+    throw await storageUploadError(uploadError);
   }
   const { data } = sb.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
@@ -8033,7 +8248,7 @@ async function uploadDocumentToStorage(bucket, path, file, maxMb) {
     if (uploadError.message?.toLowerCase().includes('not found')) {
       throw new Error(`Upload failed — the "${bucket}" Storage bucket doesn't exist yet. Run the matching migration SQL.`);
     }
-    throw uploadError;
+    throw await storageUploadError(uploadError);
   }
   return path;
 }
@@ -8972,16 +9187,9 @@ async function resendInvitation(userId) {
   const now = new Date();
   const newExpiry = new Date(now.getTime() + INVITATION_EXPIRY_HOURS * 3600000);
 
-  // Requesting a new OTP/magic-link for this email automatically supersedes
-  // any previously issued, unused one for the same address — no separate
-  // invalidation step is needed.
-  const { error: otpError } = await sb.auth.signInWithOtp({
-    email: user.email,
-    options: { shouldCreateUser: true, emailRedirectTo: window.location.origin }
-  });
-
-  if (otpError) {
-    alert('Could not resend invitation: ' + otpError.message);
+  const res = await sendPasswordLink(user.email);
+  if (!res.ok) {
+    alert('Could not resend invitation: ' + res.message);
     return;
   }
 
@@ -9370,27 +9578,10 @@ async function saveUser() {
       logAudit('Position Changed', `${full_name}: assigned as ${positionLabel(position)}`, { recordId: insertedUser?.id });
     }
 
-    // Register in Supabase Auth so they can login
-    btn.textContent = 'Sending login link...';
-
-    // Try to create auth account first (may fail if already exists — that's fine)
-    await sb.auth.signUp({
-      email: email,
-      password: 'Crestonic_' + Math.random().toString(36).slice(2, 10) + '!',
-      options: { data: { full_name, role } }
-    });
-
-    // Send magic link — shouldCreateUser:true so it works whether or not signUp succeeded.
-    // Supabase invalidates any previously-issued unused OTP/magic-link for
-    // this email as soon as a new one is requested, so there's no separate
-    // "invalidate the old one" step needed here or in resendInvitation().
-    const { error: otpError } = await sb.auth.signInWithOtp({
-      email: email,
-      options: {
-        shouldCreateUser: true,
-        emailRedirectTo: window.location.origin
-      }
-    });
+    // Creates the sign-in account and emails a "set your password" link.
+    btn.textContent = 'Sending invitation...';
+    const invite = await sendPasswordLink(email);
+    const otpError = invite.ok ? null : { message: invite.message };
 
     btn.disabled = false;
     btn.textContent = 'Save User';
@@ -9434,8 +9625,8 @@ function showUserAddedSuccess(name, email, role) {
     '<div><div style="font-weight:700;font-size:15px;">' + name + ' Added</div>' +
     '<div style="font-size:11px;opacity:0.6;text-transform:uppercase;letter-spacing:0.5px;">' + roleLabel + '</div></div></div>' +
     '<div style="font-size:13px;opacity:0.75;line-height:1.7;">' +
-    'A sign-in link has been sent to<br/><strong>' + email + '</strong><br/>' +
-    'They can click it to log into the system.' +
+    'An invitation has been sent to<br/><strong>' + escapeHtml(email) + '</strong><br/>' +
+    'They open the link and choose their password.' +
     '</div>' +
     '<button onclick="this.parentElement.remove()" style="margin-top:14px;background:var(--orange);border:none;color:white;padding:7px 18px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;width:100%;">Got it</button>';
 
@@ -16708,7 +16899,7 @@ function renderSubStatsCards(sub, state, studentCount) {
     ? (state.blocked ? 'Payment overdue' : 'Up to date')
     : 'No payments yet';
   const storageUsed = parseFloat(sub.storage_used_mb || 0);
-  const storageLimit = plan.storageLimitMb || 500;
+  const storageLimit = sub.storage_limit_mb || plan.storageLimitMb || 500;
   const storageRemaining = Math.max(0, storageLimit - storageUsed);
 
   const cards = [
@@ -16777,31 +16968,13 @@ function renderSubUsageBox(sub, studentCount) {
     ${pct >= 85 && pct < 100 ? '<div style="margin-top:10px;font-size:12px;color:#f59e0b;font-weight:600;">You are approaching your student limit.</div>' : ''}`;
 }
 
-// ── Storage estimate ──
-// This app has no file-upload feature (no student photos, no document
-// attachments), so there is no byte-accurate storage to meter yet. This
-// computes a reasonable stand-in estimate from record counts, weighted by
-// an approximate row size, so the Storage Usage card shows real, moving
-// numbers instead of a fake static value. Once uploads are added, replace
-// this with actual Supabase Storage bucket usage.
-const STORAGE_ESTIMATE_KB_PER_ROW = {
-  students: 2, teachers: 1.5, results: 0.5, attendance: 0.2, fees: 0.5, admissions: 1.5
-};
-
+// ── Storage used: the real size of the school's uploaded files ──
 async function calculateStorageEstimate(schoolId) {
-  const tables = Object.keys(STORAGE_ESTIMATE_KB_PER_ROW);
-  const counts = await Promise.all(tables.map(t =>
-    sb.from(t).select('*', { count: 'exact', head: true }).eq('school_id', schoolId).then(r => r.count || 0).catch(() => 0)
-  ));
-  let totalKb = 0;
-  tables.forEach((t, i) => { totalKb += counts[i] * STORAGE_ESTIMATE_KB_PER_ROW[t]; });
-  const mb = Math.round((totalKb / 1024) * 100) / 100;
-
-  // Persist so it's available instantly on next page load without recomputing.
-  try {
-    await sb.from('subscriptions').update({ storage_used_mb: mb, storage_last_calculated_at: new Date().toISOString() }).eq('school_id', schoolId);
-  } catch (e) { /* storage columns not migrated yet — ignore */ }
-
+  const { data, error } = await sb.rpc('get_school_storage_usage', { p_school_id: schoolId });
+  if (error) return 0;
+  const bytes = (data || []).reduce((sum, row) => sum + Number(row.total_bytes || 0), 0);
+  const mb = Math.round((bytes / 1048576) * 100) / 100;
+  await sb.from('subscriptions').update({ storage_used_mb: mb, storage_last_calculated_at: new Date().toISOString() }).eq('school_id', schoolId);
   return mb;
 }
 
@@ -16809,7 +16982,7 @@ function renderSubStorageBox(sub, storageUsedMb) {
   const box = document.getElementById('subStorageBox');
   if (!box) return;
   const plan = SUBSCRIPTION_PLANS[sub?.plan] || SUBSCRIPTION_PLANS.bronze;
-  const limit = plan.storageLimitMb || 500;
+  const limit = sub?.storage_limit_mb || plan.storageLimitMb || 500;
   const pct = limit ? Math.min(100, Math.round((storageUsedMb / limit) * 100)) : 0;
   const color = pct >= 100 ? '#ef4444' : pct >= 85 ? '#f59e0b' : '#10b981';
   box.innerHTML = `
@@ -17945,11 +18118,11 @@ async function confirmSaDeleteSchool() {
 async function saResetAdminLogin(schoolId) {
   const row = saAllSchools.find(r => r.school.id === schoolId);
   if (!row?.admin) { alert('This school has no administrator account yet.'); return; }
-  if (!confirm(`Send a fresh secure sign-in link to ${row.admin.email}? This invalidates any previously issued link.`)) return;
-  const { error } = await sb.auth.signInWithOtp({ email: row.admin.email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin } });
-  if (error) { alert('Could not send login link: ' + error.message); return; }
-  saAuditPlatform('Admin Login Reset', schoolId, `New sign-in link sent to ${row.admin.email}.`);
-  alert('A new secure sign-in link has been sent to ' + row.admin.email + '.');
+  if (!confirm(`Email ${row.admin.email} a link to set a new password?`)) return;
+  const res = await sendPasswordLink(row.admin.email);
+  if (!res.ok) { alert('Could not send the email: ' + res.message); return; }
+  saAuditPlatform('Admin Login Reset', schoolId, `Password link sent to ${row.admin.email}.`);
+  alert('A password link has been sent to ' + row.admin.email + '.');
 }
 
 function saViewSchoolActivity(schoolId, schoolName) {
@@ -18798,7 +18971,7 @@ async function logout() {
     await logAudit('User Logout', currentUserData.full_name || currentUserData.email);
   }
   await sb.auth.signOut();
-  location.reload();
+  window.location.replace('/');
 }
 </script>
 <script src="/print.js"></script>
