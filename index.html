@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="/qr-attendance.js" defer></script>
+<script src="/campus.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -1686,7 +1687,31 @@
         </button>
         <div class="topbar-title" id="topbarTitle">Dashboard</div>
       </div>
+      <div id="campusBar" style="display:none;gap:8px;align-items:center;margin-left:auto;margin-right:12px;min-width:0;">
+        <select id="campusSelect" aria-label="Campus" onchange="changeCampusView(this.value)" style="max-width:160px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:13px;background:var(--white);color:var(--text-main);"></select>
+        <button type="button" class="dh-btn" id="campusManageBtn" onclick="openCampusManager()">Campuses</button>
+      </div>
       <div class="topbar-date" id="topbarDate"></div>
+    </div>
+
+    <div id="campusModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1001;align-items:center;justify-content:center;">
+      <style>
+        .campus-box{background:var(--white);color:var(--text-main);border-radius:12px;padding:24px;width:100%;max-width:520px;margin:16px;max-height:90vh;overflow-y:auto;}
+        .campus-box h4{font-size:13px;margin:20px 0 8px;}
+        .campus-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px;font-size:13px;}
+        .campus-box input,.campus-box select{padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;font-size:14px;background:var(--white);color:var(--text-main);min-width:0;}
+        .campus-row>input{flex:1;}
+        @media (max-width:600px){#campusBar[style*="flex"]~#topbarDate{display:none;}#campusSelect{width:104px;}#campusManageBtn{padding-left:8px;padding-right:8px;}#campusBar{margin-right:0!important;margin-left:8px!important;justify-content:flex-end;}}
+      </style>
+      <div class="campus-box" role="dialog" aria-label="Campuses">
+        <div class="campus-row"><h3 style="font-size:18px;">Campuses</h3><button type="button" class="dh-btn" onclick="closeCampusManager();location.reload()">Close</button></div>
+        <div id="campusList"></div>
+        <div class="campus-row"><input id="campusNewName" maxlength="80" placeholder="New campus name"><button type="button" class="dh-btn dh-btn-primary" onclick="addCampus()">Add campus</button></div>
+        <h4>Move students</h4>
+        <div class="campus-row"><select id="campusMoveClass" aria-label="Which students"></select><select id="campusMoveTo" aria-label="To campus"></select><button type="button" class="dh-btn" onclick="moveStudentsToCampus()">Move</button></div>
+        <h4>Staff</h4>
+        <div id="campusStaff"></div>
+      </div>
     </div>
 
     <!-- DASHBOARD PAGE -->
@@ -6694,9 +6719,11 @@ async function checkUser() {
 
   // ── SUPER ADMIN: completely separate session setup, no school context ──
   if (userData.role === 'super_admin') {
+    document.getElementById('campusBar').style.display = 'none';
     await setupSuperAdminSession(userData);
     return;
   }
+  initCampuses();
 
   // Apply role-based access — teacher assignments MUST be loaded before
   // routing/navigation, since navigate()'s guards and every teacher-scoped
