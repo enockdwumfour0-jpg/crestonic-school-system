@@ -10,6 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="/qr-attendance.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -2932,6 +2934,25 @@
           <button id="atttab-mark"     onclick="switchAttTab('mark')"    class="att-tab active-tab">Mark Attendance</button>
           <button id="atttab-history"  onclick="switchAttTab('history')" class="att-tab">History</button>
           <button id="atttab-calendar" onclick="switchAttTab('calendar')" class="att-tab">Calendar</button>
+          <button id="atttab-scan"     onclick="switchAttTab('scan')"     class="att-tab" style="display:none;">Scan</button>
+        </div>
+
+        <div id="att-tab-scan" style="display:none;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <input type="text" id="qrScanInput" onkeydown="onQrScannerKey(event)" autocomplete="off" aria-label="Scanner input" placeholder="Scan a card with a scanner"
+              style="flex:1;min-width:200px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:16px;font-family:inherit;background:var(--white);color:var(--text-main);" />
+            <button type="button" class="dh-btn dh-btn-primary" id="qrCameraBtn" onclick="toggleQrCamera()">Use camera</button>
+          </div>
+          <video id="qrVideo" playsinline muted style="display:none;width:100%;max-width:360px;border-radius:var(--radius-sm);margin-bottom:12px;"></video>
+          <div id="qrLateRow" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:var(--text-muted);">
+            <label for="qrLateAfter">Mark as late after</label>
+            <input type="time" id="qrLateAfter" onchange="saveQrLateAfter()" style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;background:var(--white);color:var(--text-main);" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+            <select id="qrCardClass" data-dyn-class="1" style="padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:inherit;background:var(--white);color:var(--text-main);"><option value="">Select Class</option></select>
+            <button type="button" class="dh-btn" onclick="printClassQrCards()">Print class cards</button>
+          </div>
+          <div id="qrResults" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;"><div class="empty-state">Scanned students appear here.</div></div>
         </div>
 
         <!-- ── TAB 1: MARK ATTENDANCE ── -->
@@ -10998,6 +11019,7 @@ async function saveResult() {
 
 // ── ATTENDANCE ──
 let attStudents = [];
+let attLoaded = {};   // each student's status as first shown
 
 function initAttendance() {
   const today = new Date().toISOString().split('T')[0];
@@ -11022,6 +11044,7 @@ function initAttendance() {
 
   updateAttSummary();
   renderAttClassList();
+  loadQrInfo();
 }
 
 // ── Left-panel class list with live per-class attendance counts ──
@@ -11109,14 +11132,20 @@ async function loadAttendanceStudents() {
   if (studentIds.length) {
     const { data: attData } = await sb
       .from('attendance')
-      .select('student_id, status')
+      .select('*')
       .eq('school_id', currentUserData.school_id)
       .eq('date', date)
       .in('student_id', studentIds);
 
     (attData || []).forEach(a => { existingAtt[a.student_id] = a.status; });
+    // Once a class has been scanned, a student with no scan starts as absent.
+    if ((attData || []).some(a => a.arrived_at)) {
+      studentIds.forEach(id => { existingAtt[id] = existingAtt[id] || 'absent'; });
+    }
   }
 
+  attLoaded = {};
+  studentIds.forEach(id => { attLoaded[id] = existingAtt[id] || 'present'; });
   renderAttTable(existingAtt);
 }
 
@@ -11223,14 +11252,19 @@ async function saveAttendance() {
     };
   });
 
-  // Delete existing for this date + students then reinsert
-  const studentIds = attStudents.map(s => s.id);
-  await sb.from('attendance').delete()
+  // A card may have been scanned after this list was opened. Unless the status was
+  // changed here by hand, the scan stands.
+  const { data: current } = await sb.from('attendance').select('*')
     .eq('school_id', currentUserData.school_id)
     .eq('date', date)
-    .in('student_id', studentIds);
+    .in('student_id', attStudents.map(s => s.id));
+  const scanned = new Map((current || []).filter(a => a.arrived_at).map(a => [a.student_id, a.status]));
+  records.forEach(r => {
+    if (scanned.has(r.student_id) && r.status === attLoaded[r.student_id]) r.status = scanned.get(r.student_id);
+  });
 
-  const { error } = await sb.from('attendance').insert(records);
+  // Update in place, so arrival times are kept.
+  const { error } = await sb.from('attendance').upsert(records, { onConflict: 'student_id,date' });
 
   btn.disabled = false;
   btn.textContent = 'Save Attendance';
@@ -12790,6 +12824,7 @@ async function printStudentIDCard() {
   ]);
   const brandColor = currentBranding?.primary_color || '#f97316';
   const navyColor = currentBranding?.secondary_color || '#0f1f3d';
+  const qrImage = (await loadQrInfo())?.enabled ? await generateQRDataUrl(QR_PREFIX + s.id) : null;
 
   const html = `<!DOCTYPE html><html><head><title>${esc(s.full_name)} — ID Card</title>
   <style>
@@ -12821,6 +12856,7 @@ async function printStudentIDCard() {
         <div class="row"><strong>Emergency Contact</strong>${esc(s.guardian_emergency_contact || s.parent_contact || '--')}</div>
       </div>
     </div>
+    ${qrImage ? `<img src="${qrImage}" alt="" style="display:block;width:96px;height:96px;margin:0 auto 12px;">` : ''}
     <div class="card-footer">If found, please return to ${esc(schoolName)}${currentBranding?.phone ? ' · ' + esc(currentBranding.phone) : ''}</div>
   </div>
   </body></html>`;
@@ -15168,7 +15204,8 @@ function initProfileHistory() {
 // ATTENDANCE TABS
 // ══════════════════════════════════════════════════
 function switchAttTab(tab) {
-  ['mark','history','calendar'].forEach(t => {
+  if (tab !== 'scan' && typeof stopQrCamera === 'function' && qrStream) stopQrCamera();
+  ['mark','history','calendar','scan'].forEach(t => {
     const panel = document.getElementById('att-tab-' + t);
     const btn   = document.getElementById('atttab-' + t);
     if (!panel || !btn) return;
@@ -15187,6 +15224,7 @@ function switchAttTab(tab) {
   // Auto-set default dates when switching
   if (tab === 'history') initAttHistoryDates();
   if (tab === 'calendar') initAttCalendarDefaults();
+  if (tab === 'scan') initQrScanTab();
 }
 
 function initAttHistoryDates() {
