@@ -14,6 +14,7 @@
 <script src="/qr-attendance.js" defer></script>
 <script src="/campus.js" defer></script>
 <script src="/api-access.js" defer></script>
+<script src="/forecast.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -3603,6 +3604,12 @@
 
     <div id="page-fees" class="page-section">
       <div class="page-content">
+        <div id="forecastCard" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;">
+          <h3 style="font-size:15px;font-weight:800;color:var(--text-main);margin-bottom:12px;">Fee forecast</h3>
+          <div id="forecastFigures" style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:14px;"></div>
+          <div id="forecastMonths" style="display:flex;flex-direction:column;gap:5px;max-width:520px;"></div>
+          <p id="forecastNote" style="font-size:12px;color:var(--text-muted);margin-top:10px;"></p>
+        </div>
 
         <div class="pg-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
           <div>
@@ -7162,7 +7169,7 @@ function navigate(page, navEl) {
   if (page === 'timetable') loadTeacherTimetable();
   if (page === 'my-profile') loadMyProfile();
   if (page === 'results') { loadResults(); initComments(); populateYearSelects(); if (currentUserData?.role === 'admin' || hasPermission('approve_results')) { loadLocks(); refreshPendingCount(); } }
-  if (page === 'fees') loadFees();
+  if (page === 'fees') { loadFees(); loadFeeForecast(); }
   if (page === 'online-payments') PayUI.loadSchool();
   if (page === 'reports') {
     const hide = currentUserData?.role === 'accountant';
