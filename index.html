@@ -5901,6 +5901,13 @@
           <h2 style="font-size:22px;font-weight:800;color:var(--text-main);">Storage Management</h2>
           <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Storage usage per school across the branding, profile-photos and student-photos buckets.</p>
         </div>
+        <div class="table-card" style="padding:18px 20px;margin-bottom:24px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+          <div>
+            <h3 style="font-size:15px;font-weight:700;color:var(--text-main);">Database backup</h3>
+            <p id="saBackupStatus" style="font-size:13px;color:var(--text-muted);margin-top:4px;">Checking…</p>
+          </div>
+          <button type="button" class="dh-btn" id="saBackupBtn" onclick="runSaBackup()">Back up now</button>
+        </div>
         <div class="stats-grid" id="saStorageStats" style="margin-bottom:24px;"></div>
         <div class="table-card" style="overflow-x:auto;">
           <table>
@@ -16573,7 +16580,7 @@ const SUBSCRIPTION_PLANS_DEFAULT = {
       'Admission Management', 'Student Management', 'Teacher Management',
       'Attendance Management', 'Results Management', 'Fee Management',
       'Parent Portal', 'Basic Reports', 'Basic AI Assistant',
-      'Weekly Cloud Backup', 'Email Support', 'School Logo Upload', '1 Admin Account'
+      'Daily Cloud Backup', 'Email Support', 'School Logo Upload', '1 Admin Account'
     ]
   },
   silver: {
@@ -16598,7 +16605,7 @@ const SUBSCRIPTION_PLANS_DEFAULT = {
       'Unlimited Parent Accounts', 'Unlimited Admin Accounts', 'Full School Branding',
       'Multi-Campus Support', 'QR Code Student IDs', 'QR Code Attendance',
       'Advanced AI Insights', 'Student Performance Prediction', 'Financial Forecasting',
-      'Custom Report Card Templates', 'API Access', 'Real-Time Cloud Backup', 'Premium Support'
+      'Custom Report Card Templates', 'API Access', 'Daily Cloud Backup', 'Premium Support'
     ]
   }
 };
@@ -16649,7 +16656,7 @@ const SUB_FEATURE_MATRIX = [
   { label: 'Parent Portal',        bronze: true, silver: true, gold: true },
   { label: 'Reports',              bronze: 'Basic', silver: 'Advanced', gold: 'Advanced' },
   { label: 'AI Assistant',         bronze: 'Basic', silver: 'Advanced', gold: 'Advanced Insights' },
-  { label: 'Cloud Backup',         bronze: 'Weekly', silver: 'Daily', gold: 'Real-Time' },
+  { label: 'Cloud Backup',         bronze: 'Daily', silver: 'Daily', gold: 'Daily' },
   { label: 'Support',              bronze: 'Email', silver: 'Priority', gold: 'Premium' },
   { label: 'School Logo Upload',   bronze: true, silver: true, gold: true },
   { label: 'Audit Logs',           bronze: 'Basic', silver: 'Advanced', gold: 'Advanced' },
@@ -18557,7 +18564,36 @@ async function sendSaBroadcast() {
 // ══════════════════════════════════════════════════
 // STORAGE MANAGEMENT
 // ══════════════════════════════════════════════════
+async function loadSaBackup() {
+  const el = document.getElementById('saBackupStatus');
+  const { data, error } = await sb.from('crs_backups').select('created_at, status, bytes, row_count, error')
+    .order('created_at', { ascending: false }).limit(30);
+  if (error) { el.textContent = 'Backup status is not available.'; el.style.color = '#ef4444'; return; }
+  const good = data.find(b => b.status === 'ok');
+  // The job runs nightly, so anything older than 36 hours means one was missed.
+  const stale = !good || Date.now() - new Date(good.created_at).getTime() > 36 * 3600000;
+  const lastFailed = data[0] && data[0].status === 'failed';
+  let text = good
+    ? `Last backup ${new Date(good.created_at).toLocaleString('en-GB')} (${good.row_count} records, ${saFmtBytes(good.bytes)}).`
+    : 'No backup has been taken yet.';
+  if (lastFailed) text += ` The latest attempt failed: ${data[0].error}`;
+  el.textContent = text;
+  el.style.color = stale || lastFailed ? '#ef4444' : 'var(--text-muted)';
+}
+
+async function runSaBackup() {
+  const btn = document.getElementById('saBackupBtn');
+  btn.disabled = true;
+  btn.textContent = 'Backing up…';
+  const { error } = await sb.functions.invoke('backup', { body: {} });
+  btn.disabled = false;
+  btn.textContent = 'Back up now';
+  await loadSaBackup();
+  if (error) alert('The backup did not complete.');
+}
+
 async function loadSaStorage() {
+  loadSaBackup();
   const tbody = document.getElementById('saStorageBody');
   tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Calculating storage usage…</div></td></tr>';
   await saFetchAllSchools();
