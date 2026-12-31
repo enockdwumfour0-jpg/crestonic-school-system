@@ -13,6 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="/qr-attendance.js" defer></script>
 <script src="/campus.js" defer></script>
+<script src="/api-access.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -4500,6 +4501,37 @@
 
         <!-- SCHOOL PROFILE TAB -->
         <div id="settings-school">
+          <div id="apiAccessCard" style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:600px;margin-bottom:20px;">
+            <h3 style="font-size:15px;font-weight:800;color:var(--text-main);">API access</h3>
+            <p style="font-size:13px;color:var(--text-muted);margin:4px 0 14px;">Let another system read your school's records.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <input id="apiKeyName" maxlength="60" placeholder="Key name, e.g. Accounts software" style="flex:1;min-width:180px;padding:10px 12px;font-family:inherit;background:var(--white);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-sm);">
+              <button type="button" class="dh-btn dh-btn-primary" onclick="createApiKey()">Create key</button>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-main);margin-bottom:14px;">
+              <label><input type="checkbox" class="api-scope" value="students"> Students</label>
+              <label><input type="checkbox" class="api-scope" value="attendance"> Attendance</label>
+              <label><input type="checkbox" class="api-scope" value="fees"> Fees</label>
+              <label><input type="checkbox" class="api-scope" value="results"> Results</label>
+            </div>
+            <div id="apiNewKey" style="display:none;padding:12px;margin-bottom:14px;background:var(--white);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-sm);">
+              <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Copy this key now. It will not be shown again.</div>
+              <code id="apiNewKeyValue" style="word-break:break-all;font-size:12px;user-select:all;"></code>
+            </div>
+            <div id="apiKeyList"></div>
+            <details style="font-size:13px;color:var(--text-muted);margin-top:14px;">
+              <summary style="cursor:pointer;color:var(--text-main);font-weight:700;">How to use it</summary>
+              <p style="margin-top:8px;">Address: <code id="apiBaseUrl" style="word-break:break-all;"></code></p>
+              <p>Send <code>Authorization: Bearer YOUR_KEY</code> with a GET request from your server. Never put a key in a website or phone app.</p>
+              <ul style="padding-left:18px;">
+                <li><code>/students</code> (filter: class)</li>
+                <li><code>/attendance</code> (student_id, from, to as YYYY-MM-DD)</li>
+                <li><code>/fees</code> (student_id)</li>
+                <li><code>/results</code> (student_id, term, academic_year)</li>
+              </ul>
+              <p>Use limit (up to 200) and offset for more pages; next_offset is null on the last page. Limit: 60 requests a minute for each key.</p>
+            </details>
+          </div>
           <div id="brandingSummaryCard" style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--card-shadow);max-width:600px;margin-bottom:20px;display:flex;align-items:center;gap:18px;">
             <div id="brandSummaryLogoWrap" style="width:52px;height:52px;border-radius:12px;background:var(--off-white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
               <img id="brandSummaryLogo" src="" style="display:none;width:100%;height:100%;object-fit:cover;" />
@@ -7136,7 +7168,7 @@ function navigate(page, navEl) {
     const hide = currentUserData?.role === 'accountant';
     document.querySelectorAll('#page-reports .report-academic').forEach(el => { el.style.display = hide ? 'none' : (el.style.gridTemplateColumns ? 'grid' : 'block'); });
   }
-  if (page === 'settings') { loadSettings(); switchSettingsTab('school'); }
+  if (page === 'settings') { loadSettings(); switchSettingsTab('school'); loadApiAccess(); }
   if (page === 'subscription') { loadSubscriptionPage(); }
   if (page === 'audit-logs') { loadAuditLogs(); }
   if (page === 'certificates') { initCertificatesPage(); }
